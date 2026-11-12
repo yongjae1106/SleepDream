@@ -7,14 +7,12 @@ from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK
 
 import config
 import game_framework
-from objects.ui import bar, draw_text, fill_circle, fill_rect, line
+from objects import sprite_sheet
+from objects.ui import bar, draw_text, line
 from state_machine import (StateMachine, done, hit, hp_zero, move_start, move_stop,
                            reset, space_down, space_up, x_down, z_down)
 
-PAJAMA = (130, 170, 235)
-PAJAMA_DARK = (90, 125, 200)
-SKIN = (250, 222, 195)
-CAP = (240, 240, 120)
+SHEET = 'player/player'      # resource/player/player.json (tools/export_sprite.py 로 내보냄)
 
 
 def ft():
@@ -38,7 +36,8 @@ class Idle:
 
     @staticmethod
     def draw(p):
-        p.draw_body(bob=math.sin(p.anim * 3) * 1.5)
+        if not p.draw_air():
+            p.draw_sprite('idle', p.sheet.frame_at('idle', p.anim))
 
 
 class Run:
@@ -53,12 +52,13 @@ class Run:
     @staticmethod
     def do(p):
         p.face_dir = p.dir
-        p.anim += config.RUN_ANIM_FPS * ft()
+        p.anim += ft()
         p.move(p.dir * config.RUN_SPEED_PPS * ft())
 
     @staticmethod
     def draw(p):
-        p.draw_body(leg=math.sin(p.anim * 1.6) * 7, bob=abs(math.sin(p.anim * 1.6)) * 3)
+        if not p.draw_air():
+            p.draw_sprite('run', p.sheet.frame_at('run', p.anim))
 
 
 class Attack:
@@ -79,7 +79,7 @@ class Attack:
 
     @staticmethod
     def draw(p):
-        p.draw_body(arm=min(1.0, p.timer / config.ATTACK_ACTIVE[1]))
+        p.draw_sprite('attack', p.progress_frame('attack', p.timer / config.ATTACK_DURATION))
 
 
 class Dash:
@@ -104,10 +104,10 @@ class Dash:
 
     @staticmethod
     def draw(p):
-        for i, tx in enumerate(p.trail):
-            a = 30 + i * 20
-            fill_rect(tx - 18, p.y + 5, tx + 18, p.y + 80, (200, 220, 255), a)
-        p.draw_body(lean=p.face_dir * 6)
+        idx = p.progress_frame('dash', p.timer / config.DASH_DURATION)
+        for i, tx in enumerate(p.trail[:-1:2]):          # 잔상
+            p.sheet.draw('dash', idx, tx, p.y, p.face_dir, opacity=0.15 + i * 0.1)
+        p.draw_sprite('dash', idx)
 
 
 class Waking:
@@ -128,7 +128,7 @@ class Waking:
 
     @staticmethod
     def draw(p):
-        p.draw_body(bob=math.sin(p.timer * 20) * 1.5)
+        p.draw_sprite('waking', p.sheet.frame_at('waking', p.timer))
         bar(p.x - 40, p.y + 112, 80, 10, p.timer / config.WAKE_HOLD_TIME, (255, 240, 150))
         draw_text('깨어나는 중...', p.x, p.y + 132, 15, (255, 240, 180), 'center')
 
@@ -152,7 +152,7 @@ class Hit:
 
     @staticmethod
     def draw(p):
-        p.draw_body(tint=(255, 120, 120), lean=p.knock_dir * 6)
+        p.draw_sprite('hit', p.progress_frame('hit', p.timer / config.HIT_STUN))
 
 
 class Dead:
@@ -173,11 +173,9 @@ class Dead:
 
     @staticmethod
     def draw(p):
-        # 누워서 쓰러진 모습
-        x, y = p.x, p.y
-        fill_rect(x - 40, y, x + 25, y + 26, PAJAMA)
-        fill_circle(x + 40, y + 14, 15, SKIN)
-        draw_text('Zz', x + 45, y + 50 + math.sin(p.timer * 4) * 4, 18, (220, 220, 255))
+        p.draw_sprite('dead', p.sheet.frame_at('dead', p.timer))
+        if p.timer > 0.6:
+            draw_text('Zz', p.x + p.face_dir * 30, p.y + 70 + math.sin(p.timer * 4) * 4, 18, (220, 220, 255))
 
 
 class Player:
@@ -206,6 +204,7 @@ class Player:
         self.trail = []
         self.attack_hits = set()
         self.reported = False
+        self._sheet = None
 
         # dream_mode 가 연결하는 콜백
         self.can_wake = lambda: False
@@ -356,39 +355,26 @@ class Player:
             return
         self.sm.draw()
 
-    def draw_body(self, leg=0.0, bob=0.0, lean=0.0, arm=None, tint=None):
-        x, y, f = self.x, self.y, self.face_dir
-        body = tint or PAJAMA
-        # 다리 (공중: 무릎을 굽힌 자세)
-        if not self.on_ground:
-            fill_rect(x - 14, y + 6, x - 4, y + 18, PAJAMA_DARK)
-            fill_rect(x + 4, y + 2, x + 14, y + 16, PAJAMA_DARK)
-            bob = 0.0
-        else:
-            fill_rect(x - 13 + leg, y, x - 3 + leg, y + 18, PAJAMA_DARK)
-            fill_rect(x + 3 - leg, y, x + 13 - leg, y + 18, PAJAMA_DARK)
-        # 몸통 (파자마 줄무늬)
-        by = y + 16 + bob
-        fill_rect(x - 18 + lean, by, x + 18 + lean, by + 46, body)
-        for sy in (by + 12, by + 26, by + 40):
-            line(x - 18 + lean, sy, x + 18 + lean, sy, PAJAMA_DARK)
-        # 머리 + 수면모자
-        hx, hy = x + lean * 1.3, by + 62
-        fill_circle(hx, hy, 16, tint or SKIN)
-        fill_rect(hx - 17, hy + 6, hx + 17, hy + 14, CAP)
-        fill_rect(hx - 12 - f * 4, hy + 14, hx + 8 - f * 4, hy + 22, CAP)
-        fill_circle(hx - f * 18, hy + 22, 5, (255, 255, 255))
-        fill_circle(hx + f * 7, hy + 1, 2, (40, 40, 60))      # 눈
-        # 팔 / 베개 무기
-        if arm is None:
-            fill_rect(x + f * 14 - 4 + lean, by + 14, x + f * 14 + 4 + lean, by + 36, SKIN)
-        else:
-            reach = 20 + 55 * arm
-            px = x + f * reach
-            fill_rect(min(x, px), by + 30, max(x, px), by + 36, SKIN)
-            fill_rect(px - 16, by + 22, px + 16, by + 46, (250, 250, 255))   # 베개
-            line_col = (180, 180, 220)
-            line(px - 16, by + 22, px + 16, by + 46, line_col)
+    # ---------- 스프라이트 ----------
+    @property
+    def sheet(self):
+        if self._sheet is None:                 # 캔버스가 열린 뒤 첫 draw 때 로드
+            self._sheet = sprite_sheet.load(SHEET)
+        return self._sheet
+
+    def draw_sprite(self, state, index):
+        self.sheet.draw(state, index, self.x, self.y, self.face_dir)
+
+    def progress_frame(self, state, ratio):
+        n = self.sheet.frame_count(state)
+        return max(0, min(n - 1, int(ratio * n)))
+
+    def draw_air(self):
+        """공중이면 점프 프레임(상승 1, 하강 2)을 그리고 True"""
+        if self.on_ground:
+            return False
+        self.draw_sprite('jump', 1 if self.vy > 0 else 2)
+        return True
 
 
 class AttackBox:

@@ -1,5 +1,9 @@
 # 꿈속 던전 — 밸런스/설정 값 (PRD v0.3 초기값)
 
+import os
+
+RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resource')
+
 # ---------- 화면 ----------
 SCREEN_W, SCREEN_H = 1280, 720
 WINDOW_TITLE = 'SleepDream - 꿈속 던전 (prototype)'
@@ -17,7 +21,6 @@ def kmph_to_pps(kmph):
 # ---------- 플레이어 ----------
 PLAYER_W, PLAYER_H = 40, 85
 RUN_SPEED_PPS = kmph_to_pps(20.0)          # 약 333 px/s
-RUN_ANIM_FPS = 10
 
 # 점프 / 중력 (최고 높이 = JUMP_SPEED² / (2·GRAVITY) ≈ 170 px)
 GRAVITY = 2200
