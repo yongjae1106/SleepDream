@@ -1,5 +1,6 @@
 # 꿈 방 4종 + 현실 방 (모두 도형으로 그린 임시 배경)
 # 꿈 방은 화면보다 넓고 카메라가 따라간다. 하늘 장식은 패럴랙스, 바닥 위 소품은 월드 좌표.
+# 지형(블록/발판)은 방에 들어갈 때마다 새로 생성된다 (objects/terrain.py).
 import math
 import random
 
@@ -8,19 +9,24 @@ from pico2d import get_time
 import camera
 import config
 import progress
+from objects.terrain import PLATFORM_THICK, Terrain, generate
 from objects.ui import draw_shard_icon, draw_text, fill_circle, fill_rect, line, line_rect
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
 ROOMS = [
     {'name': '구름 정원', 'width': 3200, 'sky': (150, 185, 235), 'floor': (235, 240, 255),
-     'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud'},
+     'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud',
+     'block': (205, 215, 245), 'plat': (255, 255, 255)},
     {'name': '별빛 도서관', 'width': 3800, 'sky': (35, 35, 85), 'floor': (95, 65, 55),
-     'edge': (140, 100, 80), 'floor_y': 140, 'deco': 'star'},
+     'edge': (140, 100, 80), 'floor_y': 140, 'deco': 'star',
+     'block': (110, 75, 60), 'plat': (165, 115, 75)},
     {'name': '시계탑 복도', 'width': 3500, 'sky': (110, 90, 135), 'floor': (70, 60, 85),
-     'edge': (150, 130, 170), 'floor_y': 100, 'deco': 'pillar'},
+     'edge': (150, 130, 170), 'floor_y': 100, 'deco': 'pillar',
+     'block': (95, 80, 115), 'plat': (180, 160, 205)},
     {'name': '물 위의 침실', 'width': 4000, 'sky': (60, 120, 145), 'floor': (40, 80, 120),
-     'edge': (120, 190, 220), 'floor_y': 130, 'deco': 'wave'},
+     'edge': (120, 190, 220), 'floor_y': 130, 'deco': 'wave',
+     'block': (70, 110, 150), 'plat': (235, 235, 250)},
 ]
 
 PARALLAX = 0.3          # 하늘 장식이 카메라를 따라 움직이는 비율
@@ -36,6 +42,7 @@ class Room:
         self.sealed = False
         self.sky_decos = []
         self.props = []
+        self.terrain = Terrain(W, 120)
 
     def load(self, index):
         self.index = index
@@ -47,6 +54,7 @@ class Room:
                           for _ in range(int(sky_w / 70))]
         # 바닥 위 소품: 일정 간격 + 약간의 흔들림
         self.props = [x + rnd.uniform(-40, 40) for x in range(250, self.width - 200, 420)]
+        self.terrain = generate(self.width, self.floor_y, random.random())
 
     @property
     def name(self):
@@ -74,6 +82,17 @@ class Room:
         section = (hi - lo) / count
         return [lo + section * i + random.uniform(0, max(0.0, section - SPAWN_GAP)) for i in range(count)]
 
+    def spawn_surface(self, x, enemy_w):
+        """x 위치에서 적을 세울 면. 높은 곳(블록/발판)이 있으면 절반 확률로 거기에"""
+        cands = [s for s in self.terrain.surfaces(enemy_w + 40) if s[0] + enemy_w / 2 <= x <= s[1] - enemy_w / 2]
+        if not cands:                     # x 근처에 넓은 면이 없으면 가장 가까운 면
+            cands = [min(self.terrain.surfaces(enemy_w + 40), key=lambda s: min(abs(s[0] - x), abs(s[1] - x)))]
+        high = [s for s in cands if s[2] > self.floor_y]
+        if high and random.random() < 0.5:
+            return random.choice(high)
+        low = [s for s in cands if s[2] == min(c[2] for c in cands)]
+        return random.choice(low)
+
     def update(self):
         pass
 
@@ -89,7 +108,27 @@ class Room:
         fill_rect(x0, fy - 6, x1, fy, d['edge'])
         for mx in range(int(x0 // 200) * 200, int(x1) + 200, 200):   # 바닥 무늬 (스크롤 체감용)
             line(mx, fy - 20, mx + 60, fy - 20, d['edge'])
+        self.draw_terrain()
         self.draw_door()
+
+    def draw_terrain(self):
+        d = self.data
+        for x1, x2, top in self.terrain.blocks:
+            if not camera.visible(x1, x2):
+                continue
+            fill_rect(x1, 0, x2, top, d['block'])
+            fill_rect(x1, top - 8, x2, top, d['edge'])
+            line_rect(x1, 0, x2, top, (0, 0, 0), 60)
+        for x1, x2, y in self.terrain.platforms:
+            if not camera.visible(x1, x2):
+                continue
+            if d['deco'] == 'cloud':          # 구름 발판
+                for cx in range(int(x1) + 15, int(x2) - 5, 30):
+                    fill_circle(cx, y - 8, 14, d['plat'], 230)
+            else:
+                fill_rect(x1, y - PLATFORM_THICK, x2, y, d['plat'])
+                fill_rect(x1, y - 4, x2, y, d['edge'])
+                line_rect(x1, y - PLATFORM_THICK, x2, y, (0, 0, 0), 70)
 
     # ---------- 하늘 (화면 좌표, 패럴랙스) ----------
     def draw_sky(self, kind):
@@ -177,6 +216,7 @@ INTERACT_RANGE = 110
 class RealityRoom:
     def __init__(self, player):
         self.player = player
+        self.terrain = Terrain(W, REALITY_FLOOR)
 
     @property
     def near_bed(self):
@@ -228,5 +268,5 @@ class RealityRoom:
         draw_text(f'꿈 조각 {progress.shards}', 60, H - 40, 24, (50, 40, 70))
         draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 30, H - 78, 18, (70, 60, 90))
         draw_text('현실', W - 30, H - 40, 24, (70, 60, 90), 'right')
-        draw_text('←→ 이동   SPACE 잠들기(침대)   Z 상점(교환소)   ESC 일시정지',
+        draw_text('←→ 이동   ↑/C 점프   SPACE 잠들기(침대)   Z 상점(교환소)   ESC 일시정지',
                   W / 2, 18, 15, (240, 230, 220), 'center')

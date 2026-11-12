@@ -1,5 +1,5 @@
 # 적 공통 부모
-import camera
+# surface = (x1, x2, y): 적이 서 있는 면(바닥 구간/블록 윗면/발판). 걷는 적은 그 위에서만 움직인다.
 import game_framework
 from objects.ui import bar
 
@@ -9,9 +9,10 @@ class Enemy:
     SHARDS = 2
     W, H = 60, 60
 
-    def __init__(self, x, floor_y, nightmare, target):
-        self.x, self.y = x, floor_y
-        self.floor_y = floor_y
+    def __init__(self, x, surface, terrain, nightmare, target):
+        self.surface = surface
+        self.terrain = terrain
+        self.x, self.y = x, surface[2]
         self.nightmare = nightmare
         self.target = target
         self.hp = self.MAX_HP
@@ -19,7 +20,9 @@ class Enemy:
         self.flash = 0.0
         self.state = None
         self.timer = 0.0
-        self.min_x, self.max_x = 60, camera.world_w - 90
+        self.min_x = surface[0] + self.W / 2
+        self.max_x = max(self.min_x, surface[1] - self.W / 2)
+        self.x = max(self.min_x, min(self.max_x, x))
 
     def set_state(self, state):
         self.state = state
@@ -43,6 +46,10 @@ class Enemy:
 
     def is_dangerous(self):
         return True
+
+    def same_level(self, margin=60):
+        """플레이어가 같은 높이(층)에 있는지"""
+        return abs(self.target.y - self.y) < margin
 
     def take_hit(self, dmg, src_x):
         self.hp -= dmg

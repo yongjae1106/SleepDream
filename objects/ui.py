@@ -159,7 +159,7 @@ class HUD:
             draw_text(self.message, W / 2, H / 2 + 120, 32, (255, 255, 255), 'center')
 
         # 조작 안내 (미니맵 아래)
-        draw_text('←→ 이동   Z 공격   X 대시   SPACE(2초 유지) 깨어나기   ESC 일시정지',
+        draw_text('←→ 이동   ↑/C 점프 (↓+점프: 내려가기)   Z 공격   X 대시   SPACE(2초) 깨어나기   ESC 일시정지',
                   W / 2, 18, 15, (220, 220, 230), 'center')
 
     def draw_minimap(self, x, y, w):

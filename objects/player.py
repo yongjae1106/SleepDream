@@ -1,7 +1,9 @@
 # 주인공: IDLE / RUN / ATTACK / DASH / WAKING / HIT / DEAD
+# 공중/지상 여부는 상태가 아니라 물리 플래그(on_ground)로 관리한다. 점프는 IDLE/RUN 에서만 가능.
 import math
 
-from sdl2 import SDL_KEYDOWN, SDL_KEYUP, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_x, SDLK_z
+from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_UP,
+                  SDLK_c, SDLK_x, SDLK_z)
 
 import config
 import game_framework
@@ -183,6 +185,13 @@ class Player:
         self.combat = combat            # False: 현실 (이동만)
         self.x, self.y = 200, 120       # y = 발 위치
         self.min_x, self.max_x = 30, config.SCREEN_W - 30
+        self.terrain = None             # 모드가 연결 (objects.terrain.Terrain)
+        self.vy = 0.0
+        self.on_ground = True
+        self.coyote = 0.0
+        self.jump_buffer = 0.0
+        self.drop_timer = 0.0
+        self.down_held = False
         self.dir = 0
         self.face_dir = 1
         self.pressed = set()
@@ -227,17 +236,28 @@ class Player:
             self.dir = int(SDLK_RIGHT in self.pressed) - int(SDLK_LEFT in self.pressed)
             self.sm.handle_event(('MOVE', self.dir))
             return
+        if event.key == SDLK_DOWN:
+            self.down_held = down
+            return
+        if event.key in (SDLK_UP, SDLK_c):
+            if down:
+                self.jump_buffer = config.JUMP_BUFFER
+            elif self.vy > 0:               # 일찍 떼면 낮은 점프
+                self.vy *= config.JUMP_CUT
+            return
         if not self.combat or event.key not in (SDLK_z, SDLK_x, SDLK_SPACE):
             return
         if down and event.key == SDLK_x and self.dash_cd > 0:
             return
-        if down and event.key == SDLK_SPACE and not self.can_wake():
+        if down and event.key == SDLK_SPACE and (not self.on_ground or not self.can_wake()):
             return
         self.sm.handle_event(('INPUT', event))
 
     def reset_input(self):
         self.pressed.clear()
         self.dir = 0
+        self.down_held = False
+        self.jump_buffer = 0.0
         self.sm.handle_event(('RESET', 0))
 
     def cancel_waking(self):
@@ -281,12 +301,54 @@ class Player:
 
     # ---------- 루프 ----------
     def move(self, dx):
-        self.x = max(self.min_x, min(self.max_x, self.x + dx))
+        if self.terrain is not None:
+            nx = self.terrain.move_x(self.x, dx, config.PLAYER_W / 2, self.y)
+        else:
+            nx = self.x + dx
+        self.x = max(self.min_x, min(self.max_x, nx))
+
+    def try_jump(self):
+        if self.jump_buffer <= 0 or self.sm.cur not in (Idle, Run):
+            return
+        if not (self.on_ground or self.coyote > 0):
+            return
+        self.jump_buffer = 0.0
+        hw = config.PLAYER_W / 2
+        if self.down_held and self.on_ground and self.terrain and                 self.terrain.on_platform(self.x - hw, self.x + hw, self.y):
+            self.drop_timer = config.DROP_THROUGH_TIME      # ↓+점프: 발판 아래로
+            return
+        self.vy = config.JUMP_SPEED
+        self.on_ground = False
+        self.coyote = 0.0
+
+    def physics(self, dt):
+        if self.sm.cur is Dash:             # 대시 중에는 공중에 뜬 채로 수평 이동
+            self.vy = 0.0
+            return
+        self.vy = max(-config.MAX_FALL_SPEED, self.vy - config.GRAVITY * dt)
+        new_y = self.y + self.vy * dt
+        hw = config.PLAYER_W / 2
+        top = None
+        if self.terrain is not None:
+            top = self.terrain.land(self.x - hw, self.x + hw, self.y, new_y, platforms=self.drop_timer <= 0)
+        if top is not None:
+            self.y, self.vy = top, 0.0
+            self.on_ground = True
+            self.coyote = config.COYOTE_TIME
+        else:
+            self.y = new_y
+            self.on_ground = False
+            self.coyote = max(0.0, self.coyote - dt)
 
     def update(self):
-        self.dash_cd = max(0.0, self.dash_cd - ft())
-        self.invincible = max(0.0, self.invincible - ft())
+        dt = ft()
+        self.dash_cd = max(0.0, self.dash_cd - dt)
+        self.invincible = max(0.0, self.invincible - dt)
+        self.drop_timer = max(0.0, self.drop_timer - dt)
+        self.jump_buffer = max(0.0, self.jump_buffer - dt)
+        self.try_jump()
         self.sm.update()
+        self.physics(dt)
 
     def draw(self):
         # 무적 중 깜빡임 (경직 중에는 항상 보임)
@@ -297,9 +359,14 @@ class Player:
     def draw_body(self, leg=0.0, bob=0.0, lean=0.0, arm=None, tint=None):
         x, y, f = self.x, self.y, self.face_dir
         body = tint or PAJAMA
-        # 다리
-        fill_rect(x - 13 + leg, y, x - 3 + leg, y + 18, PAJAMA_DARK)
-        fill_rect(x + 3 - leg, y, x + 13 - leg, y + 18, PAJAMA_DARK)
+        # 다리 (공중: 무릎을 굽힌 자세)
+        if not self.on_ground:
+            fill_rect(x - 14, y + 6, x - 4, y + 18, PAJAMA_DARK)
+            fill_rect(x + 4, y + 2, x + 14, y + 16, PAJAMA_DARK)
+            bob = 0.0
+        else:
+            fill_rect(x - 13 + leg, y, x - 3 + leg, y + 18, PAJAMA_DARK)
+            fill_rect(x + 3 - leg, y, x + 13 - leg, y + 18, PAJAMA_DARK)
         # 몸통 (파자마 줄무늬)
         by = y + 16 + bob
         fill_rect(x - 18 + lean, by, x + 18 + lean, by + 46, body)

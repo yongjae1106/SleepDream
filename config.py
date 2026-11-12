@@ -19,6 +19,15 @@ PLAYER_W, PLAYER_H = 40, 85
 RUN_SPEED_PPS = kmph_to_pps(20.0)          # 약 333 px/s
 RUN_ANIM_FPS = 10
 
+# 점프 / 중력 (최고 높이 = JUMP_SPEED² / (2·GRAVITY) ≈ 170 px)
+GRAVITY = 2200
+JUMP_SPEED = 865
+JUMP_CUT = 0.45                            # 점프 키를 일찍 떼면 상승 속도에 곱함 (낮은 점프)
+MAX_FALL_SPEED = 1100
+COYOTE_TIME = 0.1                          # 발판에서 떨어진 직후에도 점프 허용
+JUMP_BUFFER = 0.12                         # 착지 직전에 누른 점프도 인정
+DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내려가는 동안 발판 무시
+
 ATTACK_DURATION = 0.4
 ATTACK_ACTIVE = (0.13, 0.28)               # 히트박스가 켜지는 구간 (중간 프레임)
 ATTACK_RANGE = 85

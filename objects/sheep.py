@@ -14,8 +14,8 @@ class Sheep(Enemy):
     SHARDS = C['shards']
     W, H = C['w'], C['h']
 
-    def __init__(self, x, floor_y, nightmare, target):
-        super().__init__(x, floor_y, nightmare, target)
+    def __init__(self, x, surface, terrain, nightmare, target):
+        super().__init__(x, surface, terrain, nightmare, target)
         self.walk_dir = random.choice((-1, 1))
         self.next_turn = random.uniform(1.5, 3.0)
         self.anim = random.random() * 10
@@ -31,7 +31,7 @@ class Sheep(Enemy):
             self.face = self.walk_dir
             if self.move(self.walk_dir * C['wander_speed'] * self.speed_mult * dt):
                 self.walk_dir = -self.walk_dir
-            if not t.is_dead and abs(t.x - self.x) < C['detect'] and self.timer > 0.5:
+            if not t.is_dead and abs(t.x - self.x) < C['detect'] and self.same_level() and self.timer > 0.5:
                 self.face = 1 if t.x > self.x else -1
                 self.set_state('WINDUP')
         elif self.state == 'WINDUP':

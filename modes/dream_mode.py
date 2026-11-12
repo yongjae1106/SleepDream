@@ -153,7 +153,8 @@ def enter_room(index):
 
     room.load(index)
     camera.reset(room.width)
-    player.x, player.y = 90, room.floor_y
+    player.terrain = room.terrain
+    player.x, player.y, player.vy = 90, room.floor_y, 0.0
     player.min_x, player.max_x = 30, room.width - 30
     camera.snap(player.x, player.face_dir)
     spawn_enemies()
@@ -165,7 +166,8 @@ def spawn_enemies():
         kind = Sheep
         if nightmare.stage >= 2 and random.random() < config.SHADOW_RATIO:
             kind = Shadow
-        add_enemy(kind(x, room.floor_y, nightmare, player))
+        surface = room.spawn_surface(x, kind.W)
+        add_enemy(kind(x, surface, room.terrain, nightmare, player))
 
 
 def add_enemy(e):
@@ -202,7 +204,7 @@ def kill_enemy(enemy):
 
     nightmare.add(config.NIGHTMARE_PER_KILL)
     for _ in range(enemy.SHARDS):
-        s = Shard(enemy.x, enemy.y + enemy.H / 2, room.floor_y, player, collect_shard)
+        s = Shard(enemy.x, enemy.y + enemy.H / 2, room.terrain, player, collect_shard)
         game_world.add_object(s, game_world.OBJECT)
         game_world.add_collision_pair('player:shard', None, s)
 
@@ -240,7 +242,7 @@ def update_boss_spawn(dt):
         # 플레이어 앞쪽(갈 수 있는 쪽)으로 500px 떨어진 곳에서 등장
         side = player.face_dir if 600 < player.x + player.face_dir * 500 < room.width - 600 else -player.face_dir
         x = max(300, min(room.width - 300, player.x + side * 500))
-        boss = Nurumi(x, room.floor_y, nightmare, player)
+        boss = Nurumi(x, room.terrain, nightmare, player)
         add_enemy(boss)
         hud.show('누르미가 나타났다', 1.5)
 

@@ -1,8 +1,8 @@
 # 보스 누르미: ENTER -> FOLLOW -> WARN(예고) -> FALL -> LAND -> RISE -> FOLLOW ...
 # HP 50% 이하 RAGE: 패턴 속도 ×1.5 (예고 시간은 고정)
+# 발판은 뚫고 지나가고, 바닥/블록 윗면에 찍는다.
 import math
 
-import camera
 import config
 import game_world
 from objects.effect import Ring
@@ -17,11 +17,11 @@ class Nurumi(Enemy):
     SHARDS = 0
     W, H = C['w'], C['h']
 
-    def __init__(self, x, floor_y, nightmare, target):
-        super().__init__(x, floor_y, nightmare, target)
-        self.hover_y = floor_y + C['hover']
+    def __init__(self, x, terrain, nightmare, target):
+        super().__init__(x, (0, terrain.width, terrain.floor_y), terrain, nightmare, target)
+        self.hover_y = terrain.floor_y + C['hover']
         self.y = config.SCREEN_H + 50
-        self.min_x, self.max_x = self.W / 2 + 10, camera.world_w - self.W / 2 - 10
+        self.min_x, self.max_x = self.W / 2 + 10, terrain.width - self.W / 2 - 10
         self.set_state('ENTER')
 
     @property
@@ -48,9 +48,10 @@ class Nurumi(Enemy):
             if self.timer >= C['warn']:
                 self.set_state('FALL')
         elif self.state == 'FALL':
-            self.y = max(self.floor_y, self.y - C['fall_speed'] * dt)
-            if self.y == self.floor_y:
-                game_world.add_object(Ring(self.x, self.floor_y + 10, (255, 200, 200), 160, 0.35),
+            ground = self.ground_y
+            self.y = max(ground, self.y - C['fall_speed'] * dt)
+            if self.y == ground:
+                game_world.add_object(Ring(self.x, ground + 10, (255, 200, 200), 160, 0.35),
                                       game_world.EFFECT)
                 self.set_state('LAND')
         elif self.state == 'LAND':
@@ -60,6 +61,11 @@ class Nurumi(Enemy):
             self.y = min(self.hover_y, self.y + C['rise_speed'] * self.r * dt)
             if self.y == self.hover_y:
                 self.set_state('FOLLOW')
+
+    @property
+    def ground_y(self):
+        """지금 위치 아래 찍을 면 (바닥/블록)"""
+        return self.terrain.ground_top(self.x - self.W / 2 + 20, self.x + self.W / 2 - 20)
 
     def is_dangerous(self):
         return self.state == 'FALL' or (self.state == 'LAND' and self.timer < 0.15)
@@ -72,12 +78,13 @@ class Nurumi(Enemy):
     def draw(self):
         x, y = self.x, self.y
         # 바닥 그림자 (낙하 지점 예고)
-        height = max(0.0, y - self.floor_y)
+        gy = self.ground_y
+        height = max(0.0, y - gy)
         rx = self.W / 2 * (1 - min(0.6, height / 800))
         if self.state == 'WARN' and int(self.timer * 10) % 2 == 0:
-            fill_ellipse(x, self.floor_y + 2, rx + 10, 12, (255, 40, 40), 170)
+            fill_ellipse(x, gy + 2, rx + 10, 12, (255, 40, 40), 170)
         else:
-            fill_ellipse(x, self.floor_y + 2, rx, 10, (0, 0, 0), 110)
+            fill_ellipse(x, gy + 2, rx, 10, (0, 0, 0), 110)
 
         if self.state == 'WARN':
             x += math.sin(self.timer * 70) * 4

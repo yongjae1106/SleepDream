@@ -19,6 +19,7 @@ def init():
     player = Player(combat=False)
     player.x, player.y = BED_X + 180, REALITY_FLOOR
     room = RealityRoom(player)
+    player.terrain = room.terrain
     game_world.add_object(room, game_world.BACKGROUND)
     game_world.add_object(player, game_world.OBJECT)
 

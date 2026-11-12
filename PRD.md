@@ -10,7 +10,7 @@
 > **잠들면 던전, 깨어나면 정비.**
 > 꿈에 오래 머물수록 보상은 커지지만, 꿈은 점점 악몽이 된다.
 
-- 장르: 2D 횡스크롤 로그라이크 (점프 없음, 평지)
+- 장르: 2D 횡스크롤 로그라이크 (점프 + 블록/발판 지형)
 - 핵심 재미: "얼마나 더 버틸까?" — 악몽 게이지가 위험과 보상을 함께 올리고, 탈출 시점은 플레이어가 정한다
 - 환경: Python + pico2d, 수업의 `game_framework` / `game_world` / StateMachine 구조
 - 화면: 1280 × 720, 방 1개 = 1화면
@@ -64,9 +64,11 @@
 
 ### 3.2 방
 
-- 방 4개를 미리 정의: 배경, 바닥 높이, 적 스폰 지점
-- 방에 들어가면 적 2~4마리 스폰 → 전부 처치 시 오른쪽 출구 개방 → 다음 방(현재 방 제외 랜덤)
+- 방 4개를 미리 정의: 배경, 바닥 높이, 방 폭(3200~4000px, 가로 스크롤)
+- 지형은 들어갈 때마다 생성: 블록(옆이 막히고 위에 설 수 있음, 계단 포함) + 한 방향 발판. 점프 최고 높이(약 170px)로 모두 오를 수 있게 배치, 출구 앞은 평지
+- 방에 들어가면 적 6~9마리를 방 전체(바닥·블록 위·발판 위)에 스폰 → 전부 처치 시 오른쪽 끝 출구 개방 → 다음 방(현재 방 제외 랜덤)
 - 적 종류: 단꿈·뒤척임은 양만, 악몽부터는 양 60% / 그림자 40%
+- 양은 자기가 선 면 안에서만 움직이고 같은 높이의 플레이어에게만 돌진, 그림자는 공중으로 날아서 추격, 누르미는 발판을 뚫고 바닥/블록에 찍는다
 
 ### 3.3 현실
 
@@ -83,6 +85,7 @@
 | 키 | 꿈 | 현실 |
 |---|---|---|
 | ← / → | 이동 | 이동 |
+| ↑ / C | 점프 (짧게 누르면 낮게), ↓+점프: 발판 아래로 | 점프 |
 | Z | 공격 | 상점 열기 |
 | X | 대시 (짧은 무적) | — |
 | SPACE | 2초 누르면 깨어나기 | 침대 앞에서 잠들기 |
@@ -93,6 +96,8 @@
 ## 4. 시스템 설계
 
 ### 4.1 플레이어 상태 머신 (LEC12 확장)
+
+> 공중/지상은 상태가 아니라 물리 플래그(`on_ground`)로 관리한다. 점프는 IDLE/RUN에서만, WAKING은 지상에서만 진입. DASH 중에는 중력 없음.
 
 ```python
 IDLE:   {right_down/left_down/...: RUN, z_down: ATTACK, x_down: DASH, space_down: WAKING, hit: HIT}
@@ -143,7 +148,7 @@ title → reality ──잠들기──▶ dream ──종료──▶ result �
 ```
 main.py  game_framework.py  game_world.py  state_machine.py  config.py
 modes/   title_mode, reality_mode, dream_mode, shop_mode, pause_mode, result_mode
-objects/ player, sheep, shadow, nurumi, shard, room, ui
+objects/ player, sheep, shadow, nurumi, shard, room, terrain, ui
 tools/   build_sheet.py
 resource/
 ```
