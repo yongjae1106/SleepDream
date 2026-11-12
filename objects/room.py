@@ -35,9 +35,10 @@ ROOMS = [
 
 FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
 MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
-MID_SCALE = 0.5         # 중간 장식은 절반 크기 (6px 도트 -> 3px, 정수 배율이라 균일)
-MID_OPACITY = 0.7       # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
-MID_GAP = (60, 220)     # 중간 장식 사이 간격 (축소 후 기준)
+MID_SCALE = 1.0         # 중간 장식은 빌드 단계에서 이미 크기·도트(2px)를 맞춤 (가장 큰 소품 140px)
+MID_OPACITY = 0.8       # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
+MID_GAP = (50, 200)     # 중간 장식 사이 간격
+FAR_SCALE = 1.0         # 먼 배경 표시 배율
 SAFE_START = 650        # 입구 근처에는 적을 두지 않음
 SPAWN_GAP = 160         # 적 사이 최소 간격
 
@@ -139,10 +140,11 @@ class Room:
 
     def draw_far(self):
         img = bg_image(self.data['bg'] + '_far')
-        x = -(int(camera.x * FAR_PARALLAX) % img.w)
+        w, h = int(img.w * FAR_SCALE), int(img.h * FAR_SCALE)
+        x = -(int(camera.x * FAR_PARALLAX) % w)
         while x < W:
-            img.draw_to_origin(x, 0)                # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
-            x += img.w
+            img.draw_to_origin(x, 0, w, h)          # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
+            x += w
 
     def draw_mid(self):
         shift = camera.x * MID_PARALLAX
@@ -207,7 +209,7 @@ class Room:
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-REALITY_FLOOR = 150     # reality_bg.png 의 걸레받이(화면 아래 200px) 바로 앞 바닥
+REALITY_FLOOR = 60      # reality_bg.png 의 걸레받이(화면 아래 88px) 앞 마루 (tools/build_backgrounds.py)
 BED_X = 220
 SHOP_X = 1040
 INTERACT_RANGE = 110

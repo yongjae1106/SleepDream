@@ -15,8 +15,13 @@ import os
 import subprocess
 from pathlib import Path
 
+import sys
+
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pixel_tools import pixel_down, pixel_to_width  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'resource' / 'concept' / 'backgrounds'
@@ -29,8 +34,18 @@ FAR_TOP_CROP = {'cloud': 44}        # 위쪽 노이즈 띠 (원본 픽셀 행)
 FAR_SPAN = {'clock': (718, 1695)}   # 랜턴 달린 기둥 두 개의 중심 x
 TILE_OVERLAP = 48
 ALPHA_CUT = 128
-REALITY_BASEBOARD_TOP = 679         # 원본에서 걸레받이 윗선 행 (측정값)
-REALITY_BASEBOARD_SCREEN_Y = 200    # 게임 화면에서 걸레받이 윗선 높이 (아래에서)
+# 현실 방: 원본을 1/3 로 줄인 그림(558x314) 기준 측정값
+R_TRIM = 12                         # 천장 몰딩 아래 끝 행
+R_BASEBOARD = 226                   # 걸레받이 윗선 행
+R_WALL_PATCH = (0, 30, 118, 220)    # 장식 없는 벽지 구간 (x0, y0, x1, y1)
+R_DECOR = (110, 516)                # 액자~창문~선반 구간 x
+REALITY_DECOR_LIFT = 70             # 장식을 걸레받이에서 위로 올리는 거리 (창문 아래가 아이 머리 위쯤)
+REALITY_CEILING = 430               # 천장 몰딩 높이 (화면 아래에서). 실제 아이 방 비율 = 아이 키의 약 2.5배 위
+REALITY_UPPER_DIM = (0.34, 0.33, 0.48)   # 몰딩 위 윗벽 RGB 배율: 불빛이 닿지 않는 밤의 푸른 어둠
+# 주인공 키 88px 기준 실제 비율로 맞춘 크기 (게임 px)
+MID_MAX_H = 140                     # 중간 장식 중 가장 큰 소품의 높이
+BED_W = 190
+SHOP_W = 170
 
 
 def far_layer(room):
@@ -77,42 +92,75 @@ def cut_props(room):
     if start is not None:
         runs.append((start, end + 1))
     (OUT / 'props').mkdir(parents=True, exist_ok=True)
-    n = 0
+    for old in (OUT / 'props').glob(f'{room}_*.png'):
+        old.unlink()
+    crops = []
     for x0, x1 in runs:
         rows = solid[:, x0:x1].any(axis=1).nonzero()[0]
         if x1 - x0 < 20 or len(rows) < 20:      # 부스러기
             continue
-        crop = Image.fromarray(a[rows[0]:rows[-1] + 1, x0:x1])
-        crop.save(OUT / 'props' / f'{room}_{n}.png')
-        n += 1
-    print(f'{room}_mid -> {n} props')
+        crops.append(Image.fromarray(a[rows[0]:rows[-1] + 1, x0:x1]))
+    # 방 안에서 같은 배율: 가장 큰 소품이 MID_MAX_H, 도트는 캐릭터와 같은 2px
+    scale = MID_MAX_H / max(c.height for c in crops)
+    for n, c in enumerate(crops):
+        pixel_down(c, scale).save(OUT / 'props' / f'{room}_{n}.png')
+    print(f'{room}_mid -> {len(crops)} props, scale {scale:.3f}')
 
 
-def pixel_fit(src, target_w, out):
-    """도트를 유지한 축소: 논리 해상도(목표/2)로 평균 축소 → 팔레트 정리 → 2배 nearest"""
-    im = Image.open(src).convert('RGBA')
-    im = im.crop(im.getchannel('A').point(lambda v: 255 if v >= ALPHA_CUT else 0).getbbox())
-    lw = target_w // 2
-    lh = round(im.height * lw / im.width)
-    small = im.resize((lw, lh), Image.BOX)
-    a = np.asarray(small).copy()
-    alpha = np.where(a[..., 3] >= ALPHA_CUT, 255, 0).astype(np.uint8)
-    rgb = Image.fromarray(a[..., :3]).quantize(colors=32, method=Image.Quantize.MEDIANCUT).convert('RGB')
-    out_im = Image.fromarray(np.dstack([np.asarray(rgb), alpha]))
-    out_im = out_im.resize((lw * 2, lh * 2), Image.NEAREST)
-    out_im.save(out)
-    print(out.name, out_im.size)
+def quilt(img, axis, overlap=16):
+    """sprite-gen background-tile 로 한 축을 반복 가능하게"""
+    tmp_in, tmp_out = OUT / '_q_in.png', OUT / '_q_out.png'
+    img.save(tmp_in)
+    length = img.width if axis == 'x' else img.height
+    subprocess.run([str(SPRITE_GEN), 'background-tile', '--source', str(tmp_in), '--out', str(tmp_out),
+                    '--axis', axis, '--period', str(length - overlap), '--overlap', str(overlap),
+                    '--report', str(OUT / '_q.report.json')], check=True, capture_output=True)
+    res = Image.open(tmp_out).convert('RGBA')
+    res.load()
+    for f in (tmp_in, tmp_out, OUT / '_q.report.json'):
+        f.unlink(missing_ok=True)
+    return res
+
+
+def fill(canvas, tile, box):
+    """box=(x0, y0, x1, y1) 를 tile 로 반복해 채움 (위쪽 기준 좌표)"""
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1, tile.height):
+        for x in range(x0, x1, tile.width):
+            piece = tile.crop((0, 0, min(tile.width, x1 - x), min(tile.height, y1 - y)))
+            canvas.alpha_composite(piece, (x, y))
 
 
 def reality():
-    bg = Image.open(SRC / 'reality_bg.png').convert('RGB')
-    w, h = bg.size
-    x0 = (w - 1280) // 2
-    y1 = REALITY_BASEBOARD_TOP + REALITY_BASEBOARD_SCREEN_Y     # 걸레받이 윗선이 화면 아래에서 200px
-    bg.crop((x0, y1 - 720, x0 + 1280, y1)).save(OUT / 'reality_bg.png')
-    print('reality_bg', (1280, 720), 'from', (w, h))
-    pixel_fit(SRC / 'reality_bed.png', 300, OUT / 'reality_bed.png')
-    pixel_fit(SRC / 'reality_shop.png', 240, OUT / 'reality_shop.png')
+    """원본 배경을 1/3 로 줄이면(6px 도트 -> 2px) 창문·가구가 주인공(88px)과 맞는 크기가 된다.
+    줄어든 그림을 가운데 두고, 같은 그림에서 떼어낸 벽지·천장 몰딩·마루를 반복해 1280x720 을 채운다."""
+    small = pixel_down(Image.open(SRC / 'reality_bg.png'), 1 / 3)       # 558x314
+    sw, sh = small.size
+    floor_h = sh - R_BASEBOARD                                          # 걸레받이+마루 높이
+    wall_tile = quilt(quilt(small.crop(R_WALL_PATCH), 'x'), 'y')
+    trim_tile = quilt(small.crop((0, 0, R_WALL_PATCH[2], R_TRIM)), 'x')
+    floor_tile = quilt(small.crop((0, R_BASEBOARD, sw, sh)), 'x')
+    decor = small.crop((R_DECOR[0], R_TRIM + 6, R_DECOR[1], R_BASEBOARD - 6))   # 몰딩 끝선이 걸리지 않게
+
+    W_, H_ = 1280, 720
+    canvas = Image.new('RGBA', (W_, H_))
+    ceil_top = H_ - REALITY_CEILING                      # 위쪽 기준 좌표
+    arr = np.asarray(wall_tile).copy()
+    arr[..., :3] = (arr[..., :3].astype(float) * np.array(REALITY_UPPER_DIM)).astype(np.uint8)
+    dark = Image.fromarray(arr)
+    fill(canvas, dark, (0, 0, W_, ceil_top - R_TRIM))
+    fill(canvas, trim_tile, (0, ceil_top - R_TRIM, W_, ceil_top))
+    fill(canvas, wall_tile, (0, ceil_top, W_, H_ - floor_h))
+    fill(canvas, floor_tile, (0, H_ - floor_h, W_, H_))
+    dx = (W_ - decor.width) // 2
+    dy = H_ - floor_h - REALITY_DECOR_LIFT - decor.height
+    canvas.alpha_composite(decor, (dx, dy))
+    canvas.convert('RGB').save(OUT / 'reality_bg.png')
+    print('reality_bg', canvas.size, 'floor (baseboard top) at', floor_h, 'px from bottom')
+    for name, w in (('reality_bed', BED_W), ('reality_shop', SHOP_W)):
+        im = pixel_to_width(Image.open(SRC / f'{name}.png'), w)
+        im.save(OUT / f'{name}.png')
+        print(name, im.size)
 
 
 if __name__ == '__main__':

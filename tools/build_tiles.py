@@ -15,8 +15,13 @@ import os
 import subprocess
 from pathlib import Path
 
+import sys
+
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pixel_tools import pixel_down, pixel_to_height  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'resource' / 'concept' / 'tiles'
@@ -29,13 +34,15 @@ ALPHA_CUT = 128
 SIDE_TRIM = 14               # 지면 덩어리 좌우 테두리 (원본 px)
 # 지면 덩어리 위쪽 기준 (원본 px): 윗면 끝 = 몸통 시작, 몸통 끝
 GROUND_ROWS = {
-    'cloud': (180, 418),     # 150~165행의 어두운 줄을 몸통 경계에서 피함
+    'cloud': (160, 404),     # 꽃 없이 다시 생성한 버전 (136~152행 그림자 띠까지 윗면)
     'star': (81, 300),
     'clock': (108, 230),     # 엇갈린 벽돌 두 줄 = 한 주기
     'water': (79, 300),
 }
 PERIODIC = {'star', 'clock', 'water'}   # 가로 무늬가 규칙적 -> 주기에 맞춰 자름. 나머지는 background-tile
 PLAT_CAP = 0.16              # 발판 양 끝 비율
+PLAT_MID_W = 16             # 발판 가운데 반복 조각 폭 (게임 px): 장식 없는 가장 균일한 구간에서 고름
+DOOR_H = 120                # 문 높이 (게임 px) = 주인공(88px)의 약 1.35배
 
 
 def components(a, min_gap=8):
@@ -69,31 +76,6 @@ def period_x(rgb):
         if c > best:
             best, best_p = c, p
     return best_p, best
-
-
-def pixel_down(im, scale):
-    """도트 유지 축소 (kCentroid 와 같은 원리):
-    원본을 64색으로 정리 -> 논리 해상도의 칸마다 '가장 많이 쓰인 색'을 고름 -> 2배 nearest.
-    평균 축소는 작은 꽃·눈 같은 디테일을 주변색과 섞어 회색으로 만든다."""
-    im = im.convert('RGBA')
-    lw, lh = max(1, round(im.width * scale / 2)), max(1, round(im.height * scale / 2))
-    a = np.asarray(im)
-    pal_img = Image.fromarray(a[..., :3]).quantize(colors=64, method=Image.Quantize.MEDIANCUT)
-    idx = np.asarray(pal_img).astype(np.int32)
-    palette = np.array(pal_img.getpalette()[:64 * 3], dtype=np.uint8).reshape(-1, 3)
-    solid = a[..., 3] >= ALPHA_CUT
-    xs = np.linspace(0, im.width, lw + 1).astype(int)
-    ys = np.linspace(0, im.height, lh + 1).astype(int)
-    out = np.zeros((lh, lw, 4), dtype=np.uint8)
-    for j in range(lh):
-        for i in range(lw):
-            cell_solid = solid[ys[j]:ys[j + 1], xs[i]:xs[i + 1]]
-            if cell_solid.mean() < 0.5:
-                continue                                     # 투명 칸
-            cell = idx[ys[j]:ys[j + 1], xs[i]:xs[i + 1]][cell_solid]
-            out[j, i, :3] = palette[np.bincount(cell, minlength=64).argmax()]
-            out[j, i, 3] = 255
-    return Image.fromarray(out).resize((lw * 2, lh * 2), Image.NEAREST)
 
 
 def ground(room, a, comp):
@@ -137,9 +119,17 @@ def platform(room, a, comp):
     w = im.width
     cw = max(4, round(w * PLAT_CAP / 2) * 2)
     im.crop((0, 0, cw, im.height)).save(OUT / f'{room}_plat_l.png')
-    im.crop((cw, 0, w - cw, im.height)).save(OUT / f'{room}_plat_m.png')
     im.crop((w - cw, 0, w, im.height)).save(OUT / f'{room}_plat_r.png')
-    print(f'{room}_plat {im.size} caps {cw}px')
+    # 가운데: 양 끝 사이에서, 옆 열과 가장 비슷한(장식 없는) PLAT_MID_W 구간을 골라 반복 조각으로
+    arr = np.asarray(im).astype(float)
+    diff = np.abs(np.diff(arr, axis=1)).sum(axis=(0, 2))          # 열 사이 변화량
+    best, bx = None, cw
+    for x in range(cw, w - cw - PLAT_MID_W, 2):
+        score = diff[x:x + PLAT_MID_W].sum() + np.abs(arr[:, x] - arr[:, x + PLAT_MID_W]).sum()
+        if best is None or score < best:
+            best, bx = score, x
+    im.crop((bx, 0, bx + PLAT_MID_W, im.height)).save(OUT / f'{room}_plat_m.png')
+    print(f'{room}_plat {im.size} caps {cw}px, plain middle at {bx}')
     return im.height
 
 
@@ -149,7 +139,7 @@ def doors():
     comps = components(a, min_gap=20)
     assert len(comps) == 3, comps
     for name, (x0, x1, y0, y1) in zip(['closed', 'open', 'sealed'], comps):
-        im = pixel_down(Image.fromarray(a[y0:y1, x0:x1]), SCALE)
+        im = pixel_to_height(Image.fromarray(a[y0:y1, x0:x1]), DOOR_H)
         im.save(OUT / f'door_{name}.png')
         print(f'door_{name}', im.size)
 
