@@ -34,6 +34,8 @@ DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내�
 ATTACK_DURATION = 0.4
 ATTACK_ACTIVE = (0.13, 0.28)               # 히트박스가 켜지는 구간 (중간 프레임)
 ATTACK_RANGE = 85
+SLASH_FX_DELAY = 0.08                      # 공격 시작 후 베기 이펙트(pixelfx) 생성 시점
+SLASH_FX_OFFSET = 24                       # 이펙트를 바라보는 방향으로 밀어내는 거리 (베개 앞)
 
 DASH_DURATION = 0.25
 DASH_SPEED_MULT = 3.0

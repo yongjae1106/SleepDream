@@ -1,0 +1,72 @@
+# pixelfx 로 구운 이펙트 시트(Aseprite 형식 JSON) 재생 — EFFECT 레이어에 넣고 한 번 재생 후 사라진다
+import json
+import os
+
+from pico2d import load_image
+
+import camera
+import config
+import game_framework
+import game_world
+
+_cache = {}
+
+
+class FxSheet:
+    def __init__(self, name):
+        path = os.path.join(config.RESOURCE_DIR, name + '.json')
+        with open(path, encoding='utf-8') as f:
+            d = json.load(f)
+        meta = d['meta']
+        self.image = load_image(os.path.join(os.path.dirname(path), name.split('/')[-1] + '.png'))
+        self.sheet_h = meta['size']['h']
+        px = meta['pixelfx']
+        self.fps = px['fps']
+        self.w, self.h = px['frameSize']
+        self.pivot = px['pivot']                       # 프레임 왼쪽 위 기준, 이펙트의 원점(발밑)
+        frames = d['frames']
+        keys = sorted(frames, key=int) if isinstance(frames, dict) else range(len(frames))
+        self.frames = [(frames[k]['frame']['x'], frames[k]['frame']['y']) for k in keys]
+
+    @property
+    def duration(self):
+        return len(self.frames) / self.fps
+
+
+def load(name):
+    if name not in _cache:
+        _cache[name] = FxSheet(name)
+    return _cache[name]
+
+
+class FxSprite:
+    """x, y 는 이펙트 원점(pivot)이 놓일 월드 좌표. follow 가 있으면 그 오브젝트를 따라간다.
+    ox 는 바라보는 방향으로 원점을 밀어내는 거리."""
+
+    def __init__(self, name, x, y, face=1, follow=None, ox=0):
+        self.sheet = load(name)
+        self.ox = ox
+        self.x, self.y = x, y
+        self.face = face
+        self.follow = follow
+        self.t = 0.0
+
+    def update(self):
+        self.t += game_framework.frame_time
+        if self.follow is not None:
+            self.x, self.y = self.follow.x, self.follow.y
+        if self.t >= self.sheet.duration:
+            game_world.remove_object(self)
+
+    def draw(self):
+        s = self.sheet
+        i = min(len(s.frames) - 1, int(self.t * s.fps))
+        fx, fy = s.frames[i]
+        left, bottom = fx, s.sheet_h - fy - s.h
+        # 프레임 중심이 그려질 위치: pivot 이 (x, y) 에 오도록
+        cx = self.x + self.face * self.ox - camera.offset + self.face * (s.w / 2 - s.pivot[0])
+        cy = self.y + (s.pivot[1] - s.h / 2)
+        if self.face >= 0:
+            s.image.clip_draw(left, bottom, s.w, s.h, cx, cy)
+        else:
+            s.image.clip_composite_draw(left, bottom, s.w, s.h, 0, 'h', cx, cy, s.w, s.h)

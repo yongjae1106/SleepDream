@@ -7,8 +7,10 @@ from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK
 
 import config
 import game_framework
+import game_world
 from objects import sprite_sheet
-from objects.ui import bar, draw_text, line
+from objects.fx_sprite import FxSprite
+from objects.ui import bar, draw_text
 from state_machine import (StateMachine, done, hit, hp_zero, move_start, move_stop,
                            reset, space_down, space_up, x_down, z_down)
 
@@ -66,6 +68,7 @@ class Attack:
     def enter(p, e):
         p.timer = 0.0
         p.attack_hits = set()
+        p.slash_spawned = False
 
     @staticmethod
     def exit(p, e):
@@ -74,6 +77,10 @@ class Attack:
     @staticmethod
     def do(p):
         p.timer += ft()
+        if not p.slash_spawned and p.timer >= config.SLASH_FX_DELAY:   # 베개가 앞으로 나오는 순간
+            p.slash_spawned = True
+            game_world.add_object(FxSprite('effects/slash', p.x, p.y, p.face_dir, follow=p,
+                                           ox=config.SLASH_FX_OFFSET), game_world.EFFECT)
         if p.timer >= config.ATTACK_DURATION:
             p.sm.handle_event(('DONE', 0))
 
@@ -397,14 +404,4 @@ class AttackBox:
         pass
 
     def draw(self):
-        bb = self.get_bb()
-        if bb:
-            # 휘두르기 궤적
-            p = self.player
-            k = (p.timer - config.ATTACK_ACTIVE[0]) / (config.ATTACK_ACTIVE[1] - config.ATTACK_ACTIVE[0])
-            cx, cy = p.x + p.face_dir * 20, p.y + 50
-            for i in range(5):
-                ang = math.radians(70 - 140 * min(1.0, k) + i * 8)
-                r = config.ATTACK_RANGE - i * 4
-                line(cx, cy, cx + p.face_dir * r * math.cos(ang), cy + r * math.sin(ang),
-                     (255, 255, 210), 200 - i * 35)
+        pass                                    # 베기 이펙트는 FxSprite('effects/slash') 가 그린다
