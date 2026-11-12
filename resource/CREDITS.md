@@ -12,7 +12,11 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 | 그림자 `enemies/shadow.png` | 같은 모델, 시안 C 그림체 참조 | sprite-gen |
 | 누르미 `enemies/nurumi.png`, `nurumi_rage.png` | 같은 모델, 시안 C·그림자 참조 | sprite-gen, RAGE 는 sprite-gen recolor 팔레트 교체 |
 
-각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
+| 꿈 방 먼 배경 4종 `backgrounds/<방>_far.png` | 같은 모델, 시안 C 그림체 + 3:1 빈 캔버스 비율 가이드 | tools/build_backgrounds.py: 알파 고정, 노이즈 띠 제거, sprite-gen background-tile 로 반복 타일 (시계탑은 기둥~기둥 구간) |
+| 꿈 방 중간 장식 `backgrounds/props/` | 같은 모델, 투명 배경 | tools/build_backgrounds.py: 소품 단위로 잘라냄 (크기 변경 없음) |
+| 현실 방 `backgrounds/reality_*.png` | 같은 모델 | 배경은 1:1 로 잘라냄, 침대·상점은 2px 도트로 축소 |
+
+각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `concept/backgrounds/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
 
 ## 이펙트 (pixelfx)
 

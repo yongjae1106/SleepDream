@@ -1,37 +1,58 @@
-# 꿈 방 4종 + 현실 방 (모두 도형으로 그린 임시 배경)
-# 꿈 방은 화면보다 넓고 카메라가 따라간다. 하늘 장식은 패럴랙스, 바닥 위 소품은 월드 좌표.
-# 지형(블록/발판)은 방에 들어갈 때마다 새로 생성된다 (objects/terrain.py).
+# 꿈 방 4종 + 현실 방
+# 배경: ai-image-creator 로 생성 → tools/build_backgrounds.py 로 정리한 도트 이미지 (resource/backgrounds)
+#   먼 배경(<bg>_far.png): 좌우 반복 타일, 카메라의 FAR_PARALLAX 배 속도로 스크롤
+#   중간 장식(props/<bg>_n.png): 바닥선에 세운 소품, MID_PARALLAX 배 속도
+# 바닥·블록·발판은 아직 도형. 지형은 방에 들어갈 때마다 새로 생성된다 (objects/terrain.py).
 import math
+import os
 import random
 
-from pico2d import get_time
+from pico2d import get_time, load_image
 
 import camera
 import config
 import progress
 from objects.terrain import PLATFORM_THICK, Terrain, generate
-from objects.ui import draw_shard_icon, draw_text, fill_circle, fill_rect, line, line_rect
+from objects.ui import draw_text, fill_circle, fill_rect, line, line_rect
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
 ROOMS = [
-    {'name': '구름 정원', 'width': 3200, 'sky': (150, 185, 235), 'floor': (235, 240, 255),
+    {'name': '구름 정원', 'width': 3200, 'bg': 'cloud', 'sky': (142, 167, 250), 'floor': (235, 240, 255),
      'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud',
      'block': (205, 215, 245), 'plat': (255, 255, 255)},
-    {'name': '별빛 도서관', 'width': 3800, 'sky': (35, 35, 85), 'floor': (95, 65, 55),
+    {'name': '별빛 도서관', 'width': 3800, 'bg': 'star', 'sky': (47, 52, 93), 'floor': (95, 65, 55),
      'edge': (140, 100, 80), 'floor_y': 140, 'deco': 'star',
      'block': (110, 75, 60), 'plat': (165, 115, 75)},
-    {'name': '시계탑 복도', 'width': 3500, 'sky': (110, 90, 135), 'floor': (70, 60, 85),
+    {'name': '시계탑 복도', 'width': 3500, 'bg': 'clock', 'sky': (88, 77, 102), 'floor': (70, 60, 85),
      'edge': (150, 130, 170), 'floor_y': 100, 'deco': 'pillar',
      'block': (95, 80, 115), 'plat': (180, 160, 205)},
-    {'name': '물 위의 침실', 'width': 4000, 'sky': (60, 120, 145), 'floor': (40, 80, 120),
+    {'name': '물 위의 침실', 'width': 4000, 'bg': 'water', 'sky': (28, 55, 102), 'floor': (40, 80, 120),
      'edge': (120, 190, 220), 'floor_y': 130, 'deco': 'wave',
      'block': (70, 110, 150), 'plat': (235, 235, 250)},
 ]
 
-PARALLAX = 0.3          # 하늘 장식이 카메라를 따라 움직이는 비율
+FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
+MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
+MID_SCALE = 0.5         # 중간 장식은 절반 크기 (6px 도트 -> 3px, 정수 배율이라 균일)
+MID_OPACITY = 0.7       # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
+MID_GAP = (60, 220)     # 중간 장식 사이 간격 (축소 후 기준)
 SAFE_START = 650        # 입구 근처에는 적을 두지 않음
 SPAWN_GAP = 160         # 적 사이 최소 간격
+
+BG_DIR = os.path.join(config.RESOURCE_DIR, 'backgrounds')
+_images = {}
+
+
+def bg_image(name):
+    if name not in _images:
+        _images[name] = load_image(os.path.join(BG_DIR, name + '.png'))
+    return _images[name]
+
+
+def prop_names(bg):
+    d = os.path.join(BG_DIR, 'props')
+    return sorted(f[:-4] for f in os.listdir(d) if f.startswith(bg + '_') and f.endswith('.png'))
 
 
 class Room:
@@ -40,21 +61,24 @@ class Room:
         self.data = ROOMS[0]
         self.exit_open = False
         self.sealed = False
-        self.sky_decos = []
-        self.props = []
+        self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x)
         self.terrain = Terrain(W, 120)
 
     def load(self, index):
         self.index = index
         self.data = ROOMS[index]
         self.exit_open = False
-        rnd = random.Random(index)
-        sky_w = W + (self.width - W) * PARALLAX
-        self.sky_decos = [(rnd.uniform(0, sky_w), rnd.uniform(self.floor_y + 200, H - 40), rnd.uniform(0.6, 1.4))
-                          for _ in range(int(sky_w / 70))]
-        # 바닥 위 소품: 일정 간격 + 약간의 흔들림
-        self.props = [x + rnd.uniform(-40, 40) for x in range(250, self.width - 200, 420)]
         self.terrain = generate(self.width, self.floor_y, random.random())
+        # 중간 장식: 이 레이어가 실제로 스크롤되는 길이만큼 소품을 섞어서 늘어놓는다
+        rnd = random.Random()
+        names = prop_names(self.data['bg'])
+        mid_len = W + (self.width - W) * MID_PARALLAX
+        self.mids, x = [], rnd.uniform(40, 200)
+        while x < mid_len + 200:
+            name = 'props/' + rnd.choice(names)
+            w = int(bg_image(name).w * MID_SCALE)
+            self.mids.append((name, x + w / 2))
+            x += w + rnd.uniform(*MID_GAP)
 
     @property
     def name(self):
@@ -99,9 +123,9 @@ class Room:
     def draw(self):
         d = self.data
         with camera.screen_space():
-            fill_rect(0, 0, W, H, d['sky'])
-            self.draw_sky(d['deco'])
-        self.draw_props(d['deco'])
+            fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
+            self.draw_far()
+            self.draw_mid()
         fy = self.floor_y
         x0, x1 = camera.x, camera.x + W       # 보이는 부분만 칠한다
         fill_rect(x0, 0, x1, fy, d['floor'])
@@ -110,6 +134,25 @@ class Room:
             line(mx, fy - 20, mx + 60, fy - 20, d['edge'])
         self.draw_terrain()
         self.draw_door()
+
+    def draw_far(self):
+        img = bg_image(self.data['bg'] + '_far')
+        x = -(int(camera.x * FAR_PARALLAX) % img.w)
+        while x < W:
+            img.draw_to_origin(x, 0)                # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
+            x += img.w
+
+    def draw_mid(self):
+        shift = camera.x * MID_PARALLAX
+        for name, mx in self.mids:
+            img = bg_image(name)
+            w, h = int(img.w * MID_SCALE), int(img.h * MID_SCALE)
+            sx = int(mx - shift - w / 2)
+            if sx + w < 0 or sx > W:
+                continue
+            img.opacify(MID_OPACITY)
+            img.draw_to_origin(sx, self.floor_y - 2, w, h)
+            img.opacify(1.0)
 
     def draw_terrain(self):
         d = self.data
@@ -130,64 +173,6 @@ class Room:
                 fill_rect(x1, y - 4, x2, y, d['edge'])
                 line_rect(x1, y - PLATFORM_THICK, x2, y, (0, 0, 0), 70)
 
-    # ---------- 하늘 (화면 좌표, 패럴랙스) ----------
-    def draw_sky(self, kind):
-        t = get_time()
-        shift = camera.x * PARALLAX
-        for i, (sx, y, s) in enumerate(self.sky_decos):
-            x = sx - shift
-            if x < -120 or x > W + 120:
-                continue
-            if kind == 'cloud':
-                x += math.sin(t * 0.3 + i) * 15
-                for dx, dy, r in ((-25, 0, 18), (0, 8, 24), (25, 0, 18)):
-                    fill_circle(x + dx * s, y + dy * s, r * s, (255, 255, 255), 200)
-            elif kind == 'star':
-                a = int(150 + 100 * math.sin(t * 2 + i))
-                fill_circle(x, y, 2 + s * 2, (255, 240, 170), a)
-            elif kind == 'pillar':
-                if i % 4 == 0:
-                    fill_circle(x, y, 10 * s, (200, 180, 220), 90)       # 떠다니는 톱니
-            elif kind == 'wave':
-                fill_circle(x, y, 3 * s, (200, 240, 255), 120)          # 물방울
-
-    # ---------- 바닥 위 소품 (월드 좌표) ----------
-    def draw_props(self, kind):
-        t = get_time()
-        fy = self.floor_y
-        for i, px in enumerate(self.props):
-            if not camera.visible(px - 100, px + 300):
-                continue
-            if kind == 'cloud':
-                fill_rect(px - 6, fy, px + 6, fy + 90, (190, 200, 230))       # 구름 기둥
-                for dx, dy, r in ((-30, 95, 26), (0, 110, 32), (30, 95, 26)):
-                    fill_circle(px + dx, fy + dy, r, (250, 250, 255))
-            elif kind == 'star':
-                fill_rect(px, fy, px + 50, fy + 180, (70, 45, 40))           # 책장
-                for k in range(4):
-                    fill_rect(px + 5, fy + 10 + k * 42, px + 45, fy + 40 + k * 42,
-                              ((150, 60, 60), (60, 110, 150), (160, 140, 60), (80, 140, 90))[(k + i) % 4])
-            elif kind == 'pillar':
-                fill_rect(px, fy, px + 40, H, (130, 110, 155))                # 기둥
-                fill_rect(px - 8, H - 30, px + 48, H - 15, (160, 140, 185))
-                if i % 3 == 1:                                                # 큰 시계
-                    cx, cy = px + 210, H - 190
-                    fill_circle(cx, cy, 60, (230, 220, 200))
-                    ang = -t * 0.8 + i
-                    line(cx, cy, cx + 48 * math.cos(ang), cy + 48 * math.sin(ang), (40, 30, 50))
-                    line(cx, cy, cx + 30 * math.cos(ang / 12), cy + 30 * math.sin(ang / 12), (40, 30, 50))
-            elif kind == 'wave':
-                fill_rect(px - 50, fy, px + 50, fy + 40, (230, 230, 240))     # 떠다니는 침대
-                fill_rect(px - 50, fy + 40, px - 20, fy + 55, (255, 255, 255))
-                fill_rect(px - 15, fy + 35, px + 50, fy + 50, (130, 170, 235))
-        if kind == 'wave':                                                    # 물결
-            x0 = int(camera.x // 40) * 40
-            for k in range(4):
-                wy = fy - 30 - k * 18
-                for wx in range(x0, int(camera.x + W) + 40, 40):
-                    oy = math.sin(t * 2 + wx * 0.03 + k) * 4
-                    line(wx, wy + oy, wx + 25, wy + oy, (170, 220, 240))
-
     def draw_door(self):
         fy = self.floor_y
         x1, x2 = self.door_x - 30, self.door_x + 30
@@ -206,8 +191,9 @@ class Room:
         line_rect(x1, fy, x2, fy + 130, (20, 15, 30))
 
 
+
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-REALITY_FLOOR = 140
+REALITY_FLOOR = 150     # reality_bg.png 의 걸레받이(화면 아래 200px) 바로 앞 바닥
 BED_X = 220
 SHOP_X = 1040
 INTERACT_RANGE = 110
@@ -231,42 +217,20 @@ class RealityRoom:
 
     def draw(self):
         fy = REALITY_FLOOR
-        fill_rect(0, 0, W, H, (215, 200, 180))                     # 벽
-        fill_rect(0, fy, W, fy + 30, (185, 160, 135))               # 걸레받이
-        fill_rect(0, 0, W, fy, (150, 110, 80))                      # 마루
-        for x in range(0, W, 90):
-            line(x, 0, x + 30, fy, (130, 95, 70))
-        # 창문 + 달
-        fill_rect(560, 380, 760, 590, (40, 50, 100))
-        fill_circle(700, 530, 30, (255, 245, 200))
-        fill_circle(712, 540, 26, (40, 50, 100))
-        line_rect(560, 380, 760, 590, (240, 230, 220))
-        line(660, 380, 660, 590, (240, 230, 220))
-        # 침대
-        fill_rect(BED_X - 130, fy, BED_X + 130, fy + 70, (120, 80, 60))
-        fill_rect(BED_X - 130, fy + 70, BED_X + 130, fy + 95, (250, 250, 255))
-        fill_rect(BED_X - 40, fy + 60, BED_X + 130, fy + 100, (130, 170, 235))   # 이불
-        fill_rect(BED_X - 120, fy + 95, BED_X - 60, fy + 115, (255, 255, 255))  # 베개
-        fill_rect(BED_X - 140, fy, BED_X - 125, fy + 160, (100, 65, 50))
-        # 상점 (꿈 조각 교환소)
-        fill_rect(SHOP_X - 110, fy, SHOP_X + 110, fy + 100, (110, 80, 140))
-        fill_rect(SHOP_X - 120, fy + 100, SHOP_X + 120, fy + 112, (150, 120, 180))
-        fill_circle(SHOP_X, fy + 150, 28, (240, 220, 255))           # 점원(꿈 요정)
-        fill_circle(SHOP_X - 9, fy + 154, 3, (60, 40, 80))
-        fill_circle(SHOP_X + 9, fy + 154, 3, (60, 40, 80))
-        fill_rect(SHOP_X - 80, fy + 200, SHOP_X + 80, fy + 236, (90, 60, 120))
-        draw_text('꿈 조각 교환소', SHOP_X, fy + 218, 18, (255, 240, 255), 'center')
+        bg_image('reality_bg').draw_to_origin(0, 0)
+        bed, shop = bg_image('reality_bed'), bg_image('reality_shop')
+        bed.draw_to_origin(BED_X - bed.w // 2, fy - 4)
+        shop.draw_to_origin(SHOP_X - shop.w // 2, fy - 4)
 
         # 상호작용 안내
         if self.near_bed:
-            draw_text('SPACE: 잠들기', BED_X, fy + 190, 22, (60, 40, 90), 'center')
+            draw_text('SPACE: 잠들기', BED_X, fy + bed.h + 22, 22, (60, 40, 90), 'center')
         if self.near_shop:
-            draw_text('Z: 영구 강화', SHOP_X, fy + 265, 22, (60, 40, 90), 'center')
+            draw_text('Z: 영구 강화', SHOP_X, fy + shop.h + 22, 22, (60, 40, 90), 'center')
 
         # 상태
-        draw_shard_icon(40, H - 40, 9)
-        draw_text(f'꿈 조각 {progress.shards}', 60, H - 40, 24, (50, 40, 70))
-        draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 30, H - 78, 18, (70, 60, 90))
-        draw_text('현실', W - 30, H - 40, 24, (70, 60, 90), 'right')
+        fill_rect(16, H - 98, 330, H - 18, (40, 30, 55), 150)
+        draw_text(f'꿈 조각 {progress.shards}', 32, H - 40, 24, (240, 235, 255))
+        draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 32, H - 76, 18, (220, 210, 240))
         draw_text('←→ 이동   ↑/C 점프   SPACE 잠들기(침대)   Z 상점(교환소)   ESC 일시정지',
-                  W / 2, 18, 15, (240, 230, 220), 'center')
+                  W / 2, 18, 15, (250, 240, 225), 'center')
