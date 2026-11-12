@@ -49,7 +49,7 @@ class Enemy:
     def is_dangerous(self):
         return True
 
-    def same_level(self, margin=60):
+    def same_level(self, margin=80):
         """플레이어가 같은 높이(층)에 있는지"""
         return abs(self.target.y - self.y) < margin
 

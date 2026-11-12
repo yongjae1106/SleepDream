@@ -152,8 +152,9 @@ class HUD:
         if self.boss is not None:
             b = self.boss
             name = '누르미' + ('  [RAGE]' if b.rage else '')
-            draw_text(name, W / 2, H - 92, 20, (255, 200, 200), 'center')
-            bar(W / 2 - 300, H - 122, 600, 16, b.hp / b.MAX_HP, (200, 40, 60))
+            # 커진 누르미(위로 약 650px 까지)에 가리지 않게 화면 아래쪽 띠 위에 표시
+            draw_text(name, W / 2, 100, 20, (255, 200, 200), 'center')
+            bar(W / 2 - 300, 68, 600, 16, b.hp / b.MAX_HP, (200, 40, 60))
 
         # 메시지
         if self.message_time > 0:

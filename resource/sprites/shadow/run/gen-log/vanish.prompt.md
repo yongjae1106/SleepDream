@@ -2,7 +2,7 @@
 
 - **Model:** openai/gpt-image-2.5-sunburst
 - **Provider:** openrouter (direct)
-- **Reference images:** resource/concept/shadow/shadow.png, resource/sprites/shadow/run/references/layout-guides/vanish.png
+- **Reference images:** resource/concept/shadow/shadow.png, resource/sprites/shadow/run/references/layout-guides/vanish.png, resource/sprites/shadow/run/raw_prev/vanish.png
 - **Elapsed:** 14.2s
 
 ## Prompt Text
@@ -52,3 +52,6 @@ Layout requirements:
 - Preserve the same silhouette, face, proportions, palette, material, and props across every frame.
 
 Output only the sprite strip image.
+
+
+PIXEL GRID (most important): draw on a COARSE pixel grid. Every art pixel is one uniform square block of a single flat color; all blocks are the same size across the whole strip and aligned to one grid. The shadow is about 40 blocks tall and at most 44 blocks wide in every frame. Big chunky blocks, no sub-block detail, no anti-aliasing, no gradients, no blur, no texture noise inside blocks. Keep exactly the same poses, timing and character design as the attached previous strip of this state (it is the motion reference) — only redraw it cleanly on this coarse grid.

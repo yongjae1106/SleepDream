@@ -70,6 +70,9 @@ class Terrain:
         return [s for s in out if s[1] - s[0] >= min_w]
 
 
+HEIGHT_SCALE = 1.3          # 주인공(약 124px)·점프(약 235px)에 맞춘 지형 높이 배율. 가장 높은 발판 약 300px
+
+
 def generate(width, floor_y, seed):
     """방 지형 생성 (seed 가 같으면 같은 모양). 점프 높이 약 170px 기준으로 오를 수 있게 배치."""
     rnd = random.Random(seed)
@@ -81,22 +84,23 @@ def generate(width, floor_y, seed):
         if kind == 'flat':
             x += rnd.randint(200, 380)
         elif kind == 'block':
-            w, h = rnd.randint(220, 400), rnd.choice([60, 80, 100])
+            w, h = rnd.randint(220, 400), round(rnd.choice([60, 80, 100]) * HEIGHT_SCALE)
             if x + w > end:
                 break
             blocks.append((x, x + w, floor_y + h))
             if rnd.random() < 0.5:           # 블록 위 발판
                 pw = rnd.randint(160, 220)
                 px = x + rnd.randint(0, max(0, w - pw))
-                plats.append((px, px + pw, floor_y + h + 130))
+                plats.append((px, px + pw, floor_y + h + round(130 * HEIGHT_SCALE)))
             x += w + rnd.randint(220, 360)
         elif kind == 'steps':                # 계단: 70 -> 140 -> 70
             w1, w2, w3 = 150, rnd.randint(200, 300), 150
             if x + w1 + w2 + w3 > end:
                 break
-            blocks.append((x, x + w1, floor_y + 70))
-            blocks.append((x + w1, x + w1 + w2, floor_y + 140))
-            blocks.append((x + w1 + w2, x + w1 + w2 + w3, floor_y + 70))
+            lo, hi = round(70 * HEIGHT_SCALE), round(140 * HEIGHT_SCALE)
+            blocks.append((x, x + w1, floor_y + lo))
+            blocks.append((x + w1, x + w1 + w2, floor_y + hi))
+            blocks.append((x + w1 + w2, x + w1 + w2 + w3, floor_y + lo))
             x += w1 + w2 + w3 + rnd.randint(220, 360)
         elif kind == 'plats':                # 계단식 발판 2~3개
             n = rnd.randint(2, 3)
@@ -106,7 +110,7 @@ def generate(width, floor_y, seed):
                 h = 120 if i % 2 == 0 else 240
                 if px + pw > end:
                     break
-                plats.append((px, px + pw, floor_y + h))
+                plats.append((px, px + pw, floor_y + round(h * HEIGHT_SCALE)))
                 step = pw + rnd.randint(40, 120)
                 px += step
                 total += step
@@ -115,8 +119,8 @@ def generate(width, floor_y, seed):
             pw = rnd.randint(200, 260)
             if x + 150 + pw > end:
                 break
-            plats.append((x, x + pw, floor_y + 115))
-            plats.append((x + 150, x + 150 + pw, floor_y + 230))
+            plats.append((x, x + pw, floor_y + round(115 * HEIGHT_SCALE)))
+            plats.append((x + 150, x + 150 + pw, floor_y + round(230 * HEIGHT_SCALE)))
             x += pw + 450
         if x >= end:
             break

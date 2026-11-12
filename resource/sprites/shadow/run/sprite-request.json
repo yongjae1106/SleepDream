@@ -9,12 +9,12 @@
   },
   "cell": {
     "shape": "square",
-    "width": 100,
-    "height": 100,
-    "safe_margin_x": 9,
-    "safe_margin_y": 9,
-    "size": 100,
-    "safe_margin": 9
+    "width": 170,
+    "height": 170,
+    "safe_margin_x": 15,
+    "safe_margin_y": 15,
+    "size": 170,
+    "safe_margin": 15
   },
   "chroma_key": {
     "name": "green",
@@ -90,12 +90,12 @@
       "action": "hurt recoil: body squashes and jerks backward, eyes squeezed into slits"
     }
   },
-  "style": "pixel art, colored outlines (selective outlining), lo-fi palette, side-view 2D platformer sprite",
+  "style": "pixel art, colored outlines (selective outlining), lo-fi pastel palette, side-view 2D platformer sprite",
   "layout": "taxonomy/v1",
   "fit": {
     "pixel_unfake": true,
-    "logical_height": 50,
-    "palette_size": 24,
+    "logical_height": 85,
+    "palette_size": 32,
     "align_x": "centroid",
     "align_y": "bottom"
   },

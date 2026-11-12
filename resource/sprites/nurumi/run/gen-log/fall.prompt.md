@@ -2,8 +2,8 @@
 
 - **Model:** openai/gpt-image-2.5-sunburst
 - **Provider:** openrouter (direct)
-- **Reference images:** resource/concept/nurumi/nurumi.png, resource/sprites/nurumi/run/references/layout-guides/fall.png
-- **Elapsed:** 14.7s
+- **Reference images:** resource/concept/nurumi/nurumi.png, resource/sprites/nurumi/run/references/layout-guides/fall.png, resource/sprites/nurumi/run/raw_prev/fall.png, resource/sprites/nurumi/run/references/grid_ref.png
+- **Elapsed:** 19.8s
 
 ## Prompt Text
 
@@ -52,3 +52,9 @@ Layout requirements:
 - Preserve the same silhouette, face, proportions, palette, material, and props across every frame.
 
 Output only the sprite strip image.
+
+
+PIXEL GRID (most important): draw on a COARSE pixel grid. Every art pixel is one uniform square block of a single flat color; all blocks are the same size across the whole strip and aligned to one grid. The boss is about 64 blocks tall and at most 96 blocks wide in every frame. Big chunky blocks, no sub-block detail, no anti-aliasing, no gradients, no blur, no texture noise inside blocks. Keep exactly the same poses, timing and character design as the attached previous strip of this state (it is the motion reference) — only redraw it cleanly on this coarse grid.
+
+
+BLOCK SIZE (most important): the LAST attached image is a clean reference of this same character drawn on the exact pixel grid to use. Use exactly the same square block size as that reference, and draw the character at the same body size (the same number of blocks tall as in its first frame). Every frame must use this block size. Poses come from the third attached image (the previous strip of this state).

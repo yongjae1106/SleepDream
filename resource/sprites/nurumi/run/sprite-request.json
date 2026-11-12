@@ -9,10 +9,10 @@
   },
   "cell": {
     "shape": "rect",
-    "width": 240,
-    "height": 160,
-    "safe_margin_x": 22,
-    "safe_margin_y": 15
+    "width": 420,
+    "height": 300,
+    "safe_margin_x": 39,
+    "safe_margin_y": 28
   },
   "chroma_key": {
     "name": "green",
@@ -98,8 +98,8 @@
   "layout": "taxonomy/v1",
   "fit": {
     "pixel_unfake": true,
-    "logical_height": 80,
-    "palette_size": 24,
+    "logical_height": 150,
+    "palette_size": 32,
     "align_x": "centroid",
     "align_y": "bottom"
   },

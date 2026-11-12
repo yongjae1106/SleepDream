@@ -2,8 +2,8 @@
 
 - **Model:** openai/gpt-image-2.5-sunburst
 - **Provider:** openrouter (direct)
-- **Reference images:** resource/concept/sheep/sheep.png, resource/sprites/sheep/run/references/layout-guides/charge.png
-- **Elapsed:** 14.5s
+- **Reference images:** resource/concept/sheep/sheep.png, resource/sprites/sheep/run/references/layout-guides/charge.png, resource/sprites/sheep/run/raw_prev/charge.png, resource/sprites/sheep/run/references/grid_ref.png
+- **Elapsed:** 20.0s
 
 ## Prompt Text
 
@@ -41,14 +41,20 @@ Layout requirements:
 - Exactly 4 full-body frames, left to right, in one horizontal row.
 - The attached layout guide shows the 4 frame boxes, inner safe area, and centers for this row. Follow its slot count, spacing, centering, and padding.
 - Do not reproduce the layout guide itself: no visible boxes, guide lines, center marks, labels, guide colors, or guide background may appear in the output.
-- Treat the image as 4 equal-width invisible 100x100 frame slots. Fill every slot: each requested slot must contain exactly one complete full-body pose.
+- Treat the image as 4 equal-width invisible 64x64 frame slots. Fill every slot: each requested slot must contain exactly one complete full-body pose.
 - Spread the 4 poses evenly across the whole image width. Do not leave any requested slot blank or create large empty gaps between poses.
 - Center one complete pose in each slot. No pose may cross into the neighboring slot.
 - Use a perfectly flat pure cyan #00FFFF chroma-key background across the whole image.
 - Do not use #00FFFF, pure cyan, or chroma-adjacent colors in the character, highlights, props, shadows, or effects.
 - Keep the rendering faithful to the attached reference sprite: same outline weight, same palette, same detail level — do not restyle it.
-- Keep every frame self-contained with at least 9 px horizontal and 9 px vertical safe padding. No character body part should be clipped by the frame slot.
-- Avoid motion blur. Use clear pose changes readable at 100x100.
+- Keep every frame self-contained with at least 6 px horizontal and 6 px vertical safe padding. No character body part should be clipped by the frame slot.
+- Avoid motion blur. Use clear pose changes readable at 64x64.
 - Preserve the same silhouette, face, proportions, palette, material, and props across every frame.
 
 Output only the sprite strip image.
+
+
+PIXEL GRID (most important): draw on a COARSE pixel grid. Every art pixel is one uniform square block of a single flat color; all blocks are the same size across the whole strip and aligned to one grid. The sheep is about 26 blocks tall and at most 30 blocks wide in every frame. Big chunky blocks, no sub-block detail, no anti-aliasing, no gradients, no blur, no texture noise inside blocks. Keep exactly the same poses, timing and character design as the attached previous strip of this state (it is the motion reference) — only redraw it cleanly on this coarse grid.
+
+
+BLOCK SIZE (most important): the LAST attached image is a clean reference of this same character drawn on the exact pixel grid to use. Use exactly the same square block size as that reference, and draw the character at the same body size (the same number of blocks tall as in its first frame). Every frame must use this block size. Poses come from the third attached image (the previous strip of this state).

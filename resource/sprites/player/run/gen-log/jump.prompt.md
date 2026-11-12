@@ -2,8 +2,8 @@
 
 - **Model:** openai/gpt-image-2.5-sunburst
 - **Provider:** openrouter (direct)
-- **Reference images:** resource/concept/player/player_c.png, resource/sprites/player/run/references/layout-guides/jump.png
-- **Elapsed:** 18.0s
+- **Reference images:** resource/concept/player/player_c.png, resource/sprites/player/run/references/layout-guides/jump.png, resource/sprites/player/run/raw_prev/jump.png
+- **Elapsed:** 18.8s
 
 ## Prompt Text
 
@@ -56,3 +56,6 @@ Layout requirements:
 - Preserve the same silhouette, face, proportions, palette, material, and props across every frame.
 
 Output only the sprite strip image.
+
+
+PIXEL GRID (most important): draw on a COARSE pixel grid. Every art pixel is one uniform square block of a single flat color; all blocks are the same size across the whole strip and aligned to one grid. The character is about 42 blocks tall in every frame (feet to the tip of the nightcap) and never taller than 44 blocks. Big chunky blocks, no sub-block detail, no anti-aliasing, no gradients, no blur, no texture noise inside blocks. Keep exactly the same poses, timing and character design as the attached previous strip of this state (it is the motion reference) — only redraw it cleanly on this coarse grid.

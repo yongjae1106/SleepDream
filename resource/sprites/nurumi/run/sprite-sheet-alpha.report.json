@@ -8,10 +8,10 @@
   "manifest": "manifest.json",
   "cell": {
     "shape": "rect",
-    "width": 240,
-    "height": 160,
-    "safe_margin_x": 22,
-    "safe_margin_y": 15
+    "width": 420,
+    "height": 300,
+    "safe_margin_x": 39,
+    "safe_margin_y": 28
   },
   "states": [
     "float",
@@ -24,228 +24,228 @@
     {
       "state": "float",
       "frame": 0,
-      "nontransparent_pixels": 17948,
+      "nontransparent_pixels": 31232,
       "x": 0,
       "y": 0,
-      "w": 240,
-      "h": 160
+      "w": 420,
+      "h": 300
     },
     {
       "state": "float",
       "frame": 1,
-      "nontransparent_pixels": 16888,
-      "x": 240,
+      "nontransparent_pixels": 29320,
+      "x": 420,
       "y": 0,
-      "w": 240,
-      "h": 160
+      "w": 420,
+      "h": 300
     },
     {
       "state": "float",
       "frame": 2,
-      "nontransparent_pixels": 17008,
-      "x": 480,
+      "nontransparent_pixels": 27540,
+      "x": 840,
       "y": 0,
-      "w": 240,
-      "h": 160
+      "w": 420,
+      "h": 300
     },
     {
       "state": "float",
       "frame": 3,
-      "nontransparent_pixels": 16640,
-      "x": 720,
+      "nontransparent_pixels": 28924,
+      "x": 1260,
       "y": 0,
-      "w": 240,
-      "h": 160
+      "w": 420,
+      "h": 300
     },
     {
       "state": "warn",
       "frame": 0,
-      "nontransparent_pixels": 11988,
+      "nontransparent_pixels": 30152,
       "x": 0,
-      "y": 160,
-      "w": 240,
-      "h": 160
+      "y": 300,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "warn",
       "frame": 1,
-      "nontransparent_pixels": 13764,
-      "x": 240,
-      "y": 160,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 36640,
+      "x": 420,
+      "y": 300,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "warn",
       "frame": 2,
-      "nontransparent_pixels": 15256,
-      "x": 480,
-      "y": 160,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 40668,
+      "x": 840,
+      "y": 300,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "fall",
       "frame": 0,
-      "nontransparent_pixels": 9328,
+      "nontransparent_pixels": 30092,
       "x": 0,
-      "y": 320,
-      "w": 240,
-      "h": 160
+      "y": 600,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "fall",
       "frame": 1,
-      "nontransparent_pixels": 8716,
-      "x": 240,
-      "y": 320,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 28760,
+      "x": 420,
+      "y": 600,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "land",
       "frame": 0,
-      "nontransparent_pixels": 7784,
+      "nontransparent_pixels": 21196,
       "x": 0,
-      "y": 480,
-      "w": 240,
-      "h": 160
+      "y": 900,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "land",
       "frame": 1,
-      "nontransparent_pixels": 9004,
-      "x": 240,
-      "y": 480,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 25628,
+      "x": 420,
+      "y": 900,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "land",
       "frame": 2,
-      "nontransparent_pixels": 10812,
-      "x": 480,
-      "y": 480,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 30624,
+      "x": 840,
+      "y": 900,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "hurt",
       "frame": 0,
-      "nontransparent_pixels": 17084,
+      "nontransparent_pixels": 30044,
       "x": 0,
-      "y": 640,
-      "w": 240,
-      "h": 160
+      "y": 1200,
+      "w": 420,
+      "h": 300
     },
     {
       "state": "hurt",
       "frame": 1,
-      "nontransparent_pixels": 13268,
-      "x": 240,
-      "y": 640,
-      "w": 240,
-      "h": 160
+      "nontransparent_pixels": 23844,
+      "x": 420,
+      "y": 1200,
+      "w": 420,
+      "h": 300
     }
   ],
   "frame_layout": {
-    "sheetWidth": 960,
-    "sheetHeight": 800,
-    "cellWidth": 240,
-    "cellHeight": 160,
+    "sheetWidth": 1680,
+    "sheetHeight": 1500,
+    "cellWidth": 420,
+    "cellHeight": 300,
     "rows": {
       "float": [
         {
           "x": 0,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
+          "x": 420,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
+          "x": 840,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 720,
+          "x": 1260,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         }
       ],
       "warn": [
         {
           "x": 0,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "y": 300,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 300,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "x": 840,
+          "y": 300,
+          "w": 420,
+          "h": 300
         }
       ],
       "fall": [
         {
           "x": 0,
-          "y": 320,
-          "w": 240,
-          "h": 160
+          "y": 600,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 320,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 600,
+          "w": 420,
+          "h": 300
         }
       ],
       "land": [
         {
           "x": 0,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "y": 900,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 900,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "x": 840,
+          "y": 900,
+          "w": 420,
+          "h": 300
         }
       ],
       "hurt": [
         {
           "x": 0,
-          "y": 640,
-          "w": 240,
-          "h": 160
+          "y": 1200,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 640,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 1200,
+          "w": 420,
+          "h": 300
         }
       ]
     }

@@ -1,8 +1,8 @@
 {
   "fit": {
     "pixel_unfake": true,
-    "logical_height": 32,
-    "palette_size": 24,
+    "logical_height": 70,
+    "palette_size": 32,
     "align_x": "foot-centroid",
     "align_y": "bottom"
   },

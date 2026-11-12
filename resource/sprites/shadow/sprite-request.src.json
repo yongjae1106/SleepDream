@@ -1,15 +1,35 @@
 {
   "fit": {
     "pixel_unfake": true,
-    "logical_height": 50,
-    "palette_size": 24,
+    "logical_height": 85,
+    "palette_size": 32,
     "align_x": "centroid",
     "align_y": "bottom"
   },
   "states": {
-    "hide":   { "frames": 4, "fps": 4,  "loop": true,  "action": "lurking hidden: curled up low and small near the ground, eyes half closed, wisp tails slowly swaying" },
-    "chase":  { "frames": 4, "fps": 8,  "loop": true,  "action": "floating chase: leaning forward, both wispy arms reaching ahead, wisp tails waving behind, eyes wide" },
-    "vanish": { "frames": 4, "fps": 6,  "loop": false, "action": "fading away: body thins and stretches upward into a narrow wisp, getting smaller each frame until only a thin sliver remains; stays one connected shape, no detached particles" },
-    "hurt":   { "frames": 2, "fps": 8,  "loop": false, "action": "hurt recoil: body squashes and jerks backward, eyes squeezed into slits" }
+    "hide": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "lurking hidden: curled up low and small near the ground, eyes half closed, wisp tails slowly swaying"
+    },
+    "chase": {
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "action": "floating chase: leaning forward, both wispy arms reaching ahead, wisp tails waving behind, eyes wide"
+    },
+    "vanish": {
+      "frames": 4,
+      "fps": 6,
+      "loop": false,
+      "action": "fading away: body thins and stretches upward into a narrow wisp, getting smaller each frame until only a thin sliver remains; stays one connected shape, no detached particles"
+    },
+    "hurt": {
+      "frames": 2,
+      "fps": 8,
+      "loop": false,
+      "action": "hurt recoil: body squashes and jerks backward, eyes squeezed into slits"
+    }
   }
 }

@@ -3,7 +3,7 @@ Create a single horizontal sprite strip for the game character `sleepdream_shado
 If this is a pre-idle/simple run, the attached base image may be used as the canonical character design. In direction-anchor mode, do not use base images for final action rows; accepted idle/direction anchors own row identity. Use the attached accepted idle/direction anchor as the canonical character design for this row. If a state anchor is attached for a non-locomotion state, treat it as approved state vocabulary only. Use the attached layout guide image only for frame count, slot spacing, centering, and safe padding. If an additional generated row strip is attached, use it only as a motion reference, never as a replacement identity source. Do not simply copy the still reference pose. Generate distinct animation poses that create a readable cycle or action.
 
 Character: floating nightmare shadow ghost enemy of deep indigo-purple darkness with lighter violet highlights, glowing warm-yellow eyes, wispy arm stubs, body trailing into wavy wisp tails instead of legs.
-Style contract: pixel art, colored outlines (selective outlining), lo-fi palette, side-view 2D platformer sprite.
+Style contract: pixel art, colored outlines (selective outlining), lo-fi pastel palette, side-view 2D platformer sprite.
 
 Use this prompt as an authoritative sprite-production spec.
 
@@ -32,14 +32,14 @@ Layout requirements:
 - Exactly 2 full-body frames, left to right, in one horizontal row.
 - The attached layout guide shows the 2 frame boxes, inner safe area, and centers for this row. Follow its slot count, spacing, centering, and padding.
 - Do not reproduce the layout guide itself: no visible boxes, guide lines, center marks, labels, guide colors, or guide background may appear in the output.
-- Treat the image as 2 equal-width invisible 100x100 frame slots. Fill every slot: each requested slot must contain exactly one complete full-body pose.
+- Treat the image as 2 equal-width invisible 170x170 frame slots. Fill every slot: each requested slot must contain exactly one complete full-body pose.
 - Spread the 2 poses evenly across the whole image width. Do not leave any requested slot blank or create large empty gaps between poses.
 - Center one complete pose in each slot. No pose may cross into the neighboring slot.
 - Use a perfectly flat pure green #00FF00 chroma-key background across the whole image.
 - Do not use #00FF00, pure green, or chroma-adjacent colors in the character, highlights, props, shadows, or effects.
 - Keep the rendering faithful to the attached reference sprite: same outline weight, same palette, same detail level — do not restyle it.
-- Keep every frame self-contained with at least 9 px horizontal and 9 px vertical safe padding. No character body part should be clipped by the frame slot.
-- Avoid motion blur. Use clear pose changes readable at 100x100.
+- Keep every frame self-contained with at least 15 px horizontal and 15 px vertical safe padding. No character body part should be clipped by the frame slot.
+- Avoid motion blur. Use clear pose changes readable at 170x170.
 - Preserve the same silhouette, face, proportions, palette, material, and props across every frame.
 
 Output only the sprite strip image.

@@ -30,7 +30,7 @@ OUT = ROOT / 'resource' / 'tiles'
 SPRITE_GEN = Path(os.environ.get('SPRITE_GEN_ROOT', r'C:\Users\82108\sprite-gen')) / '.venv' / 'Scripts' / 'sprite-gen.exe'
 
 TILE_GRID = (330, 110)       # 생성 때 선언한 격자
-DOOR_GRID = (48, 64)
+DOOR_GRID = (64, 88)          # 문 약 128x176px = 주인공(124px)의 약 1.4배
 GROUND_COLUMN_H = 640        # 게임 px. 가장 높은 블록(바닥+140+140)보다 충분히 크게
 ALPHA_CUT = 128
 SIDE_TRIM = 6                # 지면 덩어리 좌우 테두리 (게임 px)
@@ -144,7 +144,7 @@ def platform(room, a, comp):
 
 def doors():
     for name in ('closed', 'open', 'sealed'):
-        im = snap_declared(Image.open(SRC / f'door_{name}.png'), *DOOR_GRID)
+        im = snap_declared(Image.open(SRC / f'door_{name}_big.png'), *DOOR_GRID)
         im.save(OUT / f'door_{name}.png')
         print(f'door_{name}', im.size)
 

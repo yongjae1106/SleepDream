@@ -10,142 +10,137 @@
     {
       "name": "rage",
       "sheet": "rage.png",
-      "substituted_pixels": 185488,
+      "substituted_pixels": 414664,
       "substitutions": [
         {
           "from": "#0f0d19",
           "to": "#1b0b0d",
-          "pixels": 15732
+          "pixels": 25132
         },
         {
           "from": "#161323",
           "to": "#261013",
-          "pixels": 76
+          "pixels": 84
         },
         {
           "from": "#1a172a",
           "to": "#2e1317",
-          "pixels": 8
+          "pixels": 4
         },
         {
           "from": "#2a2444",
           "to": "#4b1d25",
-          "pixels": 82824
-        },
-        {
-          "from": "#2e2a40",
-          "to": "#45252a",
-          "pixels": 4
+          "pixels": 195268
         },
         {
           "from": "#3c335d",
           "to": "#662a34",
-          "pixels": 7428
+          "pixels": 13996
         },
         {
           "from": "#473d71",
           "to": "#7c323e",
-          "pixels": 28060
+          "pixels": 107544
         },
         {
           "from": "#4b4075",
           "to": "#803541",
-          "pixels": 25436
+          "pixels": 12688
         },
         {
           "from": "#50447b",
           "to": "#873845",
-          "pixels": 6212
+          "pixels": 3708
         },
         {
           "from": "#514372",
           "to": "#7c3944",
-          "pixels": 148
+          "pixels": 7660
         },
         {
           "from": "#645995",
           "to": "#a24c5a",
-          "pixels": 1188
+          "pixels": 2580
         },
         {
           "from": "#776ab1",
           "to": "#c05b6c",
-          "pixels": 4904
+          "pixels": 13880
         },
         {
           "from": "#7b70ab",
           "to": "#b86371",
-          "pixels": 524
+          "pixels": 2204
         },
         {
           "from": "#7b70ac",
           "to": "#b96371",
-          "pixels": 256
+          "pixels": 776
         },
         {
           "from": "#7b71ad",
           "to": "#ba6472",
-          "pixels": 352
+          "pixels": 756
         },
         {
           "from": "#7d70b3",
           "to": "#c16272",
-          "pixels": 2868
+          "pixels": 8728
         },
         {
           "from": "#7d71b0",
           "to": "#bd6473",
-          "pixels": 836
+          "pixels": 5320
         },
         {
           "from": "#7f71b8",
           "to": "#c66373",
-          "pixels": 5272
+          "pixels": 6064
         },
         {
           "from": "#a07543",
           "to": "#a54c3e",
-          "pixels": 228
+          "pixels": 376
         },
         {
           "from": "#a67b51",
           "to": "#aa594d",
-          "pixels": 12
+          "pixels": 28
         },
         {
           "from": "#a87e4e",
           "to": "#ac574a",
-          "pixels": 104
+          "pixels": 96
         },
         {
           "from": "#af8752",
           "to": "#b45b4d",
-          "pixels": 116
+          "pixels": 216
         },
         {
           "from": "#c0904e",
           "to": "#c65948",
-          "pixels": 220
+          "pixels": 804
         },
         {
           "from": "#dfb474",
           "to": "#e47e6f",
-          "pixels": 72
+          "pixels": 488
         },
         {
           "from": "#f7d28d",
           "to": "#fc9788",
-          "pixels": 412
+          "pixels": 1940
         },
         {
           "from": "#fcda9d",
           "to": "#ffa79a",
-          "pixels": 628
+          "pixels": 3988
         },
         {
           "from": "#fedfa8",
           "to": "#ffb3a7",
-          "pixels": 1568
+          "pixels": 336
         }
       ],
       "unused_sources": [],

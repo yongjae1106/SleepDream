@@ -81,7 +81,7 @@ class Attack:
         if not p.slash_spawned and p.timer >= config.SLASH_FX_DELAY:   # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
             game_world.add_object(FxSprite('effects/slash', p.x, p.y, p.face_dir, follow=p,
-                                           ox=config.SLASH_FX_OFFSET), game_world.EFFECT)
+                                           ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= config.ATTACK_DURATION or (p.in_attack_recovery() and p.dir != 0):
             # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
             p.sm.handle_event(('DONE', 0))
@@ -296,9 +296,9 @@ class Player:
             return None
         if not (config.ATTACK_ACTIVE[0] <= self.timer <= config.ATTACK_ACTIVE[1]):
             return None
-        x0 = self.x + self.face_dir * 10
+        x0 = self.x + self.face_dir * 14
         x1 = x0 + self.face_dir * config.ATTACK_RANGE
-        return min(x0, x1), self.y + 10, max(x0, x1), self.y + 85
+        return min(x0, x1), self.y + 14, max(x0, x1), self.y + config.PLAYER_H
 
     def get_bb(self):
         if self.is_dead:

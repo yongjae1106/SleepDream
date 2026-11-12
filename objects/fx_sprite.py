@@ -43,9 +43,10 @@ class FxSprite:
     """x, y 는 이펙트 원점(pivot)이 놓일 월드 좌표. follow 가 있으면 그 오브젝트를 따라간다.
     ox 는 바라보는 방향으로 원점을 밀어내는 거리."""
 
-    def __init__(self, name, x, y, face=1, follow=None, ox=0):
+    def __init__(self, name, x, y, face=1, follow=None, ox=0, scale=1):
         self.sheet = load(name)
         self.ox = ox
+        self.scale = scale                     # 정수 배율 (nearest): pixelfx 1px 도트 -> 게임 2px 도트
         self.x, self.y = x, y
         self.face = face
         self.follow = follow
@@ -64,9 +65,10 @@ class FxSprite:
         fx, fy = s.frames[i]
         left, bottom = fx, s.sheet_h - fy - s.h
         # 프레임 중심이 그려질 위치: pivot 이 (x, y) 에 오도록
-        cx = self.x + self.face * self.ox - camera.offset + self.face * (s.w / 2 - s.pivot[0])
-        cy = self.y + (s.pivot[1] - s.h / 2) - camera.offset_y
+        k = self.scale
+        cx = self.x + self.face * self.ox - camera.offset + self.face * (s.w / 2 - s.pivot[0]) * k
+        cy = self.y + (s.pivot[1] - s.h / 2) * k - camera.offset_y
         if self.face >= 0:
-            s.image.clip_draw(left, bottom, s.w, s.h, cx, cy)
+            s.image.clip_draw(left, bottom, s.w, s.h, cx, cy, s.w * k, s.h * k)
         else:
-            s.image.clip_composite_draw(left, bottom, s.w, s.h, 0, 'h', cx, cy, s.w, s.h)
+            s.image.clip_composite_draw(left, bottom, s.w, s.h, 0, 'h', cx, cy, s.w * k, s.h * k)

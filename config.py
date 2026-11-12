@@ -19,14 +19,15 @@ def kmph_to_pps(kmph):
 
 
 # ---------- 플레이어 ----------
-PLAYER_W, PLAYER_H = 40, 85
-RUN_SPEED_PPS = kmph_to_pps(20.0)          # 약 333 px/s
+# 주인공 스프라이트 약 90x124 px (도트 2px, 격자 그대로 복원한 크기). 수치는 이전(88px)의 약 1.4배
+PLAYER_W, PLAYER_H = 56, 118
+RUN_SPEED_PPS = kmph_to_pps(24.0)          # 약 400 px/s
 
-# 점프 / 중력 (최고 높이 = JUMP_SPEED² / (2·GRAVITY) ≈ 170 px)
-GRAVITY = 2200
-JUMP_SPEED = 865
+# 점프 / 중력 (최고 높이 = JUMP_SPEED² / (2·GRAVITY) ≈ 235 px)
+GRAVITY = 2600
+JUMP_SPEED = 1105
 JUMP_CUT = 0.45                            # 점프 키를 일찍 떼면 상승 속도에 곱함 (낮은 점프)
-MAX_FALL_SPEED = 1100
+MAX_FALL_SPEED = 1300
 COYOTE_TIME = 0.1                          # 발판에서 떨어진 직후에도 점프 허용
 JUMP_BUFFER = 0.12                         # 착지 직전에 누른 점프도 인정
 DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내려가는 동안 발판 무시
@@ -34,9 +35,10 @@ DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내�
 ATTACK_DURATION = 0.3
 ATTACK_ACTIVE = (0.10, 0.22)               # 히트박스가 켜지는 구간 (중간 프레임)
 # 판정이 끝난 뒤(ATTACK_ACTIVE[1]~)는 후딜: 이동/점프/대시/재공격 입력으로 바로 캔슬된다
-ATTACK_RANGE = 85
+ATTACK_RANGE = 120
 SLASH_FX_DELAY = 0.06                      # 공격 시작 후 베기 이펙트(pixelfx) 생성 시점
-SLASH_FX_OFFSET = 24                       # 이펙트를 바라보는 방향으로 밀어내는 거리 (베개 앞)
+SLASH_FX_OFFSET = 30                       # 이펙트를 바라보는 방향으로 밀어내는 거리 (베개 앞)
+SLASH_FX_SCALE = 2                         # pixelfx 시트(1px 도트)를 게임 도트(2px)에 맞춰 2배로
 
 # 타격감: 히트스톱(게임 전체 정지) + 화면 흔들림 (진폭 px, 시간 s)
 HITSTOP_HIT = 0.05
@@ -53,7 +55,7 @@ DASH_COOLDOWN = 1.0
 WAKE_HOLD_TIME = 2.0
 HIT_STUN = 0.3
 HIT_INVINCIBLE = 1.0
-KNOCKBACK_PPS = 450
+KNOCKBACK_PPS = 550
 DEAD_DELAY = 1.5                           # 쓰러진 뒤 결과 화면까지
 
 BASE_HP = 3
@@ -84,22 +86,22 @@ DEATH_KEEP_RATIO = 0.5
 
 # ---------- 적: 졸린 양 ----------
 SHEEP = {
-    'hp': 30, 'shards': 2, 'w': 60, 'h': 50,          # 스프라이트 64x54 (64px 칸)
-    'wander_speed': 70, 'charge_speed': 480,
-    'detect': 280, 'windup': 0.45, 'charge_time': 0.9, 'tired': 2.0,
+    'hp': 30, 'shards': 2, 'w': 84, 'h': 72,          # 스프라이트 약 93x80 (140px 칸)
+    'wander_speed': 85, 'charge_speed': 560,
+    'detect': 360, 'windup': 0.45, 'charge_time': 0.9, 'tired': 2.0,
 }
 
 # ---------- 적: 그림자 ----------
 SHADOW = {
-    'hp': 40, 'shards': 4, 'w': 50, 'h': 85,          # 스프라이트 약 80x88 (100px 칸)
-    'chase_speed': 150, 'detect': 320,
+    'hp': 40, 'shards': 4, 'w': 70, 'h': 100,         # 스프라이트 약 100x104 (170px 칸)
+    'chase_speed': 180, 'detect': 400,
     'hide_min': 0.8, 'chase_time': 5.0, 'vanish_time': 1.2,
 }
 
 # ---------- 보스: 누르미 ----------
 NURUMI = {
-    'hp': 400, 'reward': 30, 'w': 210, 'h': 130,
-    'hover': 290, 'move_speed': 260, 'follow_time': 1.6,
-    'warn': 0.8, 'fall_speed': 1500, 'ground_time': 1.3, 'rise_speed': 350,
+    'hp': 400, 'reward': 30, 'w': 250, 'h': 165,     # 스프라이트 약 275x180 (420x300 칸)
+    'hover': 330, 'move_speed': 300, 'follow_time': 1.6,      # hover: 가장 높은 발판(약 300)보다 위
+    'warn': 0.8, 'fall_speed': 1700, 'ground_time': 1.3, 'rise_speed': 400,
     'rage_ratio': 0.5, 'rage_mult': 1.5, 'spawn_delay': 2.0,
 }

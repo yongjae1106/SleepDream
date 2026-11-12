@@ -10,10 +10,10 @@
   "base_image": "base-source.png",
   "cell": {
     "shape": "rect",
-    "width": 240,
-    "height": 160,
-    "safe_margin_x": 22,
-    "safe_margin_y": 15
+    "width": 420,
+    "height": 300,
+    "safe_margin_x": 39,
+    "safe_margin_y": 28
   },
   "chroma_key": {
     "name": "green",
@@ -64,8 +64,8 @@
     "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
   },
   "animation": {
-    "cellWidth": 240,
-    "cellHeight": 160,
+    "cellWidth": 420,
+    "cellHeight": 300,
     "columns": 4,
     "rows": {
       "float": {
@@ -130,103 +130,103 @@
     }
   },
   "frame_layout": {
-    "sheetWidth": 960,
-    "sheetHeight": 800,
-    "cellWidth": 240,
-    "cellHeight": 160,
+    "sheetWidth": 1680,
+    "sheetHeight": 1500,
+    "cellWidth": 420,
+    "cellHeight": 300,
     "rows": {
       "float": [
         {
           "x": 0,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
+          "x": 420,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
+          "x": 840,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 720,
+          "x": 1260,
           "y": 0,
-          "w": 240,
-          "h": 160
+          "w": 420,
+          "h": 300
         }
       ],
       "warn": [
         {
           "x": 0,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "y": 300,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 300,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
-          "y": 160,
-          "w": 240,
-          "h": 160
+          "x": 840,
+          "y": 300,
+          "w": 420,
+          "h": 300
         }
       ],
       "fall": [
         {
           "x": 0,
-          "y": 320,
-          "w": 240,
-          "h": 160
+          "y": 600,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 320,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 600,
+          "w": 420,
+          "h": 300
         }
       ],
       "land": [
         {
           "x": 0,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "y": 900,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 900,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 480,
-          "y": 480,
-          "w": 240,
-          "h": 160
+          "x": 840,
+          "y": 900,
+          "w": 420,
+          "h": 300
         }
       ],
       "hurt": [
         {
           "x": 0,
-          "y": 640,
-          "w": 240,
-          "h": 160
+          "y": 1200,
+          "w": 420,
+          "h": 300
         },
         {
-          "x": 240,
-          "y": 640,
-          "w": 240,
-          "h": 160
+          "x": 420,
+          "y": 1200,
+          "w": 420,
+          "h": 300
         }
       ]
     }

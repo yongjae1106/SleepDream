@@ -9,12 +9,12 @@
   },
   "cell": {
     "shape": "square",
-    "width": 64,
-    "height": 64,
-    "safe_margin_x": 6,
-    "safe_margin_y": 6,
-    "size": 64,
-    "safe_margin": 6
+    "width": 140,
+    "height": 140,
+    "safe_margin_x": 13,
+    "safe_margin_y": 13,
+    "size": 140,
+    "safe_margin": 13
   },
   "chroma_key": {
     "name": "cyan",
@@ -100,8 +100,8 @@
   "layout": "taxonomy/v1",
   "fit": {
     "pixel_unfake": true,
-    "logical_height": 32,
-    "palette_size": 24,
+    "logical_height": 70,
+    "palette_size": 32,
     "align_x": "foot-centroid",
     "align_y": "bottom"
   },
