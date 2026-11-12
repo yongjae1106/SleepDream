@@ -216,7 +216,7 @@ class Room:
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-REALITY_FLOOR = 60      # reality_bg.png 의 걸레받이(화면 아래 88px) 앞 마루 (tools/build_backgrounds.py)
+REALITY_FLOOR = 92      # reality_bg.png: 걸레받이 128~102px, 그 아래 첫 마루 판자 위에 선다
 BED_X = 220
 SHOP_X = 1040
 INTERACT_RANGE = 110
