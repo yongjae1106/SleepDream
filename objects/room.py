@@ -82,8 +82,15 @@ class Room:
         names = prop_names(self.data['bg'])
         mid_len = W + (self.width - W) * MID_PARALLAX
         self.mids, x = [], rnd.uniform(40, 200)
+        bag = []                                  # 섞은 목록을 한 바퀴씩 돌려서 같은 소품이 연달아 오지 않게
         while x < mid_len + 200:
-            name = 'props/' + rnd.choice(names)
+            if not bag:
+                last = self.mids[-1][0] if self.mids else None
+                bag = names[:]
+                rnd.shuffle(bag)
+                if len(bag) > 1 and 'props/' + bag[-1] == last:
+                    bag[0], bag[-1] = bag[-1], bag[0]
+            name = 'props/' + bag.pop()
             w = int(bg_image(name).w * MID_SCALE)
             self.mids.append((name, x + w / 2))
             x += w + rnd.uniform(*MID_GAP)
