@@ -35,6 +35,22 @@ def pixel_down(im, scale, colors=64):
     return Image.fromarray(out).resize((lw * DOT, lh * DOT), Image.NEAREST)
 
 
+def snap_declared(im, grid_w, grid_h):
+    """생성할 때 'TRUE grid_w x grid_h pixel grid' 로 선언한 이미지를 그 격자대로 1:1 복원 -> 2배 nearest.
+
+    피치 = 캔버스 크기 / 선언 격자. 위상은 sprite-gen 의 셀 균일도 실측(_best_phase)으로 잡고,
+    sprite-gen grid_snap_downscale 로 칸마다 주된 색을 고른다. 비정수 축소가 없어서 도트가 깨지지 않는다.
+    (sprite-gen 가상환경에서 실행해야 한다)
+    """
+    from sprite_gen.frames import extract as ex
+    im = im.convert('RGBA')
+    pitch = (im.width / grid_w, im.height / grid_h)
+    phase = ex._best_phase(im, pitch)
+    logical = ex.grid_snap_downscale(im, pitch, phase=phase)
+    logical = crop_alpha(logical)
+    return logical.resize((logical.width * DOT, logical.height * DOT), Image.NEAREST)
+
+
 def crop_alpha(im):
     im = im.convert('RGBA')
     return im.crop(im.getchannel('A').point(lambda v: 255 if v >= ALPHA_CUT else 0).getbbox())

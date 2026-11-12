@@ -30,7 +30,14 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 
 - 맑은 고딕 (`C:/Windows/Fonts/malgun.ttf`) — Windows 시스템 폰트, 저장소에 포함하지 않음
 
-## 공통 도트 축소
+## 도트가 깨지지 않게: 격자 선언 생성 + 1:1 복원
+
+생성 모델은 도트 블록 크기가 일정하지 않게(예: 6.5px) 그려서, 어떤 비율로 줄여도 1도트짜리 선이 끊기거나 뭉개진다.
+그래서 환경 리소스는 생성할 때 "TRUE 48x64 pixel grid" 처럼 격자를 선언하고(`concept/native/`, `concept/backgrounds/*_fine`),
+`tools/pixel_tools.py` 의 `snap_declared` 로 그 격자대로 1:1 복원(sprite-gen `_best_phase` + `grid_snap_downscale`) 후 2배로 키운다.
+비정수 축소가 없으므로 게임 화면 도트는 2px 로 일정하다.
+
+## 공통 도트 축소 (이전 방식)
 
 `tools/pixel_tools.py`: 64색으로 정리한 뒤 논리 칸마다 가장 많이 쓰인 색을 고르고 2배로 키운다(kCentroid 와 같은 원리).
 결과 크기와 무관하게 게임 화면 도트는 2px 로 통일된다.

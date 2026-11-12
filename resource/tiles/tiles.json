@@ -1,18 +1,18 @@
 {
  "cloud": {
-  "cap_h": 46,
-  "plat_h": 42
+  "cap_h": 44,
+  "plat_h": 38
  },
  "star": {
-  "cap_h": 24,
-  "plat_h": 44
+  "cap_h": 28,
+  "plat_h": 34
  },
  "clock": {
   "cap_h": 32,
-  "plat_h": 38
+  "plat_h": 36
  },
  "water": {
-  "cap_h": 22,
-  "plat_h": 26
+  "cap_h": 28,
+  "plat_h": 28
  }
 }

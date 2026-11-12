@@ -6,10 +6,10 @@ sprite-gen 가상환경 파이썬으로 실행 (PIL, numpy 필요, sprite-gen ba
 처리 내용
 - 먼 배경(<room>_far_fine): '작은 도트(원본 2px)'로 다시 생성한 원본. 반투명 알파를 255 로 고정,
   sprite-gen background-tile 로 좌우 반복 타일, 2px 격자에 맞춤(축소 없음) → resource/backgrounds/<room>_far.png
-- 중간 장식(<room>_mid): 투명 영역 기준으로 소품을 잘라 가장 큰 소품 MID_MAX_H, 2px 도트로 축소
+- 중간 장식(native/props_<room>): 격자 선언 원본을 1:1 복원(sprite-gen grid snap) 후 소품 단위로 자름
   → resource/backgrounds/props/<room>_<n>.png
 - 현실 방(reality_bg_fine): 벽 전체가 한 장면인 작은 도트 원본을 1280x720, 2px 도트로 맞춤.
-  침대·상점은 주인공 비율에 맞춰 축소
+  침대·상점은 격자 선언 원본(native/bed, shop)을 1:1 복원
 """
 import json
 import os
@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pixel_tools import pixel_down, pixel_to_width  # noqa: E402
+from pixel_tools import snap_declared  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'resource' / 'concept' / 'backgrounds'
@@ -33,10 +33,11 @@ ROOMS = ['cloud', 'star', 'clock', 'water']
 FAR_TOP_CROP = {}                   # 위쪽 노이즈 띠가 있으면 잘라낼 행 수 (작은 도트 버전은 없음)
 TILE_OVERLAP = 48
 ALPHA_CUT = 128
-# 주인공 키 88px 기준 실제 비율로 맞춘 크기 (게임 px)
-MID_MAX_H = 210                     # 중간 장식 중 가장 큰 소품의 높이 (도트는 항상 2px)
-BED_W = 190
-SHOP_W = 170
+# 격자를 선언해 생성한 원본 (resource/concept/native): 크기는 선언한 격자 x 2px 로 정해진다
+NATIVE = ROOT / 'resource' / 'concept' / 'native'
+PROPS_GRID = (330, 110)             # 가장 큰 소품 약 100칸 = 200px
+BED_GRID = (96, 56)                 # 침대 약 176x96px
+SHOP_GRID = (88, 76)                # 상점 약 158x132px
 
 
 def far_layer(room):
@@ -53,7 +54,8 @@ def far_layer(room):
                     '--axis', 'x', '--period', str(period), '--overlap', str(TILE_OVERLAP),
                     '--report', str(OUT / f'{room}_far.report.json')], check=True, capture_output=True)
     out = OUT / f'{room}_far.png'
-    pixel_down(Image.open(tiled), 1.0).save(out)
+    t = Image.open(tiled)
+    snap_declared(t, t.width // 2, t.height // 2).save(out)       # 원본 도트 2px 격자로 1:1 복원 (위상 실측)
     for f in (tmp, tiled):
         f.unlink()
     rep = json.loads((OUT / f'{room}_far.report.json').read_text(encoding='utf-8'))
@@ -61,12 +63,14 @@ def far_layer(room):
 
 
 def cut_props(room):
-    im = Image.open(SRC / f'{room}_mid.png').convert('RGBA')
+    """격자를 선언해 생성한 소품 띠(native/props_<room>.png, TRUE 330x110)를 1:1 복원한 뒤 소품 단위로 자른다.
+    축소가 없으므로 도트(2px)가 깨지지 않는다."""
+    im = snap_declared(Image.open(NATIVE / f'props_{room}.png'), *PROPS_GRID)
     a = np.asarray(im).copy()
     a[..., 3] = np.where(a[..., 3] >= ALPHA_CUT, 255, 0)
     solid = a[..., 3] > 0
     cols = solid.any(axis=0)
-    # 투명한 열이 8px 이상 이어지는 곳을 소품 사이 간격으로 본다
+    # 투명한 열이 6px 이상 이어지는 곳을 소품 사이 간격으로 본다
     runs, start, gap = [], None, 0
     for x, c in enumerate(cols):
         if c:
@@ -76,7 +80,7 @@ def cut_props(room):
             end = x
         elif start is not None:
             gap += 1
-            if gap >= 8:
+            if gap >= 6:
                 runs.append((start, end + 1))
                 start = None
     if start is not None:
@@ -87,20 +91,18 @@ def cut_props(room):
     crops = []
     for x0, x1 in runs:
         rows = solid[:, x0:x1].any(axis=1).nonzero()[0]
-        if x1 - x0 < 20 or len(rows) < 20:      # 부스러기
+        if x1 - x0 < 12 or len(rows) < 12:      # 부스러기
             continue
         crops.append(Image.fromarray(a[rows[0]:rows[-1] + 1, x0:x1]))
-    # 방 안에서 같은 배율: 가장 큰 소품이 MID_MAX_H, 도트는 캐릭터와 같은 2px
-    scale = MID_MAX_H / max(c.height for c in crops)
     for n, c in enumerate(crops):
-        pixel_down(c, scale).save(OUT / 'props' / f'{room}_{n}.png')
-    print(f'{room}_mid -> {len(crops)} props, scale {scale:.3f}')
+        c.save(OUT / 'props' / f'{room}_{n}.png')
+    print(f'{room} -> {len(crops)} props, tallest {max(c.height for c in crops)}px')
 
 
 def reality():
     """작은 도트로 다시 생성한 현실 방(원본 도트 약 2.6px)을 1280x720, 2px 도트로 맞춘다.
     벽 전체(천장 몰딩~바닥)가 한 장면이고 창문·액자·선반이 주인공 크기에 맞게 작다."""
-    im = pixel_to_width(Image.open(SRC / 'reality_bg_fine.png'), 1280).convert('RGB')
+    im = snap_declared(Image.open(SRC / 'reality_bg_fine.png').convert('RGB').convert('RGBA'), 640, 360).convert('RGB')  # 선언 격자 640x360
     im = im.crop((0, im.height - 720, 1280, im.height)) if im.height >= 720 else im.resize((1280, 720), Image.NEAREST)
     im.save(OUT / 'reality_bg.png')
     a = np.asarray(im).astype(float)
@@ -109,8 +111,8 @@ def reality():
     lower = range(int(720 * 0.6), 719)
     edge = max(lower, key=lambda y: jumps[y])
     print('reality_bg', im.size, 'strongest edge in lower part at', 720 - 1 - edge, 'px from bottom (걸레받이 윗선 후보)')
-    for name, w in (('reality_bed', BED_W), ('reality_shop', SHOP_W)):
-        out = pixel_to_width(Image.open(SRC / f'{name}.png'), w)
+    for name, src, g in (('reality_bed', 'bed', BED_GRID), ('reality_shop', 'shop', SHOP_GRID)):
+        out = snap_declared(Image.open(NATIVE / f'{src}.png'), *g)
         out.save(OUT / f'{name}.png')
         print(name, out.size)
 

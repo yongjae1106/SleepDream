@@ -1,0 +1,11 @@
+# Prompt
+
+- **Model:** openai/gpt-image-2.5-sunburst
+- **Provider:** openrouter (direct)
+- **Transparent:** yes
+- **Reference images:** resource/concept/player/player_c.png, resource/concept/native/door_closed.png
+- **Elapsed:** 37.5s
+
+## Prompt Text
+
+Pixel art on a TRUE 48x64 pixel grid: the whole image is a 48 x 64 pixel artwork scaled up evenly, every art pixel is one uniform square block of a single flat color, all blocks the same size, aligned to one grid. No sub-block detail, no anti-aliasing, no gradients, no blur, no texture noise inside blocks. Subject: the SAME closed arched wooden dream door as the second attached image (same stone arch, planks, moon window, size and position), now wrapped in two crossed dark red thorny chains with a glowing red eye-shaped lock in the center. Colored outlines (darker shade of each area, not pure black), lo-fi pastel palette matching the first attached reference sprite (style guide only, do not draw the character). Transparent background, no shadow, no text.
