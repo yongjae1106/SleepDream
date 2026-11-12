@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "sleepdream_sheep",
+    "description": "chubby round sleepy sheep enemy with a big fluffy cream-white wool body, small dark slate-grey face and short legs, tiny curled tan horns, droopy sleepy eyes, pink blush",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "square",
+    "width": 64,
+    "height": 64,
+    "safe_margin_x": 6,
+    "safe_margin_y": 6,
+    "size": 64,
+    "safe_margin": 6
+  },
+  "chroma_key": {
+    "name": "cyan",
+    "hex": "#00FFFF",
+    "rgb": [
+      0,
+      255,
+      255
+    ],
+    "selection": "auto",
+    "score": 230.2,
+    "min_subject_distance": 222.38,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 16007
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 195.81,
+        "min_subject_distance": 183.77,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 217.61,
+        "min_subject_distance": 213.57,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 230.2,
+        "min_subject_distance": 222.38,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 174.97,
+        "min_subject_distance": 167.46,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "walk": {
+      "frames": 4,
+      "fps": 6,
+      "loop": true,
+      "action": "slow sleepy waddle walk on four short legs, wool body bobbing gently"
+    },
+    "windup": {
+      "frames": 3,
+      "fps": 8,
+      "loop": false,
+      "action": "angry wind-up before charging: lowers head with horns forward, scrapes a front hoof, eyes wide open and angry, body crouched back"
+    },
+    "charge": {
+      "frames": 4,
+      "fps": 12,
+      "loop": true,
+      "action": "full-speed headbutt charge: head down and horns forward, legs galloping stretched out, wool flattened backward; no dust or speed lines"
+    },
+    "tired": {
+      "frames": 4,
+      "fps": 3,
+      "loop": true,
+      "action": "exhausted after charging: sitting down slumped, eyes closed dozing, head nodding down and up, slow breathing"
+    },
+    "hurt": {
+      "frames": 2,
+      "fps": 8,
+      "loop": false,
+      "action": "hurt recoil: flinches backward with eyes squeezed shut, wool puffed up"
+    }
+  },
+  "style": "pixel art, colored outlines (selective outlining), lo-fi pastel palette, side-view 2D platformer sprite",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "pixel_unfake": true,
+    "logical_height": 32,
+    "palette_size": 24,
+    "align_x": "foot-centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

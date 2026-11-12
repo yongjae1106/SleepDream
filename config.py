@@ -73,14 +73,14 @@ DEATH_KEEP_RATIO = 0.5
 
 # ---------- 적: 졸린 양 ----------
 SHEEP = {
-    'hp': 30, 'shards': 2, 'w': 70, 'h': 55,
+    'hp': 30, 'shards': 2, 'w': 60, 'h': 50,          # 스프라이트 64x54 (64px 칸)
     'wander_speed': 70, 'charge_speed': 480,
     'detect': 280, 'windup': 0.45, 'charge_time': 0.9, 'tired': 2.0,
 }
 
 # ---------- 적: 그림자 ----------
 SHADOW = {
-    'hp': 40, 'shards': 4, 'w': 50, 'h': 95,
+    'hp': 40, 'shards': 4, 'w': 50, 'h': 85,          # 스프라이트 약 80x88 (100px 칸)
     'chase_speed': 150, 'detect': 320,
     'hide_min': 0.8, 'chase_time': 5.0, 'vanish_time': 1.2,
 }

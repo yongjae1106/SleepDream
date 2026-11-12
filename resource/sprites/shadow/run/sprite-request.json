@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "sleepdream_shadow",
+    "description": "floating nightmare shadow ghost enemy of deep indigo-purple darkness with lighter violet highlights, glowing warm-yellow eyes, wispy arm stubs, body trailing into wavy wisp tails instead of legs",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "square",
+    "width": 100,
+    "height": 100,
+    "safe_margin_x": 9,
+    "safe_margin_y": 9,
+    "size": 100,
+    "safe_margin": 9
+  },
+  "chroma_key": {
+    "name": "green",
+    "hex": "#00FF00",
+    "rgb": [
+      0,
+      255,
+      0
+    ],
+    "selection": "auto",
+    "score": 234.74,
+    "min_subject_distance": 220.66,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 9157
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 167.86,
+        "min_subject_distance": 163.74,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 234.74,
+        "min_subject_distance": 220.66,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 218.43,
+        "min_subject_distance": 215.1,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 158.02,
+        "min_subject_distance": 150.66,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "hide": {
+      "frames": 4,
+      "fps": 4,
+      "loop": true,
+      "action": "lurking hidden: curled up low and small near the ground, eyes half closed, wisp tails slowly swaying"
+    },
+    "chase": {
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "action": "floating chase: leaning forward, both wispy arms reaching ahead, wisp tails waving behind, eyes wide"
+    },
+    "vanish": {
+      "frames": 4,
+      "fps": 6,
+      "loop": false,
+      "action": "fading away: body thins and stretches upward into a narrow wisp, getting smaller each frame until only a thin sliver remains; stays one connected shape, no detached particles"
+    },
+    "hurt": {
+      "frames": 2,
+      "fps": 8,
+      "loop": false,
+      "action": "hurt recoil: body squashes and jerks backward, eyes squeezed into slits"
+    }
+  },
+  "style": "pixel art, colored outlines (selective outlining), lo-fi palette, side-view 2D platformer sprite",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "pixel_unfake": true,
+    "logical_height": 50,
+    "palette_size": 24,
+    "align_x": "centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

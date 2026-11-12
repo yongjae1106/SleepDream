@@ -1,0 +1,225 @@
+{
+  "characterId": "sleepdream_shadow",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "square",
+    "width": 100,
+    "height": 100,
+    "safe_margin_x": 9,
+    "safe_margin_y": 9,
+    "size": 100,
+    "safe_margin": 9
+  },
+  "chroma_key": {
+    "name": "green",
+    "hex": "#00FF00",
+    "rgb": [
+      0,
+      255,
+      0
+    ],
+    "selection": "auto",
+    "score": 234.74,
+    "min_subject_distance": 220.66,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 9157
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 167.86,
+        "min_subject_distance": 163.74,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 234.74,
+        "min_subject_distance": 220.66,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 218.43,
+        "min_subject_distance": 215.1,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 158.02,
+        "min_subject_distance": 150.66,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 100,
+    "cellHeight": 100,
+    "columns": 4,
+    "rows": {
+      "hide": {
+        "row": 0,
+        "frames": 4,
+        "fps": 4,
+        "durations_ms": [
+          250,
+          250,
+          250,
+          250
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      },
+      "chase": {
+        "row": 1,
+        "frames": 4,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      },
+      "vanish": {
+        "row": 2,
+        "frames": 4,
+        "fps": 6,
+        "durations_ms": [
+          167,
+          167,
+          167,
+          167
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "hurt": {
+        "row": 3,
+        "frames": 2,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 400,
+    "sheetHeight": 400,
+    "cellWidth": 100,
+    "cellHeight": 100,
+    "rows": {
+      "hide": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 100,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 200,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 300,
+          "y": 0,
+          "w": 100,
+          "h": 100
+        }
+      ],
+      "chase": [
+        {
+          "x": 0,
+          "y": 100,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 100,
+          "y": 100,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 200,
+          "y": 100,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 300,
+          "y": 100,
+          "w": 100,
+          "h": 100
+        }
+      ],
+      "vanish": [
+        {
+          "x": 0,
+          "y": 200,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 100,
+          "y": 200,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 200,
+          "y": 200,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 300,
+          "y": 200,
+          "w": 100,
+          "h": 100
+        }
+      ],
+      "hurt": [
+        {
+          "x": 0,
+          "y": 300,
+          "w": 100,
+          "h": 100
+        },
+        {
+          "x": 100,
+          "y": 300,
+          "w": 100,
+          "h": 100
+        }
+      ]
+    }
+  }
+}

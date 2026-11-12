@@ -1,10 +1,12 @@
 # 적 공통 부모
 # surface = (x1, x2, y): 적이 서 있는 면(바닥 구간/블록 윗면/발판). 걷는 적은 그 위에서만 움직인다.
 import game_framework
+from objects import sprite_sheet
 from objects.ui import bar
 
 
 class Enemy:
+    SHEET = None          # resource/ 아래 스프라이트 시트 이름 (예: 'enemies/sheep')
     MAX_HP = 30
     SHARDS = 2
     W, H = 60, 60
@@ -68,6 +70,25 @@ class Enemy:
 
     def think(self, dt):
         pass
+
+    @property
+    def sheet(self):
+        return sprite_sheet.load(self.SHEET)       # 캔버스가 열린 뒤 첫 draw 때 로드, 종류별로 공유
+
+    def draw_sprite(self, state, index, x=None, y=None, opacity=1.0):
+        self.sheet.draw(state, index, self.x if x is None else x, self.y if y is None else y,
+                        self.face, opacity)
+
+    def progress_frame(self, state, ratio):
+        n = self.sheet.frame_count(state)
+        return max(0, min(n - 1, int(ratio * n)))
+
+    def draw_hurt_or(self, state, index, **kw):
+        """피격 직후(flash)에는 hurt 프레임"""
+        if self.flash > 0:
+            self.draw_sprite('hurt', 0 if self.flash > 0.06 else 1, **kw)
+        else:
+            self.draw_sprite(state, index, **kw)
 
     def draw_hp_bar(self):
         if self.hp < self.MAX_HP:

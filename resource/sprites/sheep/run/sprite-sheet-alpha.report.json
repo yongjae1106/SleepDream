@@ -1,0 +1,300 @@
+{
+  "ok": true,
+  "engine": "component-row",
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "errors": [],
+  "atlas": "sprite-sheet-alpha.png",
+  "manifest": "manifest.json",
+  "cell": {
+    "shape": "square",
+    "width": 64,
+    "height": 64,
+    "safe_margin_x": 6,
+    "safe_margin_y": 6,
+    "size": 64,
+    "safe_margin": 6
+  },
+  "states": [
+    "walk",
+    "windup",
+    "charge",
+    "tired",
+    "hurt"
+  ],
+  "cells": [
+    {
+      "state": "walk",
+      "frame": 0,
+      "nontransparent_pixels": 2440,
+      "x": 0,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "walk",
+      "frame": 1,
+      "nontransparent_pixels": 2304,
+      "x": 64,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "walk",
+      "frame": 2,
+      "nontransparent_pixels": 2420,
+      "x": 128,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "walk",
+      "frame": 3,
+      "nontransparent_pixels": 2380,
+      "x": 192,
+      "y": 0,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "windup",
+      "frame": 0,
+      "nontransparent_pixels": 2196,
+      "x": 0,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "windup",
+      "frame": 1,
+      "nontransparent_pixels": 2112,
+      "x": 64,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "windup",
+      "frame": 2,
+      "nontransparent_pixels": 2032,
+      "x": 128,
+      "y": 64,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "charge",
+      "frame": 0,
+      "nontransparent_pixels": 1528,
+      "x": 0,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "charge",
+      "frame": 1,
+      "nontransparent_pixels": 1532,
+      "x": 64,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "charge",
+      "frame": 2,
+      "nontransparent_pixels": 1512,
+      "x": 128,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "charge",
+      "frame": 3,
+      "nontransparent_pixels": 1544,
+      "x": 192,
+      "y": 128,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "tired",
+      "frame": 0,
+      "nontransparent_pixels": 2500,
+      "x": 0,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "tired",
+      "frame": 1,
+      "nontransparent_pixels": 2472,
+      "x": 64,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "tired",
+      "frame": 2,
+      "nontransparent_pixels": 2300,
+      "x": 128,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "tired",
+      "frame": 3,
+      "nontransparent_pixels": 2416,
+      "x": 192,
+      "y": 192,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "hurt",
+      "frame": 0,
+      "nontransparent_pixels": 2256,
+      "x": 0,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    },
+    {
+      "state": "hurt",
+      "frame": 1,
+      "nontransparent_pixels": 2188,
+      "x": 64,
+      "y": 256,
+      "w": 64,
+      "h": 64
+    }
+  ],
+  "frame_layout": {
+    "sheetWidth": 256,
+    "sheetHeight": 320,
+    "cellWidth": 64,
+    "cellHeight": 64,
+    "rows": {
+      "walk": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "windup": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 64,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "charge": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 64,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 128,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 192,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "tired": [
+        {
+          "x": 0,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 64,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 128,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 192,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "hurt": [
+        {
+          "x": 0,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "x": 64,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        }
+      ]
+    }
+  }
+}

@@ -4,12 +4,12 @@ import random
 
 import config
 from objects.enemy import Enemy
-from objects.ui import fill_circle, fill_rect
 
 C = config.SHADOW
 
 
 class Shadow(Enemy):
+    SHEET = 'enemies/shadow'
     MAX_HP = C['hp']
     SHARDS = C['shards']
     W, H = C['w'], C['h']
@@ -58,21 +58,13 @@ class Shadow(Enemy):
         return self.state == 'CHASE'
 
     def draw(self):
-        x, y, f = self.x, self.y, self.face
+        bob = math.sin(self.timer * 4) * 4                          # 둥실둥실
         if self.state == 'HIDE':
-            a = 45
+            self.draw_hurt_or('hide', self.sheet.frame_at('hide', self.timer), opacity=0.3)
         elif self.state == 'VANISH':
-            a = int(220 * max(0.0, 1 - self.timer / C['vanish_time']))
-        else:
-            a = 220
-        body = (255, 90, 110) if self.flash > 0 else (35, 20, 55)
-        wob = math.sin(self.timer * 6) * 3
-        fill_rect(x - 22, y, x + 22, y + 70 + wob, body, a)
-        fill_circle(x, y + 72 + wob, 22, body, a)
-        for i in range(4):               # 흐물거리는 아랫단
-            fill_circle(x - 18 + i * 12, y + 2, 7, body, a)
-        eye_a = 255 if self.state != 'VANISH' else a
-        fill_circle(x + f * 6 - 6, y + 76 + wob, 4, (255, 230, 90), eye_a)
-        fill_circle(x + f * 6 + 6, y + 76 + wob, 4, (255, 230, 90), eye_a)
-        if self.state == 'CHASE':
+            ratio = self.timer / C['vanish_time']
+            self.draw_hurt_or('vanish', self.progress_frame('vanish', ratio), y=self.y + bob,
+                              opacity=max(0.0, 1 - ratio * 0.7))
+        else:                                                      # CHASE
+            self.draw_hurt_or('chase', self.sheet.frame_at('chase', self.timer), y=self.y + bob)
             self.draw_hp_bar()
