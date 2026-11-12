@@ -34,12 +34,13 @@ locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
 boss_timer = 0.0
 end_reason = None       # 'wake' / 'boss' / 'dead'
 end_timer = 0.0
+hitstop = 0.0          # 남은 히트스톱 시간: 이 동안 게임 전체가 멈춘다
 
 
 # ---------- 모드 인터페이스 ----------
 def init():
     global player, attack_box, room, nightmare, hud, enemies, boss
-    global run_shards, rooms_cleared, max_stage, locked, boss_timer, end_reason, end_timer
+    global run_shards, rooms_cleared, max_stage, locked, boss_timer, end_reason, end_timer, hitstop
 
     game_world.clear()
     enemies = []
@@ -47,6 +48,7 @@ def init():
     run_shards, rooms_cleared, max_stage = 0.0, 0, 0
     locked, boss_timer = False, 0.0
     end_reason, end_timer = None, 0.0
+    hitstop = 0.0
 
     nightmare = Nightmare()
     room = Room()
@@ -101,11 +103,16 @@ def handle_events():
 
 
 def update():
-    global max_stage, end_timer, rooms_cleared
+    global max_stage, end_timer, rooms_cleared, hitstop
+
+    dt = game_framework.frame_time
+    camera.update_shake(dt)
+    if hitstop > 0:                       # 히트스톱: 주인공·적·이펙트 모두 멈춤 (흔들림만 진행)
+        hitstop -= dt
+        return
 
     game_world.update()
     game_world.handle_collisions()
-    dt = game_framework.frame_time
 
     if end_reason is None and not player.is_dead:
         nightmare.add(config.NIGHTMARE_PER_SEC * dt)
@@ -179,7 +186,10 @@ def add_enemy(e):
 
 # ---------- 전투 ----------
 def on_attack_hit(enemy):
+    global hitstop
     killed = enemy.take_hit(player.atk, player.x)
+    hitstop = max(hitstop, config.HITSTOP_KILL if killed else config.HITSTOP_HIT)
+    camera.shake(*(config.SHAKE_KILL if killed else config.SHAKE_HIT))
     game_world.add_object(Ring(enemy.x, enemy.y + enemy.H / 2), game_world.EFFECT)
     game_world.add_object(FloatText(enemy.x, enemy.y + enemy.H + 30, f'-{player.atk}', (255, 220, 120)),
                           game_world.EFFECT)

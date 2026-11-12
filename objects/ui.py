@@ -32,31 +32,31 @@ def draw_text(text, x, y, size=20, color=(255, 255, 255), align='left'):
         x -= text_width(text, size) / 2
     elif align == 'right':
         x -= text_width(text, size)
-    get_font(size).draw(x - camera.offset, y, text, color)
+    get_font(size).draw(x - camera.offset, y - camera.offset_y, text, color)
 
 
-# ---------- 도형: 모두 camera.offset 을 빼서 그린다 ----------
+# ---------- 도형: 모두 camera.offset / offset_y 를 빼서 그린다 ----------
 def line(x1, y1, x2, y2, color, a=255):
-    o = camera.offset
-    draw_line(x1 - o, y1, x2 - o, y2, *color, a)
+    o, oy = camera.offset, camera.offset_y
+    draw_line(x1 - o, y1 - oy, x2 - o, y2 - oy, *color, a)
 
 
 def fill_rect(x1, y1, x2, y2, color, a=255):
-    o = camera.offset
-    draw_rectangle(x1 - o, y1, x2 - o, y2, *color, a, filled=True)
+    o, oy = camera.offset, camera.offset_y
+    draw_rectangle(x1 - o, y1 - oy, x2 - o, y2 - oy, *color, a, filled=True)
 
 
 def line_rect(x1, y1, x2, y2, color, a=255):
-    o = camera.offset
-    draw_rectangle(x1 - o, y1, x2 - o, y2, *color, a)
+    o, oy = camera.offset, camera.offset_y
+    draw_rectangle(x1 - o, y1 - oy, x2 - o, y2 - oy, *color, a)
 
 
 def fill_circle(x, y, r, color, a=255):
-    draw_circle(x - camera.offset, y, int(r), *color, a, filled=True)
+    draw_circle(x - camera.offset, y - camera.offset_y, int(r), *color, a, filled=True)
 
 
 def circle(x, y, r, color, a=255):
-    draw_circle(x - camera.offset, y, max(1, int(r)), *color, a)
+    draw_circle(x - camera.offset, y - camera.offset_y, max(1, int(r)), *color, a)
 
 
 def fill_ellipse(cx, cy, rx, ry, color, a=255):

@@ -3,6 +3,7 @@
 # 발판은 뚫고 지나가고, 바닥/블록 윗면에 찍는다.
 import math
 
+import camera
 import config
 import game_world
 from objects.effect import Ring
@@ -57,6 +58,7 @@ class Nurumi(Enemy):
             if self.y == ground:
                 game_world.add_object(Ring(self.x, ground + 10, (255, 200, 200), 160, 0.35),
                                       game_world.EFFECT)
+                camera.shake(*config.SHAKE_BOSS_SLAM)
                 self.set_state('LAND')
         elif self.state == 'LAND':
             if self.timer >= C['ground_time'] / self.r:

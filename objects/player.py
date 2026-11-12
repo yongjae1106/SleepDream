@@ -5,6 +5,7 @@ import math
 from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_UP,
                   SDLK_c, SDLK_x, SDLK_z)
 
+import camera
 import config
 import game_framework
 import game_world
@@ -284,6 +285,7 @@ class Player:
         self.hp = max(0, self.hp - dmg)
         self.knock_dir = 1 if self.x >= src_x else -1
         self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE
+        camera.shake(*config.SHAKE_PLAYER_HURT)
         self.sm.handle_event(('HP_ZERO', 0) if self.hp == 0 else ('HIT', 0))
 
     def attack_bb(self):

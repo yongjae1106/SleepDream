@@ -65,7 +65,7 @@ class FxSprite:
         left, bottom = fx, s.sheet_h - fy - s.h
         # 프레임 중심이 그려질 위치: pivot 이 (x, y) 에 오도록
         cx = self.x + self.face * self.ox - camera.offset + self.face * (s.w / 2 - s.pivot[0])
-        cy = self.y + (s.pivot[1] - s.h / 2)
+        cy = self.y + (s.pivot[1] - s.h / 2) - camera.offset_y
         if self.face >= 0:
             s.image.clip_draw(left, bottom, s.w, s.h, cx, cy)
         else:

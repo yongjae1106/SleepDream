@@ -1,21 +1,48 @@
-# 가로 스크롤 카메라
-# world 레이어(배경/오브젝트/효과)는 offset 만큼 밀려서 그려지고, UI 레이어는 offset 0
+# 가로 스크롤 카메라 + 화면 흔들림
+# world 레이어(배경/오브젝트/효과)는 offset(+흔들림) 만큼 밀려서 그려지고, UI 레이어는 offset 0
+import random
 from contextlib import contextmanager
 
 import config
 
 x = 0.0             # 카메라 왼쪽 끝의 월드 좌표
 world_w = config.SCREEN_W
-offset = 0.0        # 지금 그리는 중인 레이어에 적용되는 오프셋 (ui 헬퍼가 사용)
+offset = 0.0        # 지금 그리는 중인 레이어에 적용되는 가로 오프셋 (ui 헬퍼가 사용)
+offset_y = 0.0      # 세로 오프셋 (흔들림 전용)
+
+shake_x = shake_y = 0.0
+_shake_amp = 0.0
+_shake_time = 0.0
+_shake_total = 0.0
 
 FOLLOW_SPEED = 8.0  # 클수록 빨리 따라감
 LOOK_AHEAD = 120    # 바라보는 방향으로 조금 더 보여줌
 
 
 def reset(width=config.SCREEN_W):
-    global x, world_w, offset
+    global x, world_w, offset, offset_y, shake_x, shake_y, _shake_time
     world_w = width
-    x = offset = 0.0
+    x = offset = offset_y = shake_x = shake_y = 0.0
+    _shake_time = 0.0
+
+
+def shake(amp, duration):
+    """화면 흔들림. 진행 중인 흔들림보다 약하면 무시 (강한 쪽이 이김)"""
+    global _shake_amp, _shake_time, _shake_total
+    remaining = _shake_amp * (_shake_time / _shake_total) if _shake_time > 0 else 0.0
+    if amp >= remaining:
+        _shake_amp, _shake_time, _shake_total = amp, duration, duration
+
+
+def update_shake(dt):
+    global _shake_time, shake_x, shake_y
+    if _shake_time <= 0:
+        shake_x = shake_y = 0.0
+        return
+    _shake_time = max(0.0, _shake_time - dt)
+    a = _shake_amp * (_shake_time / _shake_total)          # 점점 잦아듦
+    shake_x = round(random.uniform(-a, a))                   # 정수 픽셀로 (도트가 번지지 않게)
+    shake_y = round(random.uniform(-a, a))
 
 
 def _target(px, face_dir):
@@ -40,9 +67,9 @@ def visible(left, right, margin=100):
 @contextmanager
 def screen_space():
     """화면 고정 좌표로 그릴 때 (하늘, 필터 등)"""
-    global offset
-    saved, offset = offset, 0.0
+    global offset, offset_y
+    saved, offset, offset_y = (offset, offset_y), 0.0, 0.0
     try:
         yield
     finally:
-        offset = saved
+        offset, offset_y = saved

@@ -31,10 +31,14 @@ def update():
 
 def render():
     for depth, layer in enumerate(world):
-        camera.offset = 0.0 if depth == UI else camera.x
+        if depth == UI:
+            camera.offset = camera.offset_y = 0.0
+        else:
+            camera.offset = camera.x + camera.shake_x
+            camera.offset_y = camera.shake_y
         for o in layer:
             o.draw()
-    camera.offset = 0.0
+    camera.offset = camera.offset_y = 0.0
 
 
 def clear():

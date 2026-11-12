@@ -37,6 +37,14 @@ ATTACK_RANGE = 85
 SLASH_FX_DELAY = 0.08                      # 공격 시작 후 베기 이펙트(pixelfx) 생성 시점
 SLASH_FX_OFFSET = 24                       # 이펙트를 바라보는 방향으로 밀어내는 거리 (베개 앞)
 
+# 타격감: 히트스톱(게임 전체 정지) + 화면 흔들림 (진폭 px, 시간 s)
+HITSTOP_HIT = 0.08
+HITSTOP_KILL = 0.14                        # pixelfx sword-slash act 의 freeze 값
+SHAKE_HIT = (4, 0.18)
+SHAKE_KILL = (6, 0.22)
+SHAKE_PLAYER_HURT = (6, 0.25)
+SHAKE_BOSS_SLAM = (10, 0.35)
+
 DASH_DURATION = 0.25
 DASH_SPEED_MULT = 3.0
 DASH_COOLDOWN = 1.0

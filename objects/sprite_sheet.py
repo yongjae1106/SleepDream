@@ -35,7 +35,7 @@ class SpriteSheet:
         cx, cy, w, h = self.states[state]['cells'][index]
         left, bottom = cx, self.sheet_h - cy - h          # 시트는 위에서부터, pico2d 는 아래에서부터
         sx = x - camera.offset
-        sy = feet_y - self.baseline + h / 2
+        sy = feet_y - self.baseline + h / 2 - camera.offset_y
         if opacity < 1.0:
             self.image.opacify(opacity)
         if face_dir == self.facing:
