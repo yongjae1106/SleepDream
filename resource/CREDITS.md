@@ -14,9 +14,11 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 
 | 꿈 방 먼 배경 4종 `backgrounds/<방>_far.png` | 같은 모델, 시안 C 그림체 + 3:1 빈 캔버스 비율 가이드 | tools/build_backgrounds.py: 알파 고정, 노이즈 띠 제거, sprite-gen background-tile 로 반복 타일 (시계탑은 기둥~기둥 구간) |
 | 꿈 방 중간 장식 `backgrounds/props/` | 같은 모델, 투명 배경 | tools/build_backgrounds.py: 소품 단위로 잘라냄 (크기 변경 없음) |
+| 지형 타일 `tiles/<방>_ground.png`, `tiles/<방>_plat_*.png` | 같은 모델, 방마다 지면 덩어리 + 발판 한 장 | tools/build_tiles.py: 조각 분리, 무늬 주기에 맞춘 가로 반복(구름은 sprite-gen background-tile), 몸통 세로 반복, 칸별 주된 색 축소(2px 도트) |
+| 출구 문 `tiles/door_*.png` | 같은 모델, 닫힘/열림/봉쇄 한 장 | tools/build_tiles.py: 3장으로 분리, 2px 도트 축소 |
 | 현실 방 `backgrounds/reality_*.png` | 같은 모델 | 배경은 1:1 로 잘라냄, 침대·상점은 2px 도트로 축소 |
 
-각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `concept/backgrounds/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
+각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `concept/backgrounds/prompts/`, `concept/tiles/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
 
 ## 이펙트 (pixelfx)
 

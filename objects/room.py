@@ -2,7 +2,8 @@
 # 배경: ai-image-creator 로 생성 → tools/build_backgrounds.py 로 정리한 도트 이미지 (resource/backgrounds)
 #   먼 배경(<bg>_far.png): 좌우 반복 타일, 카메라의 FAR_PARALLAX 배 속도로 스크롤
 #   중간 장식(props/<bg>_n.png): 바닥선에 세운 소품, MID_PARALLAX 배 속도
-# 바닥·블록·발판은 아직 도형. 지형은 방에 들어갈 때마다 새로 생성된다 (objects/terrain.py).
+# 바닥·블록·발판·문: tools/build_tiles.py 로 정리한 도트 타일 (resource/tiles).
+# 지형은 방에 들어갈 때마다 새로 생성된다 (objects/terrain.py).
 import math
 import os
 import random
@@ -12,8 +13,8 @@ from pico2d import get_time, load_image
 import camera
 import config
 import progress
-from objects.terrain import PLATFORM_THICK, Terrain, generate
-from objects.ui import draw_text, fill_circle, fill_rect, line, line_rect
+from objects.terrain import Terrain, generate
+from objects.ui import draw_text, fill_rect
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
@@ -41,13 +42,19 @@ SAFE_START = 650        # 입구 근처에는 적을 두지 않음
 SPAWN_GAP = 160         # 적 사이 최소 간격
 
 BG_DIR = os.path.join(config.RESOURCE_DIR, 'backgrounds')
+TILE_DIR = os.path.join(config.RESOURCE_DIR, 'tiles')
 _images = {}
 
 
-def bg_image(name):
-    if name not in _images:
-        _images[name] = load_image(os.path.join(BG_DIR, name + '.png'))
-    return _images[name]
+def bg_image(name, folder=BG_DIR):
+    key = (folder, name)
+    if key not in _images:
+        _images[key] = load_image(os.path.join(folder, name + '.png'))
+    return _images[key]
+
+
+def tile_image(name):
+    return bg_image(name, TILE_DIR)
 
 
 def prop_names(bg):
@@ -94,11 +101,11 @@ class Room:
 
     @property
     def door_x(self):
-        return self.width - 45
+        return self.width - 90
 
     @property
     def exit_trigger_x(self):
-        return self.width - 70
+        return self.width - 110
 
     def spawn_points(self, count):
         """입구에서 떨어진 곳부터 방 끝까지 고르게 흩어진 스폰 위치"""
@@ -126,12 +133,7 @@ class Room:
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
             self.draw_mid()
-        fy = self.floor_y
-        x0, x1 = camera.x, camera.x + W       # 보이는 부분만 칠한다
-        fill_rect(x0, 0, x1, fy, d['floor'])
-        fill_rect(x0, fy - 6, x1, fy, d['edge'])
-        for mx in range(int(x0 // 200) * 200, int(x1) + 200, 200):   # 바닥 무늬 (스크롤 체감용)
-            line(mx, fy - 20, mx + 60, fy - 20, d['edge'])
+        self.draw_ground(camera.x - 20, camera.x + W + 20, self.floor_y, origin=0)   # 바닥 (보이는 부분만)
         self.draw_terrain()
         self.draw_door()
 
@@ -154,42 +156,54 @@ class Room:
             img.draw_to_origin(sx, self.floor_y - 2, w, h)
             img.opacify(1.0)
 
+    # ---------- 지형 타일 ----------
+    def draw_ground(self, x1, x2, top, origin):
+        """[x1, x2) 구간을 바닥(0)부터 top 까지 지면 타일로 채운다.
+        지면 기둥 이미지의 위쪽(윗면 포함)부터 top 높이만큼 잘라 그리고, 가로로 반복한다.
+        origin: 무늬가 시작하는 x (바닥은 0, 블록은 블록 왼쪽 끝)"""
+        img = tile_image(self.data['bg'] + '_ground')
+        tw, th = img.w, img.h
+        h = int(min(top, th))
+        o, oy = camera.offset, camera.offset_y
+        x = origin + ((x1 - origin) // tw) * tw
+        while x < x2:
+            a, b = max(x, x1), min(x + tw, x2)
+            if b > a:
+                img.clip_draw_to_origin(int(a - x), th - h, int(b - a), h, int(a - o), int(top - h - oy))
+            x += tw
+
+    def draw_platform(self, x1, x2, y):
+        bg = self.data['bg']
+        l, m, r = tile_image(bg + '_plat_l'), tile_image(bg + '_plat_m'), tile_image(bg + '_plat_r')
+        o, oy = camera.offset, camera.offset_y
+        top = int(y - l.h - oy)                       # 이미지 윗면 = 발판 윗면(y)
+        l.draw_to_origin(int(x1 - o), top)
+        r.draw_to_origin(int(x2 - r.w - o), top)
+        x, end = x1 + l.w, x2 - r.w
+        while x < end:
+            w = int(min(m.w, end - x))
+            m.clip_draw_to_origin(0, 0, w, m.h, int(x - o), top)
+            x += m.w
+
     def draw_terrain(self):
-        d = self.data
         for x1, x2, top in self.terrain.blocks:
             if not camera.visible(x1, x2):
                 continue
-            fill_rect(x1, 0, x2, top, d['block'])
-            fill_rect(x1, top - 8, x2, top, d['edge'])
-            line_rect(x1, 0, x2, top, (0, 0, 0), 60)
+            self.draw_ground(x1, x2, top, origin=x1)
+            fill_rect(x1, 0, x1 + 2, top, (20, 15, 30), 140)       # 옆면 테두리로 바닥과 구분
+            fill_rect(x2 - 2, 0, x2, top, (20, 15, 30), 140)
         for x1, x2, y in self.terrain.platforms:
-            if not camera.visible(x1, x2):
-                continue
-            if d['deco'] == 'cloud':          # 구름 발판
-                for cx in range(int(x1) + 15, int(x2) - 5, 30):
-                    fill_circle(cx, y - 8, 14, d['plat'], 230)
-            else:
-                fill_rect(x1, y - PLATFORM_THICK, x2, y, d['plat'])
-                fill_rect(x1, y - 4, x2, y, d['edge'])
-                line_rect(x1, y - PLATFORM_THICK, x2, y, (0, 0, 0), 70)
+            if camera.visible(x1, x2):
+                self.draw_platform(x1, x2, y)
 
     def draw_door(self):
         fy = self.floor_y
-        x1, x2 = self.door_x - 30, self.door_x + 30
-        if self.sealed:
-            fill_rect(x1, fy, x2, fy + 130, (110, 0, 10))
-            line(x1, fy, x2, fy + 130, (255, 60, 60))
-            line(x1, fy + 130, x2, fy, (255, 60, 60))
-        elif self.exit_open:
-            glow = int(180 + 70 * math.sin(get_time() * 5))
-            fill_rect(x1 - 6, fy, x2 + 6, fy + 136, (255, 240, 180), 90)
-            fill_rect(x1, fy, x2, fy + 130, (255, 245, 200), glow)
-            draw_text('→', self.door_x, fy + 160, 28, (255, 250, 210), 'center')
-        else:
-            fill_rect(x1, fy, x2, fy + 130, (60, 50, 80))
-            fill_circle(x1 + 10, fy + 65, 4, (200, 180, 120))
-        line_rect(x1, fy, x2, fy + 130, (20, 15, 30))
-
+        state = 'sealed' if self.sealed else 'open' if self.exit_open else 'closed'
+        img = tile_image('door_' + state)
+        img.draw_to_origin(int(self.door_x - img.w / 2 - camera.offset), int(fy - 2 - camera.offset_y))
+        if self.exit_open:
+            bob = math.sin(get_time() * 5) * 4
+            draw_text('→', self.door_x, fy + img.h + 24 + bob, 28, (255, 250, 210), 'center')
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
