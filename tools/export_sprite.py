@@ -2,6 +2,8 @@
 
 사용법 (레포 루트에서):
     python tools/export_sprite.py resource/sprites/player/run resource/player/player
+    python tools/export_sprite.py resource/sprites/nurumi/run resource/enemies/nurumi_rage variants/rage.png
+      (세 번째 인자: sprite-gen recolor 로 구운 변형 시트. 칸 배치는 원본과 같다)
 
 결과:
     <out>.png   스프라이트 시트 (sprite-gen compose-atlas 결과 그대로)
@@ -13,7 +15,7 @@ import sys
 from pathlib import Path
 
 
-def export(run_dir, out_prefix):
+def export(run_dir, out_prefix, atlas='sprite-sheet-alpha.png'):
     run_dir, out_prefix = Path(run_dir), Path(out_prefix)
     manifest = json.loads((run_dir / 'manifest.json').read_text(encoding='utf-8'))
     request = json.loads((run_dir / 'sprite-request.json').read_text(encoding='utf-8'))
@@ -38,10 +40,10 @@ def export(run_dir, out_prefix):
         'states': states,
     }
     out_prefix.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(run_dir / 'sprite-sheet-alpha.png', out_prefix.with_suffix('.png'))
+    shutil.copyfile(run_dir / atlas, out_prefix.with_suffix('.png'))
     out_prefix.with_suffix('.json').write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8')
     print('exported', out_prefix.with_suffix('.png'), out_prefix.with_suffix('.json'))
 
 
 if __name__ == '__main__':
-    export(sys.argv[1], sys.argv[2])
+    export(*sys.argv[1:4])

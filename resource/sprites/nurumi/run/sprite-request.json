@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "kind": "sprite-gen-request",
+  "engine": "component-row",
+  "character": {
+    "id": "sleepdream_nurumi",
+    "description": "huge squat blob-shaped sleep-paralysis boss spirit, deep navy-indigo body with lighter periwinkle highlights, two big flat heavy palms at its lower sides for pressing down, wide grumpy face with round glowing pale-yellow eyes and a flat frowning mouth, droopy wisps on top, much wider than tall",
+    "base_image": "base-source.png"
+  },
+  "cell": {
+    "shape": "rect",
+    "width": 240,
+    "height": 160,
+    "safe_margin_x": 22,
+    "safe_margin_y": 15
+  },
+  "chroma_key": {
+    "name": "green",
+    "hex": "#00FF00",
+    "rgb": [
+      0,
+      255,
+      0
+    ],
+    "selection": "auto",
+    "score": 232.31,
+    "min_subject_distance": 211.63,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 14838
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 183.85,
+        "min_subject_distance": 179.04,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 232.31,
+        "min_subject_distance": 211.63,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 200.54,
+        "min_subject_distance": 195.93,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 143.9,
+        "min_subject_distance": 138.54,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 4 candidate(s) clearing the 96 erase radius"
+  },
+  "states": {
+    "float": {
+      "frames": 4,
+      "fps": 5,
+      "loop": true,
+      "action": "hovering menacingly: slow heavy up-and-down bob, body slightly squashing and stretching, hands dangling and swaying, top wisps waving"
+    },
+    "warn": {
+      "frames": 3,
+      "fps": 6,
+      "loop": false,
+      "action": "about to slam down: rears up and stretches taller, both flat palms raised high, eyes flare wide and angry, mouth opens in a grimace"
+    },
+    "fall": {
+      "frames": 2,
+      "fps": 10,
+      "loop": true,
+      "action": "plunging straight down: body stretched vertically, both flat palms thrust downward first, wisps blown upward; no speed lines"
+    },
+    "land": {
+      "frames": 3,
+      "fps": 6,
+      "loop": false,
+      "action": "after slamming the ground: squashed very flat and wide on impact with palms pressed flat on the ground, then slowly un-squashing, eyes dazed and spiraled; no dust or impact effects"
+    },
+    "hurt": {
+      "frames": 2,
+      "fps": 8,
+      "loop": false,
+      "action": "hurt recoil: body jiggles and dents inward, eyes squeezed shut in pain"
+    }
+  },
+  "style": "pixel art, colored outlines (selective outlining), lo-fi palette, side-view 2D platformer boss sprite",
+  "layout": "taxonomy/v1",
+  "fit": {
+    "pixel_unfake": true,
+    "logical_height": 80,
+    "palette_size": 24,
+    "align_x": "centroid",
+    "align_y": "bottom"
+  },
+  "chroma": {
+    "mode": "rgb",
+    "unmix_reach": 4,
+    "spill_max_fraction": 0.005
+  }
+}

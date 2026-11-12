@@ -7,12 +7,14 @@ import config
 import game_world
 from objects.effect import Ring
 from objects.enemy import Enemy
-from objects.ui import fill_circle, fill_ellipse, fill_rect
+from objects import sprite_sheet
+from objects.ui import fill_ellipse
 
 C = config.NURUMI
 
 
 class Nurumi(Enemy):
+    SHEET = 'enemies/nurumi'
     MAX_HP = C['hp']
     SHARDS = 0
     W, H = C['w'], C['h']
@@ -40,6 +42,8 @@ class Nurumi(Enemy):
                 self.set_state('FOLLOW')
         elif self.state == 'FOLLOW':
             dx = t.x - self.x
+            if abs(dx) > 10:
+                self.face = 1 if dx > 0 else -1
             step = C['move_speed'] * self.r * dt
             self.move(max(-step, min(step, dx)))
             if self.timer >= C['follow_time'] / self.r:
@@ -75,6 +79,10 @@ class Nurumi(Enemy):
         self.flash = 0.1
         return self.hp <= 0
 
+    @property
+    def sheet(self):
+        return sprite_sheet.load('enemies/nurumi_rage' if self.rage else self.SHEET)
+
     def draw(self):
         x, y = self.x, self.y
         # 바닥 그림자 (낙하 지점 예고)
@@ -87,26 +95,12 @@ class Nurumi(Enemy):
             fill_ellipse(x, gy + 2, rx, 10, (0, 0, 0), 110)
 
         if self.state == 'WARN':
-            x += math.sin(self.timer * 70) * 4
-        hw, h = self.W / 2, self.H
-        if self.flash > 0:
-            body = (255, 140, 150)
-        elif self.rage:
-            body = (120, 25, 60)
-        else:
-            body = (55, 40, 110)
-        # 둥근 덩어리 몸통
-        fill_rect(x - hw, y + 25, x + hw, y + h - 25, body)
-        fill_rect(x - hw + 25, y, x + hw - 25, y + h, body)
-        for cx, cy in ((-hw + 25, 25), (hw - 25, 25), (-hw + 25, h - 25), (hw - 25, h - 25)):
-            fill_circle(x + cx, y + cy, 25, body)
-        # 손 (누르는 손바닥)
-        fill_rect(x - hw + 10, y - 6, x - hw + 60, y + 6, body)
-        fill_rect(x + hw - 60, y - 6, x + hw - 10, y + 6, body)
-        # 얼굴
-        eye = (255, 80, 80) if self.rage else (255, 240, 150)
-        fill_circle(x - 40, y + 80, 12, eye)
-        fill_circle(x + 40, y + 80, 12, eye)
-        fill_circle(x - 40, y + 78, 5, (20, 10, 30))
-        fill_circle(x + 40, y + 78, 5, (20, 10, 30))
-        fill_rect(x - 35, y + 42, x + 35, y + 50, (20, 10, 30))
+            x += math.sin(self.timer * 70) * 4                      # 부들부들
+            self.draw_hurt_or('warn', self.progress_frame('warn', self.timer / C['warn']), x=x)
+        elif self.state == 'FALL':
+            self.draw_hurt_or('fall', self.sheet.frame_at('fall', self.timer))
+        elif self.state == 'LAND':
+            ratio = self.timer / (C['ground_time'] / self.r)
+            self.draw_hurt_or('land', self.progress_frame('land', ratio * 1.5))  # 마지막 프레임에서 잠시 멈춤
+        else:                                                      # ENTER / FOLLOW / RISE
+            self.draw_hurt_or('float', self.sheet.frame_at('float', self.timer))

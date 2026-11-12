@@ -1,0 +1,158 @@
+{
+  "ok": true,
+  "kind": "sprite-gen-recolor-report",
+  "base": "sprite-sheet-alpha.png",
+  "match": "exact",
+  "tolerance": 0,
+  "alpha_threshold": 8,
+  "variant_count": 1,
+  "variants": [
+    {
+      "name": "rage",
+      "sheet": "rage.png",
+      "substituted_pixels": 185488,
+      "substitutions": [
+        {
+          "from": "#0f0d19",
+          "to": "#1b0b0d",
+          "pixels": 15732
+        },
+        {
+          "from": "#161323",
+          "to": "#261013",
+          "pixels": 76
+        },
+        {
+          "from": "#1a172a",
+          "to": "#2e1317",
+          "pixels": 8
+        },
+        {
+          "from": "#2a2444",
+          "to": "#4b1d25",
+          "pixels": 82824
+        },
+        {
+          "from": "#2e2a40",
+          "to": "#45252a",
+          "pixels": 4
+        },
+        {
+          "from": "#3c335d",
+          "to": "#662a34",
+          "pixels": 7428
+        },
+        {
+          "from": "#473d71",
+          "to": "#7c323e",
+          "pixels": 28060
+        },
+        {
+          "from": "#4b4075",
+          "to": "#803541",
+          "pixels": 25436
+        },
+        {
+          "from": "#50447b",
+          "to": "#873845",
+          "pixels": 6212
+        },
+        {
+          "from": "#514372",
+          "to": "#7c3944",
+          "pixels": 148
+        },
+        {
+          "from": "#645995",
+          "to": "#a24c5a",
+          "pixels": 1188
+        },
+        {
+          "from": "#776ab1",
+          "to": "#c05b6c",
+          "pixels": 4904
+        },
+        {
+          "from": "#7b70ab",
+          "to": "#b86371",
+          "pixels": 524
+        },
+        {
+          "from": "#7b70ac",
+          "to": "#b96371",
+          "pixels": 256
+        },
+        {
+          "from": "#7b71ad",
+          "to": "#ba6472",
+          "pixels": 352
+        },
+        {
+          "from": "#7d70b3",
+          "to": "#c16272",
+          "pixels": 2868
+        },
+        {
+          "from": "#7d71b0",
+          "to": "#bd6473",
+          "pixels": 836
+        },
+        {
+          "from": "#7f71b8",
+          "to": "#c66373",
+          "pixels": 5272
+        },
+        {
+          "from": "#a07543",
+          "to": "#a54c3e",
+          "pixels": 228
+        },
+        {
+          "from": "#a67b51",
+          "to": "#aa594d",
+          "pixels": 12
+        },
+        {
+          "from": "#a87e4e",
+          "to": "#ac574a",
+          "pixels": 104
+        },
+        {
+          "from": "#af8752",
+          "to": "#b45b4d",
+          "pixels": 116
+        },
+        {
+          "from": "#c0904e",
+          "to": "#c65948",
+          "pixels": 220
+        },
+        {
+          "from": "#dfb474",
+          "to": "#e47e6f",
+          "pixels": 72
+        },
+        {
+          "from": "#f7d28d",
+          "to": "#fc9788",
+          "pixels": 412
+        },
+        {
+          "from": "#fcda9d",
+          "to": "#ffa79a",
+          "pixels": 628
+        },
+        {
+          "from": "#fedfa8",
+          "to": "#ffb3a7",
+          "pixels": 1568
+        }
+      ],
+      "unused_sources": [],
+      "passthrough_pixels": 0,
+      "passthrough_color_count": 0,
+      "passthrough_colors": [],
+      "manifest": "rage.manifest.json"
+    }
+  ]
+}

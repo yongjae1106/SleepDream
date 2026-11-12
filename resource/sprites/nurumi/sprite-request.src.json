@@ -1,0 +1,16 @@
+{
+  "fit": {
+    "pixel_unfake": true,
+    "logical_height": 80,
+    "palette_size": 24,
+    "align_x": "centroid",
+    "align_y": "bottom"
+  },
+  "states": {
+    "float": { "frames": 4, "fps": 5,  "loop": true,  "action": "hovering menacingly: slow heavy up-and-down bob, body slightly squashing and stretching, hands dangling and swaying, top wisps waving" },
+    "warn":  { "frames": 3, "fps": 6,  "loop": false, "action": "about to slam down: rears up and stretches taller, both flat palms raised high, eyes flare wide and angry, mouth opens in a grimace" },
+    "fall":  { "frames": 2, "fps": 10, "loop": true,  "action": "plunging straight down: body stretched vertically, both flat palms thrust downward first, wisps blown upward; no speed lines" },
+    "land":  { "frames": 3, "fps": 6,  "loop": false, "action": "after slamming the ground: squashed very flat and wide on impact with palms pressed flat on the ground, then slowly un-squashing, eyes dazed and spiraled; no dust or impact effects" },
+    "hurt":  { "frames": 2, "fps": 8,  "loop": false, "action": "hurt recoil: body jiggles and dents inward, eyes squeezed shut in pain" }
+  }
+}
