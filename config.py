@@ -31,15 +31,16 @@ COYOTE_TIME = 0.1                          # 발판에서 떨어진 직후에도
 JUMP_BUFFER = 0.12                         # 착지 직전에 누른 점프도 인정
 DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내려가는 동안 발판 무시
 
-ATTACK_DURATION = 0.4
-ATTACK_ACTIVE = (0.13, 0.28)               # 히트박스가 켜지는 구간 (중간 프레임)
+ATTACK_DURATION = 0.3
+ATTACK_ACTIVE = (0.10, 0.22)               # 히트박스가 켜지는 구간 (중간 프레임)
+# 판정이 끝난 뒤(ATTACK_ACTIVE[1]~)는 후딜: 이동/점프/대시/재공격 입력으로 바로 캔슬된다
 ATTACK_RANGE = 85
-SLASH_FX_DELAY = 0.08                      # 공격 시작 후 베기 이펙트(pixelfx) 생성 시점
+SLASH_FX_DELAY = 0.06                      # 공격 시작 후 베기 이펙트(pixelfx) 생성 시점
 SLASH_FX_OFFSET = 24                       # 이펙트를 바라보는 방향으로 밀어내는 거리 (베개 앞)
 
 # 타격감: 히트스톱(게임 전체 정지) + 화면 흔들림 (진폭 px, 시간 s)
-HITSTOP_HIT = 0.08
-HITSTOP_KILL = 0.14                        # pixelfx sword-slash act 의 freeze 값
+HITSTOP_HIT = 0.05
+HITSTOP_KILL = 0.09                        # (pixelfx 권장 0.14 는 공격이 길게 느껴져서 줄임)
 SHAKE_HIT = (4, 0.18)
 SHAKE_KILL = (6, 0.22)
 SHAKE_PLAYER_HURT = (6, 0.25)

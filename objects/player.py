@@ -82,7 +82,8 @@ class Attack:
             p.slash_spawned = True
             game_world.add_object(FxSprite('effects/slash', p.x, p.y, p.face_dir, follow=p,
                                            ox=config.SLASH_FX_OFFSET), game_world.EFFECT)
-        if p.timer >= config.ATTACK_DURATION:
+        if p.timer >= config.ATTACK_DURATION or (p.in_attack_recovery() and p.dir != 0):
+            # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
             p.sm.handle_event(('DONE', 0))
 
     @staticmethod
@@ -258,6 +259,8 @@ class Player:
             return
         if down and event.key == SDLK_SPACE and (not self.on_ground or not self.can_wake()):
             return
+        if down and event.key in (SDLK_z, SDLK_x):
+            self.cancel_attack_recovery()               # 후딜 중 재공격/대시는 바로 나간다
         self.sm.handle_event(('INPUT', event))
 
     def reset_input(self):
@@ -315,7 +318,16 @@ class Player:
             nx = self.x + dx
         self.x = max(self.min_x, min(self.max_x, nx))
 
+    def in_attack_recovery(self):
+        return self.sm.cur is Attack and self.timer >= config.ATTACK_ACTIVE[1]
+
+    def cancel_attack_recovery(self):
+        if self.in_attack_recovery():
+            self.sm.handle_event(('DONE', 0))
+
     def try_jump(self):
+        if self.jump_buffer > 0:
+            self.cancel_attack_recovery()               # 후딜 중 점프도 바로 나간다
         if self.jump_buffer <= 0 or self.sm.cur not in (Idle, Run):
             return
         if not (self.on_ground or self.coyote > 0):
