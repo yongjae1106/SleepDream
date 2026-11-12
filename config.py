@@ -1,0 +1,82 @@
+# 꿈속 던전 — 밸런스/설정 값 (PRD v0.3 초기값)
+
+# ---------- 화면 ----------
+SCREEN_W, SCREEN_H = 1280, 720
+WINDOW_TITLE = 'SleepDream - 꿈속 던전 (prototype)'
+FONT_PATH = 'C:/Windows/Fonts/malgun.ttf'  # 리소스 없이 시스템 폰트 사용
+MAX_FRAME_TIME = 0.05                      # 창 드래그 등으로 프레임이 튈 때 상한
+
+# ---------- 단위 변환 (LEC16 방식) ----------
+PIXEL_PER_METER = 60.0                     # 60 px = 1 m (주인공 키 약 1.5 m)
+
+
+def kmph_to_pps(kmph):
+    return kmph * 1000.0 / 3600.0 * PIXEL_PER_METER
+
+
+# ---------- 플레이어 ----------
+PLAYER_W, PLAYER_H = 40, 85
+RUN_SPEED_PPS = kmph_to_pps(20.0)          # 약 333 px/s
+RUN_ANIM_FPS = 10
+
+ATTACK_DURATION = 0.4
+ATTACK_ACTIVE = (0.13, 0.28)               # 히트박스가 켜지는 구간 (중간 프레임)
+ATTACK_RANGE = 85
+
+DASH_DURATION = 0.25
+DASH_SPEED_MULT = 3.0
+DASH_COOLDOWN = 1.0
+
+WAKE_HOLD_TIME = 2.0
+HIT_STUN = 0.3
+HIT_INVINCIBLE = 1.0
+KNOCKBACK_PPS = 450
+DEAD_DELAY = 1.5                           # 쓰러진 뒤 결과 화면까지
+
+BASE_HP = 3
+BASE_ATK = 10
+
+# ---------- 영구 강화 ----------
+UPGRADES = {
+    'hp':  {'name': '최대 체력', 'step': 1, 'max': 5, 'cost': 20},
+    'atk': {'name': '공격력',   'step': 2, 'max': 5, 'cost': 25},
+}
+
+# ---------- 악몽 게이지 ----------
+NIGHTMARE_PER_SEC = 0.5
+NIGHTMARE_PER_KILL = 2.0
+# (이름, 시작값, 조각 배율)
+STAGES = [
+    ('단꿈', 0, 1.0),
+    ('뒤척임', 34, 1.5),
+    ('악몽', 67, 2.0),
+    ('가위눌림', 100, 3.0),
+]
+STAGE_SPEED_MULT = 1.2                     # 뒤척임 이상: 적 속도 +20%
+SHADOW_RATIO = 0.4                         # 악몽 이상: 그림자 비율
+
+# ---------- 방 ----------
+ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
+DEATH_KEEP_RATIO = 0.5
+
+# ---------- 적: 졸린 양 ----------
+SHEEP = {
+    'hp': 30, 'shards': 2, 'w': 70, 'h': 55,
+    'wander_speed': 70, 'charge_speed': 480,
+    'detect': 280, 'windup': 0.45, 'charge_time': 0.9, 'tired': 2.0,
+}
+
+# ---------- 적: 그림자 ----------
+SHADOW = {
+    'hp': 40, 'shards': 4, 'w': 50, 'h': 95,
+    'chase_speed': 150, 'detect': 320,
+    'hide_min': 0.8, 'chase_time': 5.0, 'vanish_time': 1.2,
+}
+
+# ---------- 보스: 누르미 ----------
+NURUMI = {
+    'hp': 400, 'reward': 30, 'w': 210, 'h': 130,
+    'hover': 290, 'move_speed': 260, 'follow_time': 1.6,
+    'warn': 0.8, 'fall_speed': 1500, 'ground_time': 1.3, 'rise_speed': 350,
+    'rage_ratio': 0.5, 'rage_mult': 1.5, 'spawn_delay': 2.0,
+}
