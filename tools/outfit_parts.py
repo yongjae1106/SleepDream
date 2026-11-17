@@ -34,7 +34,8 @@ PARTS = ROOT / 'resource' / 'sprites' / 'player' / 'parts'
 OUT = ROOT / 'resource' / 'player' / 'parts'
 SHEET_JSON = ROOT / 'resource' / 'player' / 'player.json'
 STATES = ['idle', 'run', 'attack', 'dash', 'jump', 'waking', 'hit', 'dead']
-DRAW_ORDER = ['body', 'pj', 'pillow', 'hat']    # 그리는 순서. 베개는 원본에서 보이던 부분만 남겨 잠옷 위에
+DRAW_ORDER = ['body', 'pj', 'pillow', 'hat']    # 그리는 순서. 잠옷은 온전한 모양, 베개는 원본에서 보이던 부분만 (raw_gen),
+#   raw_gen_full 은 가려진 곳까지 그린 베개 (지금은 쓰지 않음)
 
 DESC = {
     'hat_nightcap': "the original yellow nightcap with its white pom-pom, exactly as drawn",
@@ -133,10 +134,11 @@ def gen(names, states, workers=4):
 
 # ---------------- 조립 ----------------
 KEY = (255, 0, 255)
+PURPLE_ITEMS = {'pillow_nightmare', 'pj_starry'}
 KEY_DIST = 150
 
 
-def drop_key(im):
+def drop_key(im, dark=True):
     """장비 줄에서 마젠타(부위가 아닌 곳)를 투명하게 (메모리를 아끼려고 16비트 정수로)"""
     import numpy as np
     from PIL import Image
@@ -148,6 +150,8 @@ def drop_key(im):
     magentaish = (mx > 178) & (np.abs(r - b) < 0.35 * (mx - g + 1)) & ((np.minimum(r, b) - g) > 0.12 * mx)
     # 어둡게 칠해진 마젠타: 빨강과 파랑이 거의 같고 초록만 뚜렷이 낮음 (보라 잠옷은 파랑이 훨씬 높아서 남는다)
     dark_magenta = (mx > 60) & (np.abs(r - b) < 0.18 * mx) & ((np.minimum(r, b) - g) > 0.35 * mx)
+    if not dark:                # 보라색 장비는 자기 색이 지워지지 않게 이 규칙을 쓰지 않는다
+        dark_magenta[:] = False
     a[(d < KEY_DIST) | magentaish | dark_magenta, 3] = 0
     del r, g, b, d, magentaish
     return Image.fromarray(a)
@@ -254,39 +258,6 @@ def align_layer(out, name):
     return res
 
 
-PILLOW_WHITE = [(243, 232, 221), (215, 211, 209), (226, 227, 229)]
-
-
-def _dilate(m, r):
-    import numpy as np
-    out = m.copy()
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            out |= np.roll(np.roll(m, dy, 0), dx, 1)
-    return out
-
-
-def _erode(m, r):
-    return ~_dilate(~m, r)
-
-
-def visible_pillow(out):
-    """베개 레이어(온전한 모양)에서 원본에서 베개가 보이던 부분만 남긴다.
-    원본의 흰 베개 영역에서 가는 줄(잠옷 줄무늬)은 깎아 내고(erode), 외곽선까지 넓힌다(dilate).
-    그래서 원본에서 팔·소매가 베개 앞에 있던 곳은 잠옷이, 베개가 앞에 있던 곳은 베개가 보인다."""
-    import numpy as np
-    from PIL import Image
-    o = np.asarray(Image.open(ROOT / 'resource' / 'player' / 'player.png').convert('RGBA'))
-    white = np.zeros(o.shape[:2], bool)
-    for c in PILLOW_WHITE:
-        white |= np.all(o[..., :3] == c, axis=-1)
-    white &= o[..., 3] > 0
-    vis = _dilate(_erode(white, 2), 5)
-    res = out.copy()
-    res[~vis] = 0
-    return res
-
-
 def build(names):
     import numpy as np
     from PIL import Image
@@ -316,7 +287,7 @@ def build(names):
             m = maps[s]
             im = load(src)
             if name != 'body':
-                im = drop_key(im)
+                im = drop_key(im, dark=name not in PURPLE_ITEMS)
             k = im.width / m['size'][0]                       # 생성 캔버스가 원본과 다르면 비율만큼
             pitch = (m['pitch'] * k, m['pitch'] * k)
             phase = (m['phase'][0] * k, m['phase'][1] * k)
@@ -339,8 +310,6 @@ def build(names):
                     out[ty, x_lo:x_hi][sel] = seg[sel]
         out = clean_layer(out, name)
         out = align_layer(out, name)
-        if name != 'body' and items.ITEMS[name]['slot'] == 'pillow':
-            out = visible_pillow(out)
         Image.fromarray(out).save(OUT / f'{name}.png')
         print(f'{name}: ok', flush=True)
 
