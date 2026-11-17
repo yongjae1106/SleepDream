@@ -79,7 +79,7 @@ def _image(path):
     return _images[path]
 
 
-OUTFIT_ORDER = ('pj_', 'pillow_', 'hat_')      # 맨몸 위에 겹치는 순서 (베개는 몸 앞, 모자는 맨 위)
+OUTFIT_ORDER = ('pillow_', 'body', 'pj_', 'hat_')   # 그리는 순서: 베개(온전한 모양)는 몸 뒤, 모자는 맨 위
 
 
 def load_outfit(name, outfit):
@@ -87,7 +87,8 @@ def load_outfit(name, outfit):
     key = (name, outfit)
     if key not in _cache:
         base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts')
-        ordered = sorted(outfit, key=lambda i: [i.startswith(p) for p in OUTFIT_ORDER].index(True))
-        paths = [os.path.join(base_dir, 'body.png')] + [os.path.join(base_dir, i + '.png') for i in ordered]
+        names = list(outfit) + ['body']
+        ordered = sorted(names, key=lambda i: [i.startswith(p) for p in OUTFIT_ORDER].index(True))
+        paths = [os.path.join(base_dir, i + '.png') for i in ordered]
         _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths)
     return _cache[key]

@@ -34,7 +34,7 @@ PARTS = ROOT / 'resource' / 'sprites' / 'player' / 'parts'
 OUT = ROOT / 'resource' / 'player' / 'parts'
 SHEET_JSON = ROOT / 'resource' / 'player' / 'player.json'
 STATES = ['idle', 'run', 'attack', 'dash', 'jump', 'waking', 'hit', 'dead']
-DRAW_ORDER = ['pj', 'pillow', 'hat']            # body 위에 겹치는 순서
+DRAW_ORDER = ['pillow', 'body', 'pj', 'hat']    # 그리는 순서: 베개(온전한 모양)는 몸 뒤, 팔·몸이 가린다
 
 DESC = {
     'hat_nightcap': "the original yellow nightcap with its white pom-pom, exactly as drawn",
@@ -73,6 +73,13 @@ Keep EVERYTHING ELSE pixel-for-pixel identical: the number of frames, every fram
     part = PART[it['slot']]
     look = DESC[name]
     ref = "" if it['rarity'] == 'basic' else " The second attached image is an icon of the new item."
+    if it['slot'] == 'pillow':
+        return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
+1. Find the pillow the character holds or swings in every frame and draw it as {look}.{ref} Draw the COMPLETE pillow as one whole object: also draw the parts that are hidden behind the character's arm, hand, body or head in the original, completing its outline naturally, as if nothing were in front of it. It keeps the same size, angle and position as the original pillow.
+2. Paint EVERYTHING ELSE of the character (body, head, face, eyes, hair, skin, hands, feet, nightcap, pajamas) as solid flat pure magenta #FF00FF, with no outlines and no shading on the magenta areas. The pillow is drawn on top of the magenta wherever they overlap.
+The transparent background stays transparent. Keep the number of frames and every frame's position, pose and spacing pixel-for-pixel identical to the original strip.
+{STYLE}
+"""
     return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
 1. Find the character's {part} in every frame and draw it as {look}.{ref} It keeps exactly the same size, shape, angle and position as the original.
 2. Then paint EVERYTHING ELSE of the character that is not that {part.split(' (')[0]} (body, head, face, eyes, hair, skin, hands, feet and all other clothes and items) as solid flat pure magenta #FF00FF, with no outlines and no shading on the magenta areas.
@@ -147,17 +154,6 @@ def clean_layer(a, name):
     for comp in components(opaque):
         if len(comp) < MIN_SPECK:
             a[comp[:, 0], comp[:, 1], 3] = 0
-    # 베개 레이어에 모자 방울이 같이 칠해진 프레임이 있다 -> 기본 모자 자리(조금 넓혀서)는 베개에서 뺀다
-    if name != 'body' and items.ITEMS[name]['slot'] == 'pillow':
-        hat = OUT / 'hat_nightcap.png'
-        if hat.exists():
-            from PIL import Image
-            h = np.asarray(Image.open(hat).convert('RGBA'))[..., 3] > 0
-            grow = h.copy()
-            for dy in (-4, -2, 0, 2, 4):
-                for dx in (-4, -2, 0, 2, 4):
-                    grow |= np.roll(np.roll(h, dy, 0), dx, 1)
-            a[grow, 3] = 0
     a[a[..., 3] == 0] = 0
     return a
 
@@ -204,6 +200,49 @@ def state_mapping(state, nframes, ref_cap):
         # 논리 좌표 (x0, fy[0]) 가 칸의 (ax[0], ay[0]) 에 오도록
         places.append((cx + ax[0] - (x0 - bounds[k]) * 2, cy + ay[0] - fy[0] * 2, cx, cy, cw, ch))
     return dict(pitch=pitch, phase=phase, size=im.size, bounds=bounds, places=places)
+
+
+# 원본 시트에서 부위별 기준 마스크를 잡는 색 (원본은 41색). 정렬 기준으로만 쓴다
+REF_COLORS = {
+    'hat': [(252, 206, 93), (248, 200, 86), (252, 207, 99), (252, 206, 97), (249, 199, 126), (205, 140, 56)],
+    'pj': [(170, 195, 224), (146, 179, 214), (52, 78, 125), (117, 155, 197), (131, 166, 205), (83, 121, 170),
+           (80, 95, 132), (169, 180, 198), (144, 165, 193)],
+    'pillow': [(243, 232, 221), (215, 211, 209), (226, 227, 229)],
+    'body': [(245, 188, 158), (235, 199, 178), (240, 174, 147), (228, 142, 121), (125, 63, 55), (88, 41, 28),
+             (106, 54, 51), (170, 103, 50)],
+}
+MAX_ALIGN = 8            # 프레임마다 이 범위(화면 px, 2px 단위) 안에서 원본 부위 자리에 맞춘다
+
+
+def align_layer(out, name):
+    """AI 가 프레임마다 1~3도트씩 밀어 그린 것을, 원본 시트에서 그 부위가 있던 자리에 맞춰 2px 단위로 옮긴다"""
+    import numpy as np
+    from PIL import Image
+    slot = 'body' if name == 'body' else items.ITEMS[name]['slot']
+    orig = np.asarray(Image.open(ROOT / 'resource' / 'player' / 'player.png').convert('RGBA'))
+    lay = json.loads(SHEET_JSON.read_text(encoding='utf-8'))['states']
+    res = out.copy()
+    for st in lay.values():
+        for (x, y, w, h) in st['cells']:
+            o = orig[y:y + h, x:x + w]
+            ref = np.zeros((h, w), bool)
+            for c in REF_COLORS[slot]:
+                ref |= np.all(o[..., :3] == c, axis=-1)
+            ref &= o[..., 3] > 0
+            cell = out[y:y + h, x:x + w]
+            m = cell[..., 3] > 0
+            if ref.sum() < 20 or m.sum() < 20:
+                continue
+            best = None
+            for dy in range(-MAX_ALIGN, MAX_ALIGN + 1, 2):
+                for dx in range(-MAX_ALIGN, MAX_ALIGN + 1, 2):
+                    sm = np.roll(np.roll(m, dy, 0), dx, 1)
+                    score = int((sm & ref).sum()) - 0.5 * int((sm & ~ref & (o[..., 3] == 0)).sum())   # 원본에서 빈 곳으로 나가면 감점
+                    if best is None or score > best[0] or (score == best[0] and abs(dx) + abs(dy) < abs(best[1]) + abs(best[2])):
+                        best = (score, dx, dy)
+            _, dx, dy = best
+            res[y:y + h, x:x + w] = np.roll(np.roll(cell, dy, 0), dx, 1)
+    return res
 
 
 def build(names):
@@ -257,6 +296,7 @@ def build(names):
                     sel = seg[:, 3] > 0
                     out[ty, x_lo:x_hi][sel] = seg[sel]
         out = clean_layer(out, name)
+        out = align_layer(out, name)
         Image.fromarray(out).save(OUT / f'{name}.png')
         print(f'{name}: ok', flush=True)
 
