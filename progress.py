@@ -2,7 +2,7 @@
 import config
 import items
 
-shards = 0
+shards = 999            # 테스트용 시작 조각 (원래 0)
 levels = {'hp': 0, 'atk': 0}
 last_result = None
 
