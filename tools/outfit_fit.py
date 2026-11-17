@@ -165,7 +165,7 @@ def dilate(m, r):
     return out
 
 
-RECOLOR_SLOTS = {'pj', 'pillow'}   # 원본 픽셀을 그대로 두고 색만 바꾸는 부위 (안쪽 선·주름·경계가 원본 그대로)
+RECOLOR_SLOTS = {'pj'}             # 원본 픽셀을 그대로 두고 색만 바꾸는 부위 (안쪽 선·주름·경계가 원본 그대로)
 DECOR_DIST = 140                 # 장비 바탕색들과 이만큼 다른 색은 무늬(별·눈 등)로 보고 얹는다
 
 
@@ -219,6 +219,144 @@ def recolor_part(orig, m, opaque, v):
     return layer
 
 
+# ---------------- 베개 새로 그리기 ----------------
+# 팔레트: 외곽선, 어두움, 바탕, 밝음, 하이라이트
+PILLOW_STYLE = {
+    'pillow_buckwheat': {'pal': [(92, 58, 38), (168, 118, 72), (204, 160, 106), (226, 190, 140), (243, 216, 172)],
+                         'deco': 'stitch', 'deco_col': (120, 80, 50)},
+    'pillow_cloud': {'pal': [(58, 98, 168), (138, 182, 234), (174, 210, 245), (206, 230, 252), (246, 251, 255)],
+                     'deco': 'bumps', 'deco_col': (255, 255, 255)},
+    'pillow_nightmare': {'pal': [(28, 16, 44), (56, 33, 80), (80, 49, 112), (108, 70, 142), (140, 100, 176)],
+                         'deco': 'eye', 'deco_col': (222, 62, 84)},
+}
+PHASE = (1, 0)           # 원본 시트의 2px 도트 위상 (y, x)
+
+
+def _d1(m):
+    out = m.copy()
+    out[1:] |= m[:-1]; out[:-1] |= m[1:]; out[:, 1:] |= m[:, :-1]; out[:, :-1] |= m[:, 1:]
+    return out
+
+
+def _e1(m):
+    return ~_d1(~m)
+
+
+def fill_holes(m):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from scipy_free import components
+    out = m.copy()
+    h, w = m.shape
+    for comp in components(~m):
+        ys, xs = comp[:, 0], comp[:, 1]
+        if ys.min() > 0 and xs.min() > 0 and ys.max() < h - 1 and xs.max() < w - 1:
+            out[ys, xs] = True
+    return out
+
+
+def skin_mask(o):
+    rgb = o[..., :3]
+    skin = np.zeros(o.shape[:2], bool)
+    for c in SKIN:
+        skin |= np.all(rgb == c, axis=-1)
+    line = np.zeros(o.shape[:2], bool)
+    for c in SKIN_LINE:
+        line |= np.all(rgb == c, axis=-1)
+    near = skin.copy()
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            near |= np.roll(np.roll(skin, dy, 0), dx, 1)
+    return (skin | (line & near)) & (o[..., 3] > 0)
+
+
+def draw_pillow(orig, label, item_id):
+    """원본 베개 자리(손에 가려진 곳 포함)를 기준으로 그 장비 베개를 새로 그리고, 손은 원본 그대로 위에 얹는다"""
+    st = PILLOW_STYLE[item_id]
+    pal = [np.array(c, np.uint8) for c in st['pal']]
+    layer = np.zeros_like(orig)
+    hand_all = skin_mask(orig)
+    py, px = PHASE
+    for (x, y, w, h) in cells():
+        o = orig[y:y + h, x:x + w]
+        lab = label[y:y + h, x:x + w]
+        pil = lab == 3
+        if pil.sum() < 40:
+            continue
+        hand = hand_all[y:y + h, x:x + w]
+        region = fill_holes(pil | (hand & dilate(pil, 6)))            # 손에 가려진 베개 자리까지
+        # 2px 도트 논리 격자로
+        L = region[py::2, px::2].copy()
+        oc = (o[..., 3] > 0)[py::2, px::2]
+        L = _e1(_d1(L)) | L                                          # 작은 틈 메우기
+        L = _d1(_e1(L)) if L.sum() > 30 else L                        # 삐죽한 1도트 정리
+        if st['deco'] == 'bumps':                                    # 구름: 가장자리에 둥근 돌기 (원래 빈 곳으로만)
+            edge = L & ~_e1(L)
+            ys, xs = np.nonzero(edge)
+            for k in range(0, len(ys), 5):
+                cy, cx = ys[k], xs[k]
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = cy + dy, cx + dx
+                        if 0 <= yy < L.shape[0] and 0 <= xx < L.shape[1] and not oc[yy, xx]:
+                            L[yy, xx] = True
+        if not L.any():
+            continue
+        # 음영: 외곽선 / 가장자리 안쪽 어두움 / 바탕 / 위·왼쪽 테두리 밝음 / 하이라이트
+        img = np.zeros(L.shape + (4,), np.uint8)
+        outline = L & ~_e1(L)
+        inner = L & ~outline
+        img[L, :3] = pal[2]
+        rim_dark = inner & ~_e1(inner)
+        lower_right = np.zeros_like(L)
+        lower_right[:-1, :-1] = ~inner[1:, 1:]
+        img[rim_dark & lower_right] = np.append(pal[1], 0)[:4] if False else img[rim_dark & lower_right]
+        img[rim_dark & lower_right, :3] = pal[1]
+        upper_left = np.zeros_like(L)
+        upper_left[1:, 1:] = ~inner[:-1, :-1]
+        img[rim_dark & upper_left & ~lower_right, :3] = pal[3]
+        core = _e1(_e1(inner))
+        if core.any():
+            ys, xs = np.nonzero(core)
+            cy0, cx0 = ys.min(), xs.min()
+            hl = core & (np.add.outer(np.arange(L.shape[0]) - cy0, np.arange(L.shape[1]) - cx0) <= 2)
+            img[hl, :3] = pal[4]
+        img[outline, :3] = pal[0]
+        img[L, 3] = 255
+        # 무늬
+        ys, xs = np.nonzero(inner)
+        if len(ys):
+            cy, cx = int(round(ys.mean())), int(round(xs.mean()))
+            dc = np.array(st['deco_col'], np.uint8)
+            if st['deco'] == 'eye' and inner.sum() > 20:
+                for dy, dx, c in [(0, -2, 0), (0, -1, 1), (0, 0, 2), (0, 1, 1), (0, 2, 0), (-1, -1, 0), (-1, 0, 0), (-1, 1, 0),
+                                  (1, -1, 0), (1, 0, 0), (1, 1, 0)]:
+                    yy, xx = cy + dy, cx + dx
+                    if 0 <= yy < L.shape[0] and 0 <= xx < L.shape[1] and inner[yy, xx]:
+                        img[yy, xx, :3] = [dc, np.array((250, 150, 160), np.uint8), np.array((30, 8, 16), np.uint8)][c]
+            elif st['deco'] == 'stitch':
+                ring = _e1(inner) & ~_e1(_e1(inner))
+                ys2, xs2 = np.nonzero(ring)
+                for k in range(len(ys2)):
+                    if (ys2[k] + xs2[k]) % 2 == 0:
+                        img[ys2[k], xs2[k], :3] = dc
+            elif st['deco'] == 'bumps' and core.any():
+                ys2, xs2 = np.nonzero(core)
+                for k in range(0, len(ys2), 9):
+                    img[ys2[k], xs2[k], :3] = dc
+        # 2배로 키워 칸에 놓는다
+        big = np.repeat(np.repeat(img, 2, 0), 2, 1)
+        cell = layer[y:y + h, x:x + w]
+        bh, bw = min(big.shape[0], h - py), min(big.shape[1], w - px)
+        dst = cell[py:py + bh, px:px + bw]
+        src = big[:bh, :bw]
+        sel = src[..., 3] > 0
+        dst[sel] = src[sel]
+        # 손은 원본 그대로 베개 위에
+        hm = hand & dilate(region, 4)
+        cell[hm] = o[hm]
+    return layer
+
+
 def main():
     orig = load(ORIG)
     opaque = orig[..., 3] > 0
@@ -242,6 +380,11 @@ def main():
             layer[m] = orig[m]
         else:
             v = load(SRC / f'{item_id}.png')
+            if it['slot'] == 'pillow':
+                layer = draw_pillow(orig, label, item_id)
+                save(layer, OUT / f'{item_id}.png')
+                del v
+                continue
             if it['slot'] in RECOLOR_SLOTS:
                 layer = recolor_part(orig, m, opaque, v)
                 save(layer, OUT / f'{item_id}.png')
