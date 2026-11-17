@@ -25,6 +25,7 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 | 리소스 | 원본 | 라이선스 |
 |---|---|---|
 | 베기 `effects/slash.png` | pixelfx `melee/sword-slash` (https://github.com/patch-gg/pixelfx), 리컬러 옵션은 `effects/slash.recipe.json` | MIT, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez. 초승달/잔상/반짝임/불꽃 레시피는 Sprite Fusion 의 오픈소스 slash (https://www.spritefusion.com/pixel-art-vfx/slash) 를 각색한 것 |
+| 배경 반짝임·반딧불 `effects/ambient/` | pixelfx 엔진(MIT)으로 직접 만든 효과 `nature/twinkle-star`, `critters/firefly` (원본 `effects/ambient/src/`, 색·렌더 옵션 `effects/ambient/recipe.json`) | 엔진 MIT (Patch, Hugo Duprez), 효과 코드는 이 프로젝트에서 작성 |
 
 ## 폰트
 

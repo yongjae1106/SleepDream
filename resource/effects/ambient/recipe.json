@@ -1,0 +1,11 @@
+{
+  "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596 + 직접 만든 효과 2종 (src/ 에 원본 보관)",
+  "how": "pixelfx 체크아웃의 src/fx/nature/twinkle-star.js, src/fx/critters/firefly.js 로 복사한 뒤 node tools/render.mjs <id> --sheet --opts <opts>, records/<id>/<name>.png/.json 을 아래 이름으로 복사",
+  "sheets": {
+    "twinkle_night": {"effect": "nature/twinkle-star", "opts": {"palette": ["#7f71d8", "#b9aef5", "#fff4e0", "#ffffff"]}},
+    "twinkle_day":   {"effect": "nature/twinkle-star", "opts": {"palette": ["#9a8cec", "#ddd5fb", "#fff8e6", "#ffffff"], "light": 0}},
+    "twinkle_dusk":  {"effect": "nature/twinkle-star", "opts": {"palette": ["#c98a4a", "#f2c27a", "#fff0c8", "#ffffff"], "light": 0.6}},
+    "firefly":       {"effect": "critters/firefly", "opts": {}}
+  },
+  "note": "밝은 하늘(구름 정원)은 light 0: 구운 glow 가 밝은 배경에서 얼룩처럼 보여서 끔. 게임에서는 2배(nearest)로 그린다"
+}

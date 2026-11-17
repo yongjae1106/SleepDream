@@ -13,6 +13,7 @@ from pico2d import get_time, load_image
 import camera
 import config
 import progress
+from objects import ambient
 from objects.terrain import Terrain, generate
 from objects.ui import draw_text, fill_rect
 
@@ -69,6 +70,7 @@ class Room:
         self.data = ROOMS[0]
         self.exit_open = False
         self.sealed = False
+        self.ambient = None
         self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x)
         self.terrain = Terrain(W, 120)
 
@@ -77,6 +79,8 @@ class Room:
         self.data = ROOMS[index]
         self.exit_open = False
         self.terrain = generate(self.width, self.floor_y, random.random())
+        far = bg_image(self.data['bg'] + '_far')
+        self.ambient = ambient.Ambient(self.data['bg'], int(far.w * FAR_SCALE), int(far.h * FAR_SCALE))
         # 중간 장식: 이 레이어가 실제로 스크롤되는 길이만큼 소품을 섞어서 늘어놓는다
         rnd = random.Random()
         names = prop_names(self.data['bg'])
@@ -148,9 +152,13 @@ class Room:
     def draw_far(self):
         img = bg_image(self.data['bg'] + '_far')
         w, h = int(img.w * FAR_SCALE), int(img.h * FAR_SCALE)
-        x = -(int(camera.x * FAR_PARALLAX) % w)
+        amb = self.ambient
+        # 카메라 패럴랙스 + 바람에 흘러가는 양. 짝수 px 로 맞춰 2px 도트 격자 유지
+        shift = ambient.even(camera.x * FAR_PARALLAX + amb.drift_offset())
+        x = -(shift % w)
         while x < W:
-            img.draw_to_origin(x, 0, w, h)          # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
+            amb.draw_tile(img, x, w, h)             # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
+            amb.draw_sprites(x)                     # 반짝이는 별, 반딧불 (먼 배경에 붙어서 함께 흘러감)
             x += w
 
     def draw_mid(self):
