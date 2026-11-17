@@ -34,8 +34,10 @@ OUT = ROOT / 'resource' / 'player' / 'outfit'
 
 COLOR_DIFF = 70          # RGB 거리 합이 이보다 크면 바뀐 픽셀
 MAX_SHIFT = 4
-PRIOR_NEAR = 4
+PRIOR_NEAR = 3
 MIN_BLOB = 6
+HAT_SHARED = [(170, 103, 50), (134, 72, 37)]
+PJ_MIN_BLOB = 40
 
 # 원본 41색 팔레트로 대강 잡은 부위 (덩어리를 고를 때 '근처'의 기준으로만 쓴다)
 PART_COLORS = {
@@ -90,8 +92,28 @@ def blobs(m):
     return out
 
 
+def drop_small_blobs(m, min_size):
+    out = m.copy()
+    for b in blobs(m):
+        if len(b) < min_size:
+            out[b[:, 0], b[:, 1]] = False
+    return out
+
+
+def box_count(m, r):
+    c = np.zeros(m.shape, np.int32)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            c += np.roll(np.roll(m, dy, axis=0), dx, axis=1)
+    return c
+
+
 def priors(cell):
-    """원본 칸에서 부위별 대강의 영역"""
+    """원본 칸에서 부위별 영역 (원본은 41색뿐이라 색 + 위치 규칙으로 나눈다)
+    - 모자 그늘 색 두 개는 머리카락에도 쓰여서, 노란 모자 근처(2px)에 있을 때만 모자
+    - 눈동자가 잠옷과 같은 파란 계열 -> 잠옷 색의 작은 덩어리(눈)는 잠옷이 아님
+    - 잠옷 흰 줄무늬는 베개와 같은 흰색 -> 주변에 잠옷 색이 흰색보다 많으면 잠옷
+    - 모자 방울은 베개와 같은 흰색 -> 모자 근처 흰색은 모자"""
     rgb, opaque = cell[..., :3], cell[..., 3] > 0
     m = {}
     for part, cols in PART_COLORS.items():
@@ -99,7 +121,25 @@ def priors(cell):
         for c in cols:
             k |= np.all(rgb == c, axis=-1)
         m[part] = k & opaque
-    m['pillow'] &= ~dilate(m['hat'], 3)            # 모자 방울은 모자 쪽
+    shared = np.zeros(opaque.shape, bool)
+    for c in HAT_SHARED:
+        shared |= np.all(rgb == c, axis=-1)
+    sure = m['hat'] & ~shared
+    m['hat'] = sure | (shared & dilate(sure, 2))
+    m['pj'] = drop_small_blobs(m['pj'], PJ_MIN_BLOB)
+    white = m['pillow'] & ~np.all(rgb == (29, 30, 42), axis=-1)
+    stripe = white & (box_count(m['pj'], 3) > box_count(white, 3))
+    m['pj'] |= stripe
+    m['pillow'] &= ~stripe
+    pompom = m['pillow'] & dilate(m['hat'], 3)
+    pompom = dilate(pompom, 1) & m['pillow']
+    # 방울과 이어진 흰 덩어리 전체를 모자로 (방울 외곽선 포함)
+    keep = np.zeros_like(pompom)
+    for b in blobs(m['pillow']):
+        if pompom[b[:, 0], b[:, 1]].any() and len(b) < 120:
+            keep[b[:, 0], b[:, 1]] = True
+    m['hat'] |= keep
+    m['pillow'] &= ~keep
     return m
 
 
@@ -141,45 +181,38 @@ def main(out=None):
         variant_ids = [i for i in variant_ids if i not in missing]
     var_full = {i: np.asarray(Image.open(VARIANTS / f'{i}.png').convert('RGBA')) for i in variant_ids}
 
-    aligned = {i: np.zeros_like(src) for i in variant_ids}      # 칸마다 맞춘 장비 시트
-    region = {s: np.zeros(src.shape[:2], bool) for s in items.SLOTS}
-    owner = {s: np.zeros(src.shape[:2], bool) for s in items.SLOTS}   # 원본에서 그 부위였던 픽셀
+    # 레이어 = 장비마다 '그 부위 전체 모양'
+    #   장비 부위 = 바뀐 픽셀(원본 부위 근처, 또는 원래 비어 있던 곳) + 원본 부위 중 안 바뀐 픽셀
+    #   장비 레이어 = 장비 시트에서 (장비 부위 + 원본 부위) 자리의 픽셀 (원본 부위가 줄어든 곳은 장비 시트의 뒤쪽 그림)
+    #   기본 장비 레이어 = 원본 부위,  base = 원본에서 세 부위를 지운 것
+    layers = {i: np.zeros_like(src) for i in items.ITEMS if i not in missing}
+    base = src.copy()
     for (x, y, w, h) in cells:
         orig = src[y:y + h, x:x + w]
         pri = priors(orig)
         for s_ in items.SLOTS:
-            owner[s_][y:y + h, x:x + w] = pri[s_]
-        for i in variant_ids:
+            base[y:y + h, x:x + w][pri[s_]] = 0
+        for i in layers:
             slot = items.ITEMS[i]['slot']
+            L = layers[i][y:y + h, x:x + w]
+            if items.ITEMS[i]['rarity'] == 'basic':
+                L[pri[slot]] = orig[pri[slot]]
+                continue
             v = align(orig, var_full[i][y:y + h, x:x + w])
-            aligned[i][y:y + h, x:x + w] = v
-            part = changed_part(orig, v, pri[slot])
-            region[slot][y:y + h, x:x + w] |= part
-    # 테두리 1px 를 넣어 경계가 원본/장비 사이에서 끊기지 않게 (원본이나 장비 어느 쪽이든 불투명한 곳만)
-    any_opaque = src[..., 3] > 0
-    for v in aligned.values():
-        any_opaque |= v[..., 3] > 0
-    for s in items.SLOTS:
-        region[s] = dilate(region[s], 1) & any_opaque
-    # 두 슬롯 영역이 겹치는 픽셀은 원본에서 그 부위였던 슬롯이 갖는다. 어느 쪽도 아니면 나중 슬롯(위에 그려지는 쪽)
-    for a_i, a in enumerate(items.SLOTS):
-        for b in items.SLOTS[a_i + 1:]:
-            both = region[a] & region[b]
-            region[b] &= ~(both & owner[a])
-            region[a] &= ~(both & ~owner[a])
+            oa, va = orig[..., 3] > 0, v[..., 3] > 0
+            dist = np.abs(orig[..., :3].astype(int) - v[..., :3].astype(int)).sum(-1)
+            ch_all = (oa != va) | (oa & va & (dist > COLOR_DIFF))
+            part = changed_part(orig, v, pri[slot]) | (pri[slot] & ~ch_all)
+            m = part | pri[slot]
+            L[m] = v[m]
+    region = {s_: np.zeros(src.shape[:2], bool) for s_ in items.SLOTS}
+    for i, L in layers.items():
+        region[items.ITEMS[i]['slot']] |= L[..., 3] > 0
 
     OUT.mkdir(parents=True, exist_ok=True)
-    base = src.copy()
-    for s in items.SLOTS:
-        base[region[s]] = 0
     save(Image.fromarray(base), OUT / 'base.png')
-    for item_id, it in items.ITEMS.items():
-        if item_id in missing:
-            continue
-        m = region[it['slot']]
-        layer = np.zeros_like(src)
-        layer[m] = src[m] if it['rarity'] == 'basic' else aligned[item_id][m]
-        save(Image.fromarray(layer), OUT / f'{item_id}.png')
+    for item_id, L in layers.items():
+        save(Image.fromarray(L), OUT / f'{item_id}.png')
     print('outfit layers:', len(items.ITEMS), '| slot pixels', {s: int(region[s].sum()) for s in items.SLOTS})
 
 
