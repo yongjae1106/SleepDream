@@ -3,9 +3,27 @@
   "effect": "melee/sword-slash",
   "command": "node tools/render.mjs melee/sword-slash --sheet --opts <opts>",
   "opts": {
-    "palette": ["#6a58b8", "#7f71d8", "#9a8cec", "#b9aef5", "#ddd5fb", "#fff4e0", "#ffffff"],
-    "sparks": ["#fff6c8", "#ffe08a", "#ffb3d0", "#f28ab8"],
+    "palette": [
+      "#6a58b8",
+      "#7f71d8",
+      "#9a8cec",
+      "#b9aef5",
+      "#ddd5fb",
+      "#fff4e0",
+      "#ffffff"
+    ],
+    "sparks": [
+      "#fff6c8",
+      "#ffe08a",
+      "#ffb3d0",
+      "#f28ab8"
+    ],
     "light": 0
   },
-  "note": "시안 C 로파이 파스텔 톤(라일락/크림)으로 리컬러. light 0: 구운 glow 가 밝은 방에서 어두운 얼룩으로 보여서 끔"
+  "note": "시안 C 로파이 파스텔 톤(라일락/크림)으로 리컬러. light 0: 구운 glow 가 밝은 방에서 어두운 얼룩으로 보여서 끔",
+  "combo": {
+    "slash": "melee/sword-slash (1타, 위 opts)",
+    "slash_up": "melee/uppercut (2타) — 같은 palette/sparks/light, --sheet --no-actor",
+    "slash_x": "melee/double-slash (3타 마무리) — 같은 palette/sparks/light, --sheet --no-actor"
+  }
 }

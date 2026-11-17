@@ -187,12 +187,21 @@ def add_enemy(e):
 # ---------- 전투 ----------
 def on_attack_hit(enemy):
     global hitstop
-    killed = enemy.take_hit(player.atk, player.x)
-    hitstop = max(hitstop, config.HITSTOP_KILL if killed else config.HITSTOP_HIT)
-    camera.shake(*(config.SHAKE_KILL if killed else config.SHAKE_HIT))
+    combo = config.COMBO[player.combo_step]
+    finisher = player.combo_step == len(config.COMBO) - 1
+    dmg = round(player.atk * combo['dmg'])
+    killed = enemy.take_hit(dmg, player.x)
+    if not killed and combo['knock'] and enemy is not boss:      # 보스는 밀리지 않는다
+        enemy.move(combo['knock'] if enemy.x >= player.x else -combo['knock'])
+    if finisher:
+        hitstop = max(hitstop, config.HITSTOP_FINISHER)
+        camera.shake(*config.SHAKE_FINISHER)
+    else:
+        hitstop = max(hitstop, config.HITSTOP_KILL if killed else config.HITSTOP_HIT)
+        camera.shake(*(config.SHAKE_KILL if killed else config.SHAKE_HIT))
     game_world.add_object(Ring(enemy.x, enemy.y + enemy.H / 2), game_world.EFFECT)
-    game_world.add_object(FloatText(enemy.x, enemy.y + enemy.H + 30, f'-{player.atk}', (255, 220, 120)),
-                          game_world.EFFECT)
+    game_world.add_object(FloatText(enemy.x, enemy.y + enemy.H + 30, f'-{dmg}',
+                                    (255, 170, 120) if finisher else (255, 220, 120)), game_world.EFFECT)
     if killed:
         kill_enemy(enemy)
 

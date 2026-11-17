@@ -70,17 +70,20 @@ class Attack:
         p.timer = 0.0
         p.attack_hits = set()
         p.slash_spawned = False
+        # 콤보: 직전 공격이 끝난 지 COMBO_WINDOW 안이면 다음 단계, 아니면 1타
+        p.combo_step = (p.combo_step + 1) % len(config.COMBO) if p.combo_window > 0 else 0
+        p.combo_window = 0.0
 
     @staticmethod
     def exit(p, e):
-        pass
+        p.combo_window = config.COMBO_WINDOW
 
     @staticmethod
     def do(p):
         p.timer += ft()
         if not p.slash_spawned and p.timer >= config.SLASH_FX_DELAY:   # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
-            game_world.add_object(FxSprite('effects/slash', p.x, p.y, p.face_dir, follow=p,
+            game_world.add_object(FxSprite(config.COMBO[p.combo_step]['fx'], p.x, p.y, p.face_dir, follow=p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= config.ATTACK_DURATION or (p.in_attack_recovery() and p.dir != 0):
             # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
@@ -212,6 +215,8 @@ class Player:
         self.knock_dir = 1
         self.trail = []
         self.attack_hits = set()
+        self.combo_step = 0                 # 지금(마지막) 공격의 콤보 단계 0..2
+        self.combo_window = 0.0             # 남은 콤보 이어가기 시간
         self.reported = False
         self._sheet = None
 
@@ -366,6 +371,7 @@ class Player:
         self.invincible = max(0.0, self.invincible - dt)
         self.drop_timer = max(0.0, self.drop_timer - dt)
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
+        self.combo_window = max(0.0, self.combo_window - dt)
         self.try_jump()
         self.sm.update()
         self.physics(dt)
