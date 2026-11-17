@@ -242,8 +242,9 @@ class RealityRoom:
         fy = REALITY_FLOOR
         bg_image('reality_bg').draw_to_origin(0, 0)
         bed, shop = bg_image('reality_bed'), bg_image('reality_shop')
-        bed.draw_to_origin(BED_X - bed.w // 2, fy - 4)
-        shop.draw_to_origin(SHOP_X - shop.w // 2, fy - 4)
+        # 왼쪽 아래 좌표를 짝수로: 배경의 2px 도트 격자와 어긋나지 않게
+        bed.draw_to_origin((BED_X - bed.w // 2) // 2 * 2, fy - 4)
+        shop.draw_to_origin((SHOP_X - shop.w // 2) // 2 * 2, fy - 4)
 
         # 상호작용 안내
         if self.near_bed:

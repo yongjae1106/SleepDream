@@ -37,7 +37,13 @@ ALPHA_CUT = 128
 NATIVE = ROOT / 'resource' / 'concept' / 'native'
 PROPS_GRID = (330, 110)             # 가장 큰 소품 약 100칸 = 200px
 BED_GRID = (96, 56)                 # 침대 약 176x96px
-SHOP_GRID = (88, 76)                # 상점 약 158x132px
+# 상점: 첫 원본(shop.png)은 88x76 선언을 안 지켜 도트 크기가 들쭉날쭉 -> 80x68 로 다시 생성한 shop_v2_1 사용
+SHOP_SRC = 'shop_v2_1'
+SHOP_GRID = (80, 68)                # 상점 약 154x126px
+
+# 현실 방 창문을 주인공 키에 맞게 내린다. 벽지 무늬의 세로 반복 간격(68px)만큼 옮겨서 무늬가 이어진다
+WINDOW_BOX = (494, 132, 790, 400)   # 창문 + 커튼 + 그림자 (x0, y0, x1, y1)
+WINDOW_DROP = 68                    # 아래로 내리는 거리 = 벽지 세로 주기. 창문 아랫단이 주인공 머리 높이쯤
 
 
 def far_layer(room):
@@ -99,11 +105,23 @@ def cut_props(room):
     print(f'{room} -> {len(crops)} props, tallest {max(c.height for c in crops)}px')
 
 
+def lower_window(im):
+    """창문 영역을 WINDOW_DROP 만큼 내리고, 비는 위쪽 띠는 한 주기 위의 벽지로 채운다."""
+    src = np.asarray(im)
+    a = src.copy()
+    x0, y0, x1, y1 = WINDOW_BOX
+    d = WINDOW_DROP
+    a[y0 + d:y1 + d, x0:x1] = src[y0:y1, x0:x1]
+    a[y0:y0 + d, x0:x1] = src[y0 - d:y0, x0:x1]
+    return Image.fromarray(a)
+
+
 def reality():
     """작은 도트로 다시 생성한 현실 방(원본 도트 약 2.6px)을 1280x720, 2px 도트로 맞춘다.
     벽 전체(천장 몰딩~바닥)가 한 장면이고 창문·액자·선반이 주인공 크기에 맞게 작다."""
     im = snap_declared(Image.open(SRC / 'reality_bg_fine.png').convert('RGB').convert('RGBA'), 640, 360).convert('RGB')  # 선언 격자 640x360
     im = im.crop((0, im.height - 720, 1280, im.height)) if im.height >= 720 else im.resize((1280, 720), Image.NEAREST)
+    im = lower_window(im)
     im.save(OUT / 'reality_bg.png')
     a = np.asarray(im).astype(float)
     lum = a.mean(axis=(1, 2))
@@ -111,7 +129,7 @@ def reality():
     lower = range(int(720 * 0.6), 719)
     edge = max(lower, key=lambda y: jumps[y])
     print('reality_bg', im.size, 'strongest edge in lower part at', 720 - 1 - edge, 'px from bottom (걸레받이 윗선 후보)')
-    for name, src, g in (('reality_bed', 'bed', BED_GRID), ('reality_shop', 'shop', SHOP_GRID)):
+    for name, src, g in (('reality_bed', 'bed', BED_GRID), ('reality_shop', SHOP_SRC, SHOP_GRID)):
         out = snap_declared(Image.open(NATIVE / f'{src}.png'), *g)
         out.save(OUT / f'{name}.png')
         print(name, out.size)
