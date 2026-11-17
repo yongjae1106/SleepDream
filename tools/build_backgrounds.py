@@ -37,13 +37,16 @@ ALPHA_CUT = 128
 NATIVE = ROOT / 'resource' / 'concept' / 'native'
 PROPS_GRID = (330, 110)             # 가장 큰 소품 약 100칸 = 200px
 BED_GRID = (96, 56)                 # 침대 약 176x96px
-# 상점: 첫 원본(shop.png)은 88x76 선언을 안 지켜 도트 크기가 들쭉날쭉 -> 80x68 로 다시 생성한 shop_v2_1 사용
+# 상점: 첫 원본(shop.png)은 도트 크기가 들쭉날쭉해 다시 생성(shop_v2_1).
+# 모델이 80x68 선언을 지키지 않고 약 14x15px 칸(97x78 격자)으로 그려서, 실측 격자로 복원한다
+# (복원 오차: 80x68 은 157, 97x78 은 47 — 주변 격자보다 확실히 낮음)
 SHOP_SRC = 'shop_v2_1'
-SHOP_GRID = (80, 68)                # 상점 약 154x126px
+SHOP_GRID = (97, 78)                # 상점 약 186x144px
 
-# 현실 방 창문을 주인공 키에 맞게 내린다. 벽지 무늬의 세로 반복 간격(68px)만큼 옮겨서 무늬가 이어진다
+# 현실 방 창문을 주인공 키에 맞게 내린다. 벽지 무늬의 세로 반복 간격(68px)의 배수만큼 옮겨서 무늬가 이어진다
+WALL_PERIOD_Y = 68
 WINDOW_BOX = (494, 132, 790, 400)   # 창문 + 커튼 + 그림자 (x0, y0, x1, y1)
-WINDOW_DROP = 68                    # 아래로 내리는 거리 = 벽지 세로 주기. 창문 아랫단이 주인공 머리 높이쯤
+WINDOW_DROP = 2 * WALL_PERIOD_Y     # 136px: 창문 아랫단이 바닥 위 약 60px
 
 
 def far_layer(room):
@@ -106,13 +109,15 @@ def cut_props(room):
 
 
 def lower_window(im):
-    """창문 영역을 WINDOW_DROP 만큼 내리고, 비는 위쪽 띠는 한 주기 위의 벽지로 채운다."""
+    """창문 영역을 WINDOW_DROP 만큼 내리고, 비는 위쪽 띠는 창문 바로 위 한 주기의 벽지를 반복해 채운다."""
     src = np.asarray(im)
     a = src.copy()
     x0, y0, x1, y1 = WINDOW_BOX
-    d = WINDOW_DROP
+    d, p = WINDOW_DROP, WALL_PERIOD_Y
     a[y0 + d:y1 + d, x0:x1] = src[y0:y1, x0:x1]
-    a[y0:y0 + d, x0:x1] = src[y0 - d:y0, x0:x1]
+    clean = src[y0 - p:y0, x0:x1]                 # 창문 위 빈 벽지 한 주기
+    for k in range(0, d, p):
+        a[y0 + k:y0 + k + p, x0:x1] = clean
     return Image.fromarray(a)
 
 
