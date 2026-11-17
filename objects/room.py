@@ -19,16 +19,16 @@ from objects.ui import draw_text, fill_rect
 W, H = config.SCREEN_W, config.SCREEN_H
 
 ROOMS = [
-    {'name': '구름 정원', 'width': 3200, 'bg': 'cloud', 'sky': (142, 167, 250), 'floor': (235, 240, 255),
+    {'name': '구름 정원', 'width': 3200, 'bg': 'cloud', 'sky': (131, 155, 243), 'floor': (235, 240, 255),
      'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud',
      'block': (205, 215, 245), 'plat': (255, 255, 255)},
-    {'name': '별빛 도서관', 'width': 3800, 'bg': 'star', 'sky': (47, 52, 93), 'floor': (95, 65, 55),
+    {'name': '별빛 도서관', 'width': 3800, 'bg': 'star', 'sky': (32, 45, 93), 'floor': (95, 65, 55),
      'edge': (140, 100, 80), 'floor_y': 140, 'deco': 'star',
      'block': (110, 75, 60), 'plat': (165, 115, 75)},
-    {'name': '시계탑 복도', 'width': 3500, 'bg': 'clock', 'sky': (88, 77, 102), 'floor': (70, 60, 85),
+    {'name': '시계탑 복도', 'width': 3500, 'bg': 'clock', 'sky': (98, 94, 136), 'floor': (70, 60, 85),
      'edge': (150, 130, 170), 'floor_y': 100, 'deco': 'pillar',
      'block': (95, 80, 115), 'plat': (180, 160, 205)},
-    {'name': '물 위의 침실', 'width': 4000, 'bg': 'water', 'sky': (28, 55, 102), 'floor': (40, 80, 120),
+    {'name': '물 위의 침실', 'width': 4000, 'bg': 'water', 'sky': (32, 51, 87), 'floor': (40, 80, 120),
      'edge': (120, 190, 220), 'floor_y': 130, 'deco': 'wave',
      'block': (70, 110, 150), 'plat': (235, 235, 250)},
 ]

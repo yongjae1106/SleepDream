@@ -4,8 +4,10 @@ sprite-gen 가상환경 파이썬으로 실행 (PIL, numpy 필요, sprite-gen ba
     %SPRITE_GEN_ROOT%/.venv/Scripts/python.exe tools/build_backgrounds.py
 
 처리 내용
-- 먼 배경(<room>_far_fine): '작은 도트(원본 2px)'로 다시 생성한 원본. 반투명 알파를 255 로 고정,
-  sprite-gen background-tile 로 좌우 반복 타일, 2px 격자에 맞춤(축소 없음) → resource/backgrounds/<room>_far.png
+- 먼 배경(<room>_far_v2): 16:9 캔버스에 640x360 격자를 선언해 생성한 원본(도트 약 2.6px).
+  실측 격자(FAR_GRID)로 1:1 복원 -> 논리 해상도에서 sprite-gen background-tile 로 좌우 반복 타일
+  -> 2배 nearest(2px 도트) → resource/backgrounds/<room>_far.png
+  (이전 _far_fine 은 2172px 캔버스에 2px 도트를 요구해 모델이 큰 블록으로 그렸음)
 - 중간 장식(native/props_<room>): 격자 선언 원본을 1:1 복원(sprite-gen grid snap) 후 소품 단위로 자름
   → resource/backgrounds/props/<room>_<n>.png
 - 현실 방(reality_bg_fine): 벽 전체가 한 장면인 작은 도트 원본을 1280x720, 2px 도트로 맞춤.
@@ -30,7 +32,9 @@ OUT = ROOT / 'resource' / 'backgrounds'
 SPRITE_GEN = Path(os.environ.get('SPRITE_GEN_ROOT', r'C:\Users\82108\sprite-gen')) / '.venv' / 'Scripts' / 'sprite-gen.exe'
 
 ROOMS = ['cloud', 'star', 'clock', 'water']
-FAR_TOP_CROP = {}                   # 위쪽 노이즈 띠가 있으면 잘라낼 행 수 (작은 도트 버전은 없음)
+# 먼 배경 원본(<room>_far_v2.png, 1672x941)의 실측 격자: 640x360 선언 근처에서 복원 오차가 가장 작은 값
+FAR_GRID = {'cloud': (620, 349), 'star': (664, 374), 'clock': (660, 371), 'water': (730, 411)}
+FAR_OVERLAP = 24                    # 좌우 반복 이음새를 섞는 폭 (논리 px, 화면 48px)
 TILE_OVERLAP = 48
 ALPHA_CUT = 128
 # 격자를 선언해 생성한 원본 (resource/concept/native): 크기는 선언한 격자 x 2px 로 정해진다
@@ -50,21 +54,20 @@ WINDOW_DROP = 2 * WALL_PERIOD_Y     # 136px: 창문 아랫단이 바닥 위 약 
 
 
 def far_layer(room):
-    """작은 도트(원본 2px)로 다시 생성한 <room>_far_fine.png:
-    알파 고정 -> sprite-gen background-tile 로 반복 타일 -> 2px 격자에 맞춤(축소 없음)"""
-    a = np.asarray(Image.open(SRC / f'{room}_far_fine.png').convert('RGBA')).copy()
+    """<room>_far_v2.png: 실측 격자로 1:1 복원 -> 논리 해상도에서 좌우 반복 타일 -> 2배 nearest"""
+    big = snap_declared(Image.open(SRC / f'{room}_far_v2.png'), *FAR_GRID[room])   # 2px 도트
+    a = np.asarray(big.resize((big.width // 2, big.height // 2), Image.NEAREST)).copy()   # 논리 1px
     a[..., 3] = 255
-    a = a[FAR_TOP_CROP.get(room, 0):]
     tmp = OUT / f'_{room}_far_opaque.png'
     tiled = OUT / f'_{room}_far_tiled.png'
     Image.fromarray(a).save(tmp)
-    period = (a.shape[1] - TILE_OVERLAP) // 2 * 2                  # 2px 격자와 맞도록 짝수
+    period = a.shape[1] - FAR_OVERLAP
     subprocess.run([str(SPRITE_GEN), 'background-tile', '--source', str(tmp), '--out', str(tiled),
-                    '--axis', 'x', '--period', str(period), '--overlap', str(TILE_OVERLAP),
+                    '--axis', 'x', '--period', str(period), '--overlap', str(FAR_OVERLAP),
                     '--report', str(OUT / f'{room}_far.report.json')], check=True, capture_output=True)
     out = OUT / f'{room}_far.png'
-    t = Image.open(tiled)
-    snap_declared(t, t.width // 2, t.height // 2).save(out)       # 원본 도트 2px 격자로 1:1 복원 (위상 실측)
+    t = Image.open(tiled).convert('RGBA')
+    t.resize((t.width * 2, t.height * 2), Image.NEAREST).save(out)
     for f in (tmp, tiled):
         f.unlink()
     rep = json.loads((OUT / f'{room}_far.report.json').read_text(encoding='utf-8'))
