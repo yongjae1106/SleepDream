@@ -73,6 +73,13 @@ Keep EVERYTHING ELSE pixel-for-pixel identical: the number of frames, every fram
     part = PART[it['slot']]
     look = DESC[name]
     ref = "" if it['rarity'] == 'basic' else " The second attached image is an icon of the new item."
+    if it['slot'] == 'pj':
+        return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
+1. Find the character's pajamas (the shirt with its sleeves and collar, and the pants) in every frame and draw them as {look}.{ref} Draw the COMPLETE pajamas as if the character were holding nothing: also draw the parts of the shirt, sleeves and pants that are hidden behind the pillow in the original, following the body's shape. Do NOT draw the pillow at all. Same size, pose and position as the original pajamas.
+2. Paint EVERYTHING ELSE of the character (head, face, eyes, hair, skin, hands, feet, nightcap) and the pillow as solid flat pure magenta #FF00FF, with no outlines and no shading on the magenta areas. Where the pillow covered the pajamas, the pajamas are drawn instead of magenta.
+The transparent background stays transparent. Keep the number of frames and every frame's position, pose and spacing pixel-for-pixel identical to the original strip.
+{STYLE}
+"""
     if it['slot'] == 'pillow':
         return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
 1. Find the pillow the character holds or swings in every frame and draw it as {look}.{ref} Draw the COMPLETE pillow as one whole object: also draw the parts that are hidden behind the character's arm, hand, body or head in the original, completing its outline naturally, as if nothing were in front of it. It keeps the same size, angle and position as the original pillow.
@@ -139,7 +146,9 @@ def drop_key(im):
     # 밝거나 칠이 덜 된 마젠타도: 색상 280~320도(빨강·파랑이 비슷하고 초록만 낮음), 밝기 70% 이상, 채도 12% 이상
     mx = np.maximum(np.maximum(r, g), b)
     magentaish = (mx > 178) & (np.abs(r - b) < 0.35 * (mx - g + 1)) & ((np.minimum(r, b) - g) > 0.12 * mx)
-    a[(d < KEY_DIST) | magentaish, 3] = 0
+    # 어둡게 칠해진 마젠타: 빨강과 파랑이 거의 같고 초록만 뚜렷이 낮음 (보라 잠옷은 파랑이 훨씬 높아서 남는다)
+    dark_magenta = (mx > 60) & (np.abs(r - b) < 0.18 * mx) & ((np.minimum(r, b) - g) > 0.35 * mx)
+    a[(d < KEY_DIST) | magentaish | dark_magenta, 3] = 0
     del r, g, b, d, magentaish
     return Image.fromarray(a)
 
