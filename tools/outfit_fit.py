@@ -141,6 +141,60 @@ def dilate(m, r):
     return out
 
 
+RECOLOR_SLOTS = {'pj', 'pillow'}   # 원본 픽셀을 그대로 두고 색만 바꾸는 부위 (안쪽 선·주름·경계가 원본 그대로)
+DECOR_DIST = 140                 # 장비 바탕색들과 이만큼 다른 색은 무늬(별·눈 등)로 보고 얹는다
+
+
+def lum(c):
+    c = np.asarray(c, np.float32)
+    return c[..., 0] * 0.3 + c[..., 1] * 0.59 + c[..., 2] * 0.11
+
+
+def recolor_part(orig, m, opaque, v):
+    """원본 부위 픽셀의 색을 밝기 순서(백분위)대로 장비 색으로 바꾼다 + 무늬·바깥 모양은 AI 그림에서"""
+    layer = np.zeros_like(orig)
+    oc = orig[m][:, :3]
+    # 장비 바탕색: AI 레이어에서 이 부위 근처의 불투명 픽셀
+    near = dilate(m, 4) & (v[..., 3] > 0)
+    vc = v[near][:, :3]
+    if len(vc) == 0:
+        return layer
+    vl = lum(vc)
+    order = np.argsort(vl)
+    vc_sorted = vc[order]
+    # 무늬 후보: 장비 색들 중 드문 색 (상위 몇 개 색에서 멀리 떨어진 것)
+    keys, counts = np.unique(vc_sorted // 8, axis=0, return_counts=True)
+    common = keys[np.argsort(counts)[::-1][:6]] * 8 + 4
+    # 원본 색 -> 백분위 -> 장비 색 (무늬 색은 빼고 고른다)
+    dist_common = np.abs(vc_sorted[:, None, :].astype(np.int16) - common[None].astype(np.int16)).sum(-1).min(1)
+    base = vc_sorted[dist_common < DECOR_DIST]
+    if len(base) == 0:
+        base = vc_sorted
+    ol = lum(oc)
+    uniq, inv = np.unique(oc, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    pct = {}
+    allsorted = np.sort(ol)
+    for k, c in enumerate(uniq):
+        l = lum(c)
+        lo, hi = np.searchsorted(allsorted, l, 'left'), np.searchsorted(allsorted, l, 'right')
+        pct[k] = ((lo + hi) / 2) / max(1, len(allsorted))
+    new = np.array([base[min(len(base) - 1, int(pct[k] * len(base)))] for k in range(len(uniq))], np.uint8)
+    ys, xs = np.nonzero(m)
+    layer[ys, xs, :3] = new[inv]
+    layer[ys, xs, 3] = 255
+    # 무늬: 부위 안쪽(가장자리 2px 제외)에서 AI 그림이 바탕색과 확연히 다른 색인 곳
+    inner = m & ~dilate(~m, 2)
+    vv = v[..., :3].astype(np.int16)
+    dc = np.abs(vv[..., None, :] - common.astype(np.int16)[None, None]).sum(-1).min(-1)
+    decor = inner & (v[..., 3] > 0) & (dc >= DECOR_DIST)
+    layer[decor] = v[decor]
+    # 원본 밖으로 나간 장비 그림 (구름 가장자리 등): 원래 빈 곳에만
+    extra = (v[..., 3] > 0) & ~opaque & dilate(m, EXTRA)
+    layer[extra] = v[extra]
+    return layer
+
+
 def main():
     orig = load(ORIG)
     opaque = orig[..., 3] > 0
@@ -164,6 +218,11 @@ def main():
             layer[m] = orig[m]
         else:
             v = load(SRC / f'{item_id}.png')
+            if it['slot'] in RECOLOR_SLOTS:
+                layer = recolor_part(orig, m, opaque, v)
+                save(layer, OUT / f'{item_id}.png')
+                del v
+                continue
             for (x, y, w, h) in cells():                # 칸마다 (메모리를 적게 쓰려고)
                 vc, mc, oc = v[y:y + h, x:x + w], m[y:y + h, x:x + w], opaque[y:y + h, x:x + w]
                 vok = vc[..., 3] > 0
