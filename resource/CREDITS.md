@@ -17,7 +17,7 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 | 지형 타일 `tiles/<방>_ground.png`, `tiles/<방>_plat_*.png` | 같은 모델, 방마다 지면 덩어리 + 발판 한 장 | tools/build_tiles.py: 조각 분리, 무늬 주기에 맞춘 가로 반복(구름은 sprite-gen background-tile), 몸통 세로 반복, 칸별 주된 색 축소(2px 도트) |
 | 출구 문 `tiles/door_*.png` | 같은 모델, 닫힘/열림/봉쇄 한 장 | tools/build_tiles.py: 3장으로 분리, 높이 120px(주인공의 약 1.35배)로 축소 |
 | 장비·스킬 아이콘 `ui/icons/` | 같은 모델, 4x4 아이콘 시트 한 장(`concept/native/icons_1.png`, 프롬프트 `prompts/icons.txt`) | tools/build_icons.py: 실측 격자 112x112 로 복원, 이어진 덩어리 단위로 16개로 나눔 |
-| 장비 외형 `player/outfit/` | 주인공 시트를 부위(모자·잠옷·베개)별 레이어로 나눔 | tools/build_outfits.py: 41색 팔레트로 부위 분리 + 장비마다 HSV 색 바꾸기 (`items.py` 의 tint) |
+| 장비 외형 `player/outfit/`, `player/variants/` | 같은 모델로 원본 상태 줄(`sprites/player/run/raw_gen`)을 참조해 그 부위만 바꿔 다시 그림 (`sprites/player/outfits/<장비>/raw_gen`, 프롬프트 `outfits/prompts/`) | tools/build_outfit_sheets.py: 원본과 같은 정규화 → sprite-gen extract·compose. tools/build_outfits.py: 원본과 비교해 바뀐 부위로 슬롯 레이어를 만듦 |
 | 현실 방 `backgrounds/reality_*.png` | 같은 모델 | 배경은 "작은 도트·주인공 비율" 지시로 다시 생성(`reality_bg_fine.png`)해 1280x720, 2px 도트로 맞춤. 침대·상점은 실제 비율로 축소 |
 
 각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `concept/backgrounds/prompts/`, `concept/tiles/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
