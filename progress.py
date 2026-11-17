@@ -7,7 +7,7 @@ levels = {'hp': 0, 'atk': 0}
 last_result = None
 
 # 장비: 가진 장비 id, 슬롯별 장착 id
-owned = set(items.DEFAULT_EQUIP.values())
+owned = set(items.ITEMS)              # 테스트용: 장비 전부 보유 (원래 set(items.DEFAULT_EQUIP.values()))
 equipped = dict(items.DEFAULT_EQUIP)
 # 스킬: 해금한 스킬 id, A·S 칸에 장착한 스킬 (None = 비어 있음)
 skills_unlocked = set()
