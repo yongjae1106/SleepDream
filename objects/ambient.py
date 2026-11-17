@@ -1,5 +1,4 @@
-# 꿈 방 먼 배경 애니메이션: 바람에 흘러가는 하늘, 흔들리는 물결, 반짝이는 별, 반딧불
-#   - 흘러가기: 먼 배경 타일을 시간에 따라 천천히 옆으로 민다 (카메라 패럴랙스와 별개)
+# 꿈 방 먼 배경 애니메이션: 흔들리는 물결, 반짝이는 별, 반딧불 (배경 자체는 옆으로 흘러가지 않는다)
 #   - 물결: 물 영역(수평선 아래)을 2px 줄 단위로 좌우로 흔든다. 수평선에서 멀수록(가까운 물) 크게
 #   - 반짝임·반딧불: pixelfx 로 만든 이펙트 시트 (resource/effects/ambient, 만든 방법은 recipe.json)
 # 모든 이동량은 짝수 px 로 맞춰 2px 도트 격자가 깨지지 않게 한다.
@@ -14,10 +13,10 @@ FX_SCALE = 2            # pixelfx 1px 도트 -> 게임 2px 도트
 
 # 방(bg)별 설정. y 는 먼 배경 이미지의 아래에서부터 잰 높이(px)
 AMBIENT = {
-    'cloud': {'drift': 8, 'twinkle': ('effects/ambient/twinkle_day', 12, (440, 680))},
-    'star':  {'drift': 3, 'twinkle': ('effects/ambient/twinkle_night', 26, (260, 740))},
-    'clock': {'drift': 5, 'twinkle': ('effects/ambient/twinkle_dusk', 14, (420, 730))},
-    'water': {'drift': 0, 'twinkle': ('effects/ambient/twinkle_night', 18, (440, 810)),
+    'cloud': {'twinkle': ('effects/ambient/twinkle_day', 12, (440, 680))},
+    'star':  {'twinkle': ('effects/ambient/twinkle_night', 26, (260, 740))},
+    'clock': {'twinkle': ('effects/ambient/twinkle_dusk', 14, (420, 730))},
+    'water': {'twinkle': ('effects/ambient/twinkle_night', 18, (440, 810)),
               'wave': {'top': 404, 'amp': (0, 6), 'speed': 1.4, 'freq': 0.09},
               'firefly': ('effects/ambient/firefly', 10, (170, 380))},
 }
@@ -41,9 +40,6 @@ class Ambient:
             for _ in range(count):
                 self.sprites.append((sheet, even(rnd.uniform(0, far_w)), even(rnd.uniform(y0, min(y1, far_h - 20))),
                                      rnd.uniform(0, 10), rnd.uniform(0.8, 1.25)))
-
-    def drift_offset(self):
-        return get_time() * self.cfg.get('drift', 0)
 
     def draw_tile(self, img, x, w, h):
         """먼 배경 타일 하나를 x 에 그린다 (물결이 있으면 물 영역을 줄마다 흔들어서)"""

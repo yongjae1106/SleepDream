@@ -39,7 +39,9 @@ TILE_OVERLAP = 48
 ALPHA_CUT = 128
 # 격자를 선언해 생성한 원본 (resource/concept/native): 크기는 선언한 격자 x 2px 로 정해진다
 NATIVE = ROOT / 'resource' / 'concept' / 'native'
-PROPS_GRID = (330, 110)             # 가장 큰 소품 약 100칸 = 200px
+# 중간 장식 v2: 먼 배경 속 오브젝트(떠 있는 섬·책·시계탑 섬·물 위 침대)와 같은 종류·크기로 다시 생성.
+# 330x110 을 선언했지만 원본마다 실측 격자로 복원 (prompts/props_<room>_v2.txt)
+PROPS_GRID = {'cloud': (330, 110), 'star': (330, 110), 'clock': (426, 142), 'water': (306, 102)}
 BED_GRID = (96, 56)                 # 침대 약 176x96px
 # 상점: 차양·뒤 선반이 있는 큰 부스(shop_v3_1, 프롬프트 prompts/shop_v3.txt).
 # 128x112 선언을 모델이 지켰다 (복원 오차 실측: 128x112 = 38, 주변 격자 84 이상)
@@ -75,9 +77,9 @@ def far_layer(room):
 
 
 def cut_props(room):
-    """격자를 선언해 생성한 소품 띠(native/props_<room>.png, TRUE 330x110)를 1:1 복원한 뒤 소품 단위로 자른다.
+    """격자를 선언해 생성한 소품 띠(native/props_<room>_v2.png)를 실측 격자로 1:1 복원한 뒤 소품 단위로 자른다.
     축소가 없으므로 도트(2px)가 깨지지 않는다."""
-    im = snap_declared(Image.open(NATIVE / f'props_{room}.png'), *PROPS_GRID)
+    im = snap_declared(Image.open(NATIVE / f'props_{room}_v2.png'), *PROPS_GRID[room])
     a = np.asarray(im).copy()
     a[..., 3] = np.where(a[..., 3] >= ALPHA_CUT, 255, 0)
     solid = a[..., 3] > 0

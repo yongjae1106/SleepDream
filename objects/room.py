@@ -36,9 +36,22 @@ ROOMS = [
 
 FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
 MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
-MID_SCALE = 1.0         # 중간 장식은 빌드 단계에서 이미 크기·도트(2px)를 맞춤 (가장 큰 소품 140px)
-MID_OPACITY = 0.8       # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
-MID_GAP = (50, 200)     # 중간 장식 사이 간격
+MID_SCALE = 1.0         # 중간 장식은 빌드 단계에서 먼 배경 속 오브젝트와 같은 크기·도트(2px)로 맞춤
+MID_OPACITY = 0.85      # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
+MID_GAP = (120, 360)    # 중간 장식 사이 간격 (떠 있는 오브젝트라 듬성듬성)
+
+# 중간 장식이 놓이는 높이: 소품 아래쪽 y 의 범위 (화면 바닥 기준 px). 먼 배경 속 같은 오브젝트가 있는 높이에 맞춤.
+#   구름 정원: 섬은 구름바다 위 하늘에, 구름은 그보다 위
+#   별빛 도서관: 섬은 구름층 위, 책·등불은 하늘 여기저기
+#   시계탑 복도: 탑 섬은 구름층 위, 톱니바퀴·매달린 시계는 하늘 높이
+#   물 위의 침실: 수평선(406) 아래 물 위. 큰 것일수록 가까우니 아래쪽에
+PROP_Y = {
+    'cloud_0': (240, 380), 'cloud_1': (260, 400), 'cloud_2': (300, 450), 'cloud_3': (390, 540), 'cloud_4': (420, 580),
+    'star_0': (220, 340), 'star_1': (250, 400), 'star_2': (280, 520), 'star_3': (260, 500),
+    'star_4': (350, 580), 'star_5': (380, 600),
+    'clock_0': (180, 280), 'clock_1': (220, 330), 'clock_2': (400, 520), 'clock_3': (430, 560), 'clock_4': (420, 460),
+    'water_0': (150, 230), 'water_1': (230, 320), 'water_2': (200, 330), 'water_3': (180, 340), 'water_4': (170, 260),
+}
 FAR_SCALE = 1.0         # 먼 배경 표시 배율
 SAFE_START = 650        # 입구 근처에는 적을 두지 않음
 SPAWN_GAP = 160         # 적 사이 최소 간격
@@ -71,7 +84,7 @@ class Room:
         self.exit_open = False
         self.sealed = False
         self.ambient = None
-        self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x)
+        self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x, 아래쪽 y)
         self.terrain = Terrain(W, 120)
 
     def load(self, index):
@@ -96,7 +109,8 @@ class Room:
                     bag[0], bag[-1] = bag[-1], bag[0]
             name = 'props/' + bag.pop()
             w = int(bg_image(name).w * MID_SCALE)
-            self.mids.append((name, x + w / 2))
+            y0, y1 = PROP_Y.get(name[len('props/'):], (self.floor_y - 2, self.floor_y - 2))
+            self.mids.append((name, x + w / 2, ambient.even(rnd.uniform(y0, y1))))
             x += w + rnd.uniform(*MID_GAP)
 
     @property
@@ -153,8 +167,7 @@ class Room:
         img = bg_image(self.data['bg'] + '_far')
         w, h = int(img.w * FAR_SCALE), int(img.h * FAR_SCALE)
         amb = self.ambient
-        # 카메라 패럴랙스 + 바람에 흘러가는 양. 짝수 px 로 맞춰 2px 도트 격자 유지
-        shift = ambient.even(camera.x * FAR_PARALLAX + amb.drift_offset())
+        shift = ambient.even(camera.x * FAR_PARALLAX)     # 짝수 px 로 맞춰 2px 도트 격자 유지
         x = -(shift % w)
         while x < W:
             amb.draw_tile(img, x, w, h)             # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
@@ -163,14 +176,14 @@ class Room:
 
     def draw_mid(self):
         shift = camera.x * MID_PARALLAX
-        for name, mx in self.mids:
+        for name, mx, my in self.mids:
             img = bg_image(name)
             w, h = int(img.w * MID_SCALE), int(img.h * MID_SCALE)
-            sx = int(mx - shift - w / 2)
+            sx = ambient.even(mx - shift - w / 2)
             if sx + w < 0 or sx > W:
                 continue
             img.opacify(MID_OPACITY)
-            img.draw_to_origin(sx, self.floor_y - 2, w, h)
+            img.draw_to_origin(sx, my, w, h)
             img.opacify(1.0)
 
     # ---------- 지형 타일 ----------
