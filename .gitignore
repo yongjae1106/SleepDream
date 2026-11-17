@@ -11,3 +11,5 @@ resource/sprites/*/run/raw_prev/
 resource/sprites/player/outfits/*/frames/
 resource/sprites/player/outfits/*/references/
 resource/sprites/player/outfits/*/base-source.png
+
+# 장비 부위 run: 생성 원본(raw_gen)만 보관

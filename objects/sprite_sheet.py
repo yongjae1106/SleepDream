@@ -54,8 +54,8 @@ def load(name):
 
 
 class LayeredSheet(SpriteSheet):
-    """같은 칸 배치의 이미지 여러 장을 겹쳐 그리는 시트 (주인공 장비 외형: base + 모자/잠옷/베개 레이어).
-    레이어는 tools/build_outfits.py 가 resource/player/outfit/ 에 만든다."""
+    """같은 칸 배치의 이미지 여러 장을 겹쳐 그리는 시트 (주인공 장비 외형: 맨몸 + 잠옷 + 베개 + 모자).
+    레이어는 tools/outfit_parts.py 가 AI 로 부위별로 그려 resource/player/parts/ 에 만든다."""
 
     def __init__(self, json_path, layer_paths):
         super().__init__(json_path)
@@ -79,11 +79,15 @@ def _image(path):
     return _images[path]
 
 
+OUTFIT_ORDER = ('pj_', 'pillow_', 'hat_')      # 맨몸 위에 겹치는 순서 (베개는 몸 앞, 모자는 맨 위)
+
+
 def load_outfit(name, outfit):
     """name: 기본 시트(json 칸 정보), outfit: 장착한 장비 id 들. 같은 조합은 한 번만 만든다."""
     key = (name, outfit)
     if key not in _cache:
-        base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'outfit')
-        paths = [os.path.join(base_dir, 'base.png')] + [os.path.join(base_dir, i + '.png') for i in outfit]
+        base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts')
+        ordered = sorted(outfit, key=lambda i: [i.startswith(p) for p in OUTFIT_ORDER].index(True))
+        paths = [os.path.join(base_dir, 'body.png')] + [os.path.join(base_dir, i + '.png') for i in ordered]
         _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths)
     return _cache[key]

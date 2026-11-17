@@ -1,0 +1,5 @@
+Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
+1. Find the character's nightcap (the whole cap including its pom-pom) in every frame and draw it as a pink strawberry nightcap (soft strawberry pink with tiny pale seed dots, a small green leaf tuft on top, white pom-pom). The second attached image is an icon of the new item. It keeps exactly the same size, shape, angle and position as the original.
+2. Then paint EVERYTHING ELSE of the character that is not that nightcap (body, head, face, eyes, hair, skin, hands, feet and all other clothes and items) as solid flat pure magenta #FF00FF, with no outlines and no shading on the magenta areas.
+The transparent background stays transparent. Keep the number of frames and every frame's position, pose and spacing pixel-for-pixel identical to the original strip.
+Same pixel art style as the original: the same chunky pixel size, hard square pixels, colored outlines, lo-fi pastel palette, no anti-aliasing, no blur, no new effects, no text.

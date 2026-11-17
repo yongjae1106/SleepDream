@@ -1,7 +1,7 @@
-# 장비·스킬 데이터 (게임과 tools/build_outfits.py 가 함께 쓴다 — pico2d 를 import 하지 않는다)
+# 장비·스킬 데이터 (게임과 tools/outfit_parts.py 가 함께 쓴다 — pico2d 를 import 하지 않는다)
 #
 # 장비: 꿈에서 드롭 -> 깨어나면(또는 보스 처치) 가져옴, 죽으면 그 판에 주운 장비는 잃는다 -> 현실 상점 [장비] 탭에서 장착
-#   슬롯마다 기본 1 + 드롭 3. 장착하면 주인공 외형이 바뀐다 (AI 로 그 부위만 다시 그린 시트 -> tools/build_outfits.py 가 레이어로)
+#   슬롯마다 기본 1 + 드롭 3. 장착하면 주인공 외형이 바뀐다 (맨몸 위에 AI 로 부위만 그린 레이어를 겹침, tools/outfit_parts.py)
 # 스킬: 현실 상점 [스킬] 탭에서 꿈 조각으로 해금, 2칸(A·S 키)에 장착
 
 SLOTS = ['hat', 'pj', 'pillow']
