@@ -8,12 +8,14 @@
 게임은 base 위에 장착한 세 장비 레이어를 겹쳐 그린다 (objects/sprite_sheet.LayeredSheet).
 기본 장비 셋을 겹치면 원본과 픽셀 하나까지 같다.
 
-부위 영역 정하기
-- 장비 시트는 원본 줄을 참조로 그 부위만 바꿔 그린 것이라 자세가 같다. 칸마다 ±4px 안에서 원본과 가장 잘 겹치게 맞춘 뒤
-  달라진 픽셀(투명도 차이, 또는 색 차이 > COLOR_DIFF)을 찾는다.
-- 달라진 픽셀 덩어리 중 그 부위 근처(색으로 대강 잡은 부위 영역을 PRIOR_NEAR 만큼 넓힌 곳)에 걸친 것만 그 장비의 부위로 본다.
-  AI 가 다른 곳(눈 등)을 살짝 바꿨어도 그건 버린다. 모자 방울은 모자 쪽이라 베개 영역에서 뺀다.
-- 슬롯 영역 = 그 슬롯 장비들의 부위 합 (+ 테두리 1px).
+부위 영역 정하기 (색이 아니라 AI 가 다시 그린 장비 시트로)
+- 장비 시트는 원본 줄을 참조로 그 부위만 바꿔 그렸지만, 나머지도 1px 씩 살짝 다르게 다시 그려져 있다.
+  그래서 같은 자리 픽셀끼리 비교하지 않고 '주변 NEAR_R px 안에 비슷한 색이 있나'로 바뀐 곳을 찾는다(novel).
+- 원본 쪽에서 사라진 색이 그 슬롯 장비 VOTE 개 이상에서 나온 곳 = 원본의 그 슬롯 부위.
+  한 픽셀은 가장 많이 바뀐 슬롯 하나만 갖고(다른 슬롯 장비가 살짝 다시 그린 건 잡음), 작은 얼룩(MIN_CORE)은 버린다.
+  부위 바로 바깥의 어두운 외곽선(도트 2px)도 그 부위로.
+- 장비 레이어 = 장비 시트의 (슬롯 부위 + 그 장비에서 새로 생긴 색 덩어리 중 절반 이상이 부위 근처인 것),
+  다른 슬롯 부위 자리는 넣지 않는다. 기본 장비 레이어 = 원본의 슬롯 부위. base = 원본에서 세 부위를 지운 것.
 """
 import json
 import sys
@@ -36,10 +38,14 @@ COLOR_DIFF = 70          # RGB 거리 합이 이보다 크면 바뀐 픽셀
 MAX_SHIFT = 4
 PRIOR_NEAR = 3
 MIN_BLOB = 6
+MIN_CORE = 25            # 슬롯 부위 덩어리 최소 크기
+OUTLINE_LUM = 270        # RGB 합이 이보다 어두우면 외곽선
 HAT_SHARED = [(170, 103, 50), (134, 72, 37)]
 PJ_MIN_BLOB = 40
+NEAR_R = 1               # 같은 색을 찾는 주변 거리
+VOTE = 2                 # 슬롯 장비 3개 중 몇 개 이상에서 바뀌어야 원본 부위로 보나
 
-# 원본 41색 팔레트로 대강 잡은 부위 (덩어리를 고를 때 '근처'의 기준으로만 쓴다)
+# (예전 방식의 원본 색 분류 — 지금 레이어 만들기에는 쓰지 않는다. 부위는 장비 시트 비교로 정한다)
 PART_COLORS = {
     'hat': [(252, 206, 93), (248, 200, 86), (205, 140, 56), (252, 207, 99), (252, 206, 97), (170, 103, 50),
             (134, 72, 37), (249, 199, 126), (50, 27, 14), (77, 53, 21)],
@@ -143,6 +149,21 @@ def priors(cell):
     return m
 
 
+def novel(a, b, r):
+    """a 의 불투명 픽셀 중, b 의 같은 자리 주변 r px 안에 비슷한 색(COLOR_DIFF 이하)이 하나도 없는 것.
+    AI 가 다시 그리며 1px 씩 밀린 외곽선은 근처에 같은 색이 있어서 걸리지 않고, 새로 칠한 부위만 걸린다."""
+    aa = a[..., 3] > 0
+    ac = a[..., :3].astype(np.int32)
+    found = np.zeros(aa.shape, bool)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            sb = np.roll(np.roll(b, dy, 0), dx, 1)
+            ok = sb[..., 3] > 0
+            d = np.abs(ac - sb[..., :3].astype(np.int32)).sum(-1)
+            found |= ok & (d <= COLOR_DIFF)
+    return aa & ~found
+
+
 def align(orig, var):
     """var 칸을 ±MAX_SHIFT 안에서 orig 와 투명도가 가장 잘 겹치게 민다"""
     best = None
@@ -181,30 +202,63 @@ def main(out=None):
         variant_ids = [i for i in variant_ids if i not in missing]
     var_full = {i: np.asarray(Image.open(VARIANTS / f'{i}.png').convert('RGBA')) for i in variant_ids}
 
-    # 레이어 = 장비마다 '그 부위 전체 모양'
-    #   장비 부위 = 바뀐 픽셀(원본 부위 근처, 또는 원래 비어 있던 곳) + 원본 부위 중 안 바뀐 픽셀
-    #   장비 레이어 = 장비 시트에서 (장비 부위 + 원본 부위) 자리의 픽셀 (원본 부위가 줄어든 곳은 장비 시트의 뒤쪽 그림)
-    #   기본 장비 레이어 = 원본 부위,  base = 원본에서 세 부위를 지운 것
+    # 부위는 색이 아니라 장비 시트로 정한다 (외곽선 색은 여러 부위가 같이 써서 색으로는 나눌 수 없다)
+    #   슬롯 부위 C = 그 슬롯 장비들 중 VOTE 개 이상에서 바뀐 픽셀 (= 원본에서 그 부위였던 곳)
+    #   장비 부위 P = 그 장비에서 바뀐 픽셀 덩어리 중 C 에 닿는 것 (달빛 모자의 금색 방울처럼 그 장비만 바꾼 곳 포함)
+    #   기본 장비 레이어 = 원본의 C,  장비 레이어 = 장비 시트의 (C + P),  base = 원본에서 모든 C 를 지운 것
+    by_slot = {s_: [i for i in variant_ids if items.ITEMS[i]['slot'] == s_] for s_ in items.SLOTS}
     layers = {i: np.zeros_like(src) for i in items.ITEMS if i not in missing}
     base = src.copy()
     for (x, y, w, h) in cells:
         orig = src[y:y + h, x:x + w]
-        pri = priors(orig)
-        for s_ in items.SLOTS:
-            base[y:y + h, x:x + w][pri[s_]] = 0
-        for i in layers:
-            slot = items.ITEMS[i]['slot']
-            L = layers[i][y:y + h, x:x + w]
-            if items.ITEMS[i]['rarity'] == 'basic':
-                L[pri[slot]] = orig[pri[slot]]
-                continue
-            v = align(orig, var_full[i][y:y + h, x:x + w])
-            oa, va = orig[..., 3] > 0, v[..., 3] > 0
-            dist = np.abs(orig[..., :3].astype(int) - v[..., :3].astype(int)).sum(-1)
-            ch_all = (oa != va) | (oa & va & (dist > COLOR_DIFF))
-            part = changed_part(orig, v, pri[slot]) | (pri[slot] & ~ch_all)
-            m = part | pri[slot]
-            L[m] = v[m]
+        oa = orig[..., 3] > 0
+        lum = orig[..., :3].astype(int).sum(-1)
+        vs, new, votes = {}, {}, {}
+        for slot, ids in by_slot.items():
+            for i in ids:
+                vs[i] = align(orig, var_full[i][y:y + h, x:x + w])
+                new[i] = novel(vs[i], orig, NEAR_R)                       # 장비 쪽: 새 색
+            # 원본 쪽: 사라진 색이 나온 장비 수 (비율: 장비 수가 슬롯마다 같지 않아도 비교되게)
+            votes[slot] = sum(novel(orig, vs[i], NEAR_R).astype(float) for i in ids) / max(1, len(ids))
+        # 한 픽셀은 한 슬롯만: 가장 많이 바뀐 슬롯이 갖는다 (다른 슬롯 장비가 그 자리를 살짝 다시 그린 건 잡음)
+        stack = np.stack([votes[s_] for s_ in items.SLOTS])
+        best = stack.argmax(0)
+        cores = {}
+        for k, slot in enumerate(items.SLOTS):
+            ids = by_slot[slot]
+            need = min(VOTE, len(ids)) / max(1, len(ids))
+            c = (best == k) & (votes[slot] >= need) & oa
+            c = drop_small_blobs(c, MIN_CORE)                              # 다시 그리며 생긴 작은 얼룩은 버린다
+            cores[slot] = c
+        for slot in items.SLOTS:
+            others = np.zeros_like(oa)
+            for o in items.SLOTS:
+                if o != slot:
+                    others |= cores[o]
+            ring = dilate(cores[slot], 2) & oa & (lum < OUTLINE_LUM) & ~others   # 바로 바깥의 어두운 외곽선(도트 2px)
+            cores[slot] = cores[slot] | ring
+        for slot, ids in by_slot.items():
+            core = cores[slot]
+            others = np.zeros_like(oa)
+            for o in items.SLOTS:
+                if o != slot:
+                    others |= cores[o]
+            near = dilate(core, 3)
+            base[y:y + h, x:x + w][core] = 0
+            for i in items.ITEMS:
+                if items.ITEMS[i]['slot'] != slot or i in missing:
+                    continue
+                L = layers[i][y:y + h, x:x + w]
+                if items.ITEMS[i]['rarity'] == 'basic':
+                    L[core] = orig[core]
+                    continue
+                part = core.copy()
+                for b in blobs(new[i]):
+                    # 새 덩어리는 절반 이상이 자기 부위 근처에 있어야 하고, 다른 슬롯 부위 자리는 넣지 않는다
+                    if len(b) >= MIN_BLOB and near[b[:, 0], b[:, 1]].mean() >= 0.5:
+                        part[b[:, 0], b[:, 1]] = True
+                part &= ~dilate(others, 1) | core
+                L[part] = vs[i][part]
     region = {s_: np.zeros(src.shape[:2], bool) for s_ in items.SLOTS}
     for i, L in layers.items():
         region[items.ITEMS[i]['slot']] |= L[..., 3] > 0
