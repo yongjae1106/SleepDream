@@ -31,7 +31,7 @@ import items  # noqa: E402
 GEN = Path(r'C:\Users\82108\.claude\skills\ai-image-creator\scripts\generate-image.py')
 RUN = ROOT / 'resource' / 'sprites' / 'player' / 'run'
 PARTS = ROOT / 'resource' / 'sprites' / 'player' / 'parts'
-OUT = ROOT / 'resource' / 'player' / 'parts'
+OUT = ROOT / 'resource' / 'player' / 'parts_ai'      # AI 레이어. 게임용 최종 레이어는 tools/outfit_fit.py 가 parts/ 에 만든다
 SHEET_JSON = ROOT / 'resource' / 'player' / 'player.json'
 STATES = ['idle', 'run', 'attack', 'dash', 'jump', 'waking', 'hit', 'dead']
 DRAW_ORDER = ['body', 'pj', 'pillow', 'hat']    # 그리는 순서. 잠옷은 온전한 모양, 베개는 원본에서 보이던 부분만 (raw_gen),
