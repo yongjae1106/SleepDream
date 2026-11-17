@@ -83,12 +83,36 @@ def segment(orig):
         costs = np.stack([nearest_cost(o, L[y:y + h, x:x + w]) for L in layers])
         lab = costs.argmin(0).astype(np.int8)          # 0 몸, 1 모자, 2 잠옷, 3 베개
         lab[~opaque[y:y + h, x:x + w]] = -1
-        label[y:y + h, x:x + w] = clean_labels(lab)
+        lab = clean_labels(lab)
+        label[y:y + h, x:x + w] = force_skin(o, lab)
     del layers
     return label
 
 
 MIN_PIECE = 150          # 이보다 작은 부위 조각(px)은 둘레에서 가장 많은 부위로 바꾼다 (잠옷 속 흰 줄무늬가 베개로 잡히는 등)
+
+
+SKIN = [(245, 188, 158), (235, 199, 178), (240, 174, 147), (228, 142, 121), (237, 211, 195)]
+SKIN_LINE = [(106, 54, 51), (125, 63, 55), (88, 41, 28), (33, 15, 10)]    # 손·얼굴의 갈색 외곽선 (머리카락도 같은 색)
+
+
+def force_skin(o, lab):
+    """피부색 픽셀과 그 바로 옆(2px)의 갈색 외곽선은 언제나 몸 (손이 베개·잠옷 위에 있어도 지워지지 않게)"""
+    rgb = o[..., :3]
+    skin = np.zeros(lab.shape, bool)
+    for c in SKIN:
+        skin |= np.all(rgb == c, axis=-1)
+    line = np.zeros(lab.shape, bool)
+    for c in SKIN_LINE:
+        line |= np.all(rgb == c, axis=-1)
+    near = skin.copy()
+    for dy in (-2, -1, 0, 1, 2):
+        for dx in (-2, -1, 0, 1, 2):
+            near |= np.roll(np.roll(skin, dy, 0), dx, 1)
+    body = (skin | (line & near)) & (lab >= 0)
+    lab = lab.copy()
+    lab[body] = 0
+    return lab
 
 
 def clean_labels(label):
