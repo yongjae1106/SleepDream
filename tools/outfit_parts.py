@@ -34,7 +34,7 @@ PARTS = ROOT / 'resource' / 'sprites' / 'player' / 'parts'
 OUT = ROOT / 'resource' / 'player' / 'parts'
 SHEET_JSON = ROOT / 'resource' / 'player' / 'player.json'
 STATES = ['idle', 'run', 'attack', 'dash', 'jump', 'waking', 'hit', 'dead']
-DRAW_ORDER = ['pillow', 'body', 'pj', 'hat']    # 그리는 순서: 베개(온전한 모양)는 몸 뒤, 팔·몸이 가린다
+DRAW_ORDER = ['body', 'pj', 'pillow', 'hat']    # 그리는 순서. 베개는 원본에서 보이던 부분만 남겨 잠옷 위에
 
 DESC = {
     'hat_nightcap': "the original yellow nightcap with its white pom-pom, exactly as drawn",
@@ -254,6 +254,39 @@ def align_layer(out, name):
     return res
 
 
+PILLOW_WHITE = [(243, 232, 221), (215, 211, 209), (226, 227, 229)]
+
+
+def _dilate(m, r):
+    import numpy as np
+    out = m.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def _erode(m, r):
+    return ~_dilate(~m, r)
+
+
+def visible_pillow(out):
+    """베개 레이어(온전한 모양)에서 원본에서 베개가 보이던 부분만 남긴다.
+    원본의 흰 베개 영역에서 가는 줄(잠옷 줄무늬)은 깎아 내고(erode), 외곽선까지 넓힌다(dilate).
+    그래서 원본에서 팔·소매가 베개 앞에 있던 곳은 잠옷이, 베개가 앞에 있던 곳은 베개가 보인다."""
+    import numpy as np
+    from PIL import Image
+    o = np.asarray(Image.open(ROOT / 'resource' / 'player' / 'player.png').convert('RGBA'))
+    white = np.zeros(o.shape[:2], bool)
+    for c in PILLOW_WHITE:
+        white |= np.all(o[..., :3] == c, axis=-1)
+    white &= o[..., 3] > 0
+    vis = _dilate(_erode(white, 2), 5)
+    res = out.copy()
+    res[~vis] = 0
+    return res
+
+
 def build(names):
     import numpy as np
     from PIL import Image
@@ -306,6 +339,8 @@ def build(names):
                     out[ty, x_lo:x_hi][sel] = seg[sel]
         out = clean_layer(out, name)
         out = align_layer(out, name)
+        if name != 'body' and items.ITEMS[name]['slot'] == 'pillow':
+            out = visible_pillow(out)
         Image.fromarray(out).save(OUT / f'{name}.png')
         print(f'{name}: ok', flush=True)
 

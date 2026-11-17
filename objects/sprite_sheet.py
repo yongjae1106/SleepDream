@@ -79,7 +79,7 @@ def _image(path):
     return _images[path]
 
 
-OUTFIT_ORDER = ('pillow_', 'body', 'pj_', 'hat_')   # 그리는 순서: 베개(온전한 모양)는 몸 뒤, 모자는 맨 위
+OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hat_')   # 그리는 순서 (베개 레이어는 원본에서 보이던 부분만)
 
 
 def load_outfit(name, outfit):
