@@ -216,7 +216,7 @@ class Room:
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-REALITY_FLOOR = 92      # reality_bg.png: 걸레받이 128~102px, 그 아래 첫 마루 판자 위에 선다
+REALITY_FLOOR = 88      # reality_bg.png: 걸레받이 128~102px 아래 마루. 침대·상점 바닥과 같은 높이에 선다
 BED_X = 220
 SHOP_X = 1040
 INTERACT_RANGE = 110
@@ -243,8 +243,8 @@ class RealityRoom:
         bg_image('reality_bg').draw_to_origin(0, 0)
         bed, shop = bg_image('reality_bed'), bg_image('reality_shop')
         # 왼쪽 아래 좌표를 짝수로: 배경의 2px 도트 격자와 어긋나지 않게
-        bed.draw_to_origin((BED_X - bed.w // 2) // 2 * 2, fy - 4)
-        shop.draw_to_origin((SHOP_X - shop.w // 2) // 2 * 2, fy - 4)
+        bed.draw_to_origin((BED_X - bed.w // 2) // 2 * 2, fy)
+        shop.draw_to_origin((SHOP_X - shop.w // 2) // 2 * 2, fy)
 
         # 상호작용 안내
         if self.near_bed:
