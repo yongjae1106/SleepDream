@@ -1,0 +1,11 @@
+{
+  "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596",
+  "command": "node tools/render.mjs <effect> --sheet --no-actor --opts <opts>",
+  "sheets": {
+    "lance":    {"effect": "ice/ice-lance",      "skill": "꿈빛 화살", "opts": {"palette": ["#2b2350","#5a4aa0","#8a7ad8","#b9aef5","#e6e0ff","#fff4e0","#ffffff"], "light": 0.4}},
+    "lullaby":  {"effect": "arcane/mana-burst",  "skill": "자장가 (시전)", "opts": {"palette": ["#2b2350","#5a4aa0","#8a7ad8","#b9aef5","#e6e0ff","#fff4e0","#ffffff"], "light": 0.4}},
+    "sleep":    {"effect": "status/sleep",       "skill": "자장가 (잠든 적 머리 위)", "opts": {"light": 0}},
+    "bubble":   {"effect": "holy/divine-shield", "skill": "꿈 방울", "opts": {"palette": ["#5a4aa0","#8a7ad8","#b9aef5","#e6e0ff","#ffffff"], "light": 0.3}},
+    "starfall": {"effect": "arcane/star-fall",   "skill": "별똥별", "opts": {"light": 0.4}}
+  }
+}

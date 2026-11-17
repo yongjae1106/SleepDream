@@ -3,12 +3,13 @@
 import math
 
 from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_UP,
-                  SDLK_c, SDLK_x, SDLK_z)
+                  SDLK_a, SDLK_c, SDLK_s, SDLK_x, SDLK_z)
 
 import camera
 import config
 import game_framework
 import game_world
+import progress
 from objects import sprite_sheet
 from objects.fx_sprite import FxSprite
 from objects.ui import bar, draw_text
@@ -56,7 +57,7 @@ class Run:
     def do(p):
         p.face_dir = p.dir
         p.anim += ft()
-        p.move(p.dir * config.RUN_SPEED_PPS * ft())
+        p.move(p.dir * config.RUN_SPEED_PPS * progress.stat('speed_mul') * ft())
 
     @staticmethod
     def draw(p):
@@ -98,7 +99,7 @@ class Dash:
     @staticmethod
     def enter(p, e):
         p.timer = 0.0
-        p.dash_cd = config.DASH_COOLDOWN
+        p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
         p.trail = []
 
     @staticmethod
@@ -217,6 +218,9 @@ class Player:
         self.attack_hits = set()
         self.combo_step = 0                 # 지금(마지막) 공격의 콤보 단계 0..2
         self.combo_window = 0.0             # 남은 콤보 이어가기 시간
+        self.shield = 0.0                   # 꿈 방울 남은 시간
+        self.on_skill = lambda slot: None   # dream_mode 가 연결 (A·S 키)
+        self.on_shield_pop = lambda: None
         self.reported = False
         self._sheet = None
 
@@ -258,6 +262,11 @@ class Player:
             elif self.vy > 0:               # 일찍 떼면 낮은 점프
                 self.vy *= config.JUMP_CUT
             return
+        if self.combat and down and event.key in (SDLK_a, SDLK_s):
+            if self.can_cast():
+                self.cancel_attack_recovery()
+                self.on_skill(0 if event.key == SDLK_a else 1)
+            return
         if not self.combat or event.key not in (SDLK_z, SDLK_x, SDLK_SPACE):
             return
         if down and event.key == SDLK_x and self.dash_cd > 0:
@@ -290,9 +299,14 @@ class Player:
     def take_damage(self, dmg, src_x):
         if self.is_invincible():
             return
+        if self.shield > 0:                         # 꿈 방울: 한 번 막고 터진다
+            self.shield = 0.0
+            self.invincible = config.SHIELD_POP_INVINCIBLE
+            self.on_shield_pop()
+            return
         self.hp = max(0, self.hp - dmg)
         self.knock_dir = 1 if self.x >= src_x else -1
-        self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE
+        self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE + progress.stat('invuln_add')
         camera.shake(*config.SHAKE_PLAYER_HURT)
         self.sm.handle_event(('HP_ZERO', 0) if self.hp == 0 else ('HIT', 0))
 
@@ -312,7 +326,7 @@ class Player:
         return self.x - hw, self.y, self.x + hw, self.y + config.PLAYER_H
 
     def handle_collision(self, group, other):
-        if group == 'player:enemy' and other.is_dangerous():
+        if group == 'player:enemy' and other.is_dangerous() and not other.asleep:
             self.take_damage(1, other.x)
 
     # ---------- 루프 ----------
@@ -325,6 +339,10 @@ class Player:
 
     def in_attack_recovery(self):
         return self.sm.cur is Attack and self.timer >= config.ATTACK_ACTIVE[1]
+
+    def can_cast(self):
+        """스킬은 서 있거나 달릴 때, 공격 후딜 중에만 쓸 수 있다 (대시·피격·깨어나기 중에는 불가)"""
+        return self.sm.cur in (Idle, Run) or self.in_attack_recovery()
 
     def cancel_attack_recovery(self):
         if self.in_attack_recovery():
@@ -372,6 +390,7 @@ class Player:
         self.drop_timer = max(0.0, self.drop_timer - dt)
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
         self.combo_window = max(0.0, self.combo_window - dt)
+        self.shield = max(0.0, self.shield - dt)
         self.try_jump()
         self.sm.update()
         self.physics(dt)
@@ -385,9 +404,8 @@ class Player:
     # ---------- 스프라이트 ----------
     @property
     def sheet(self):
-        if self._sheet is None:                 # 캔버스가 열린 뒤 첫 draw 때 로드
-            self._sheet = sprite_sheet.load(SHEET)
-        return self._sheet
+        # 장착한 장비 조합의 레이어 시트 (조합마다 한 번만 만든다). 캔버스가 열린 뒤 첫 draw 때 로드
+        return sprite_sheet.load_outfit(SHEET, progress.outfit())
 
     def draw_sprite(self, state, index):
         self.sheet.draw(state, index, self.x, self.y, self.face_dir)

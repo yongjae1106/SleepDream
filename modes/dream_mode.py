@@ -8,8 +8,12 @@ import camera
 import config
 import game_framework
 import game_world
+import items
 import progress
+import sys
+from objects import skills
 from objects.effect import FloatText, Ring
+from objects.item_drop import ItemDrop
 from objects.nightmare import Nightmare, NightmareFilter
 from objects.nurumi import Nurumi
 from objects.player import AttackBox, Player
@@ -35,12 +39,14 @@ boss_timer = 0.0
 end_reason = None       # 'wake' / 'boss' / 'dead'
 end_timer = 0.0
 hitstop = 0.0          # 남은 히트스톱 시간: 이 동안 게임 전체가 멈춘다
+run_items = []          # 이번 꿈에서 주운 장비 id (깨어나거나 보스를 잡으면 가져감, 죽으면 잃음)
+skill_cd = [0.0] * items.SKILL_SLOTS
 
 
 # ---------- 모드 인터페이스 ----------
 def init():
     global player, attack_box, room, nightmare, hud, enemies, boss
-    global run_shards, rooms_cleared, max_stage, locked, boss_timer, end_reason, end_timer, hitstop
+    global run_shards, rooms_cleared, max_stage, locked, boss_timer, end_reason, end_timer, hitstop, run_items, skill_cd
 
     game_world.clear()
     enemies = []
@@ -49,6 +55,8 @@ def init():
     locked, boss_timer = False, 0.0
     end_reason, end_timer = None, 0.0
     hitstop = 0.0
+    run_items = []
+    skill_cd = [0.0] * items.SKILL_SLOTS
 
     nightmare = Nightmare()
     room = Room()
@@ -58,6 +66,8 @@ def init():
     player.can_wake = lambda: not locked and end_reason is None
     player.on_wake = lambda: request_end('wake')
     player.on_dead = lambda: request_end('dead')
+    player.on_skill = cast_skill
+    player.on_shield_pop = shield_pop
     attack_box = AttackBox(player, on_attack_hit)
     hud = HUD(player, nightmare)
 
@@ -70,6 +80,7 @@ def init():
     game_world.add_collision_pair('player:enemy', player, None)
     game_world.add_collision_pair('attack:enemy', attack_box, None)
     game_world.add_collision_pair('player:shard', player, None)
+    game_world.add_collision_pair('player:item', player, None)
 
     enter_room(random.randrange(len(ROOMS)))
     hud.show('꿈속으로...', 1.5)
@@ -107,6 +118,9 @@ def update():
 
     dt = game_framework.frame_time
     camera.update_shake(dt)
+    for i in range(len(skill_cd)):
+        skill_cd[i] = max(0.0, skill_cd[i] - dt)
+    hud.skill_cd = skill_cd
     if hitstop > 0:                       # 히트스톱: 주인공·적·이펙트 모두 멈춤 (흔들림만 진행)
         hitstop -= dt
         return
@@ -115,7 +129,7 @@ def update():
     game_world.handle_collisions()
 
     if end_reason is None and not player.is_dead:
-        nightmare.add(config.NIGHTMARE_PER_SEC * dt)
+        nightmare.add(config.NIGHTMARE_PER_SEC * progress.stat('nightmare_mul') * dt)
     max_stage = max(max_stage, nightmare.stage)
 
     if nightmare.stage == 3 and not locked:
@@ -186,13 +200,21 @@ def add_enemy(e):
 
 # ---------- 전투 ----------
 def on_attack_hit(enemy):
-    global hitstop
     combo = config.COMBO[player.combo_step]
     finisher = player.combo_step == len(config.COMBO) - 1
-    dmg = round(player.atk * combo['dmg'])
-    killed = enemy.take_hit(dmg, player.x)
-    if not killed and combo['knock'] and enemy is not boss:      # 보스는 밀리지 않는다
-        enemy.move(combo['knock'] if enemy.x >= player.x else -combo['knock'])
+    mul = combo['dmg'] * (progress.stat('finisher_mul') if finisher else 1.0)
+    damage(enemy, round(player.atk * mul), player.x, finisher, combo['knock'])
+
+
+def damage(enemy, dmg, src_x, finisher=False, knock=0):
+    """공격·스킬 공통: 대미지, 히트스톱, 흔들림, 숫자, 처치"""
+    global hitstop
+    if enemy not in enemies:
+        return
+    enemy.sleep = 0.0                                  # 맞으면 깬다
+    killed = enemy.take_hit(dmg, src_x)
+    if not killed and knock and enemy is not boss:      # 보스는 밀리지 않는다
+        enemy.move(knock if enemy.x >= src_x else -knock)
     if finisher:
         hitstop = max(hitstop, config.HITSTOP_FINISHER)
         camera.shake(*config.SHAKE_FINISHER)
@@ -214,14 +236,18 @@ def kill_enemy(enemy):
     game_world.add_object(Ring(enemy.x, enemy.y + enemy.H / 2, (255, 255, 255), 60, 0.3), game_world.EFFECT)
 
     if enemy is boss:
+        prize = roll_item(min_rarity='rare')          # 보스는 희귀 이상 확정, 곧 깨어나니 바로 가방에
+        run_items.append(prize)
         reward = config.NURUMI['reward'] * config.STAGES[3][2]
         run_shards += reward
         boss = None
-        hud.show(f'누르미를 물리쳤다!  조각 +{int(reward)}', 2.5)
+        hud.show(f'누르미를 물리쳤다!  조각 +{int(reward)}  ·  {items.ITEMS[prize]["name"]} 획득', 2.5)
         request_end('boss', 2.5)
         return
 
-    nightmare.add(config.NIGHTMARE_PER_KILL)
+    nightmare.add(config.NIGHTMARE_PER_KILL * progress.stat('nightmare_mul'))
+    if random.random() < items.DROP_CHANCE[min(nightmare.stage, 3)]:
+        drop_item(roll_item(), enemy.x, enemy.y + enemy.H / 2)
     for _ in range(enemy.SHARDS):
         s = Shard(enemy.x, enemy.y + enemy.H / 2, room.terrain, player, collect_shard)
         game_world.add_object(s, game_world.OBJECT)
@@ -230,10 +256,10 @@ def kill_enemy(enemy):
 
 def collect_shard(shard):
     global run_shards
-    value = nightmare.shard_mult      # 획득 시점의 단계 배율
+    value = nightmare.shard_mult * progress.stat('shard_mul')      # 획득 시점의 단계 배율 x 장비
     run_shards += value
     game_world.remove_object(shard)
-    game_world.add_object(FloatText(shard.x, shard.y + 20, f'+{value:g}', (170, 220, 255), 16, 0.5),
+    game_world.add_object(FloatText(shard.x, shard.y + 20, f'+{value:.3g}', (170, 220, 255), 16, 0.5),
                           game_world.EFFECT)
 
 
@@ -278,9 +304,57 @@ def finish_run():
     gained = int(run_shards)
     kept = int(gained * config.DEATH_KEEP_RATIO) if end_reason == 'dead' else gained
     progress.shards += kept
+    brought = [] if end_reason == 'dead' else run_items
+    new_items, converted = progress.add_items(brought)
     progress.last_result = {
         'reason': end_reason, 'gained': gained, 'kept': kept,
         'rooms': rooms_cleared, 'stage': max_stage, 'total': progress.shards,
+        'items': list(run_items), 'new_items': new_items, 'converted': converted,
     }
     from modes import result_mode
     game_framework.change_mode(result_mode)
+
+
+# ---------- 장비 드롭 ----------
+def roll_item(min_rarity='common'):
+    order = ['common', 'rare', 'epic']
+    pool = [(i, items.RARITY_WEIGHT[it['rarity']]) for i, it in items.ITEMS.items()
+            if it['rarity'] != 'basic' and order.index(it['rarity']) >= order.index(min_rarity)]
+    r = random.uniform(0, sum(w for _, w in pool))
+    for item_id, w in pool:
+        r -= w
+        if r <= 0:
+            return item_id
+    return pool[-1][0]
+
+
+def drop_item(item_id, x, y):
+    d = ItemDrop(item_id, x, y, room.terrain, collect_item)
+    game_world.add_object(d, game_world.OBJECT)
+    game_world.add_collision_pair('player:item', None, d)
+
+
+def collect_item(drop):
+    run_items.append(drop.item_id)
+    game_world.remove_object(drop)
+    it = items.ITEMS[drop.item_id]
+    game_world.add_object(FloatText(drop.x, drop.y + 70, f'{it["name"]} 획득!', items.RARITY_COLORS[it['rarity']], 20, 1.2),
+                          game_world.EFFECT)
+
+
+# ---------- 스킬 ----------
+def cast_skill(slot):
+    sid = progress.skill_slots[slot]
+    if sid is None:
+        hud.show('스킬이 없다 (현실 상점에서 해금)', 1.0)
+        return
+    if skill_cd[slot] > 0 or end_reason is not None:
+        return
+    skill_cd[slot] = items.SKILLS[sid]['cd'] * progress.stat('skill_cd_mul')
+    skills.cast(sid, sys.modules[__name__])
+
+
+def shield_pop():
+    game_world.add_object(Ring(player.x, player.y + 60, (220, 210, 255), 70, 0.35), game_world.EFFECT)
+    game_world.add_object(FloatText(player.x, player.y + 150, '꿈 방울이 막았다!', (220, 210, 255), 18, 0.9),
+                          game_world.EFFECT)

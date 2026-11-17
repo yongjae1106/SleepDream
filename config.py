@@ -116,3 +116,20 @@ NURUMI = {
     'warn': 0.8, 'fall_speed': 1700, 'ground_time': 1.3, 'rise_speed': 400,
     'rage_ratio': 0.5, 'rage_mult': 1.5, 'spawn_delay': 2.0,
 }
+
+# ---------- 스킬 (이름·해금 비용·재사용 대기는 items.SKILLS) ----------
+LANCE_SPEED = 950           # 꿈빛 화살 px/s
+LANCE_RANGE = 760
+LANCE_DMG = 1.2             # 공격력 배율
+LULLABY_RANGE = 320         # 자장가 가로 범위 (양쪽)
+LULLABY_TIME = 2.5
+LULLABY_BOSS = 0.8
+BUBBLE_TIME = 6.0           # 꿈 방울 유지 시간
+SHIELD_POP_INVINCIBLE = 0.6 # 방울이 막은 뒤 잠깐 무적
+STARFALL_AHEAD = 240        # 별이 떨어지는 중심 (바라보는 쪽으로)
+STARFALL_HALF_W = 230
+STARFALL_HIT_TIMES = (0.55, 1.0)
+STARFALL_DMG = 1.0
+
+# ---------- 장비 드롭 (확률·희귀도는 items.py) ----------
+ITEM_PICKUP_DELAY = 0.4     # 떨어진 직후 잠깐은 줍지 않는다

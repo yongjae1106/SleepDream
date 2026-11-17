@@ -22,6 +22,7 @@ class Enemy:
         self.flash = 0.0
         self.state = None
         self.timer = 0.0
+        self.sleep = 0.0      # 자장가로 잠든 남은 시간: 이 동안 멈추고 부딪혀도 다치지 않는다
         self.min_x = surface[0] + self.W / 2
         self.max_x = max(self.min_x, surface[1] - self.W / 2)
         self.x = max(self.min_x, min(self.max_x, x))
@@ -65,8 +66,15 @@ class Enemy:
     def update(self):
         dt = game_framework.frame_time
         self.flash = max(0.0, self.flash - dt)
+        if self.sleep > 0:
+            self.sleep -= dt
+            return
         self.timer += dt
         self.think(dt)
+
+    @property
+    def asleep(self):
+        return self.sleep > 0
 
     def think(self, dt):
         pass

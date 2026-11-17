@@ -1,8 +1,9 @@
 # 도형/텍스트 그리기 헬퍼 + 꿈속 HUD (이미지 리소스 없이 도형만 사용)
 import ctypes
 import math
+import os
 
-from pico2d import draw_circle, draw_line, draw_rectangle, get_time, load_font
+from pico2d import draw_circle, draw_line, draw_rectangle, get_time, load_font, load_image
 from sdl2.sdlttf import TTF_SizeUTF8
 
 import camera
@@ -107,6 +108,7 @@ class HUD:
         self.exit_open = False
         self.message = ''
         self.message_time = 0.0
+        self.skill_cd = [0.0, 0.0]
 
     def show(self, text, duration=1.5):
         self.message = text
@@ -160,9 +162,31 @@ class HUD:
         if self.message_time > 0:
             draw_text(self.message, W / 2, H / 2 + 120, 32, (255, 255, 255), 'center')
 
+        self.draw_skills()
+
         # 조작 안내 (미니맵 아래)
-        draw_text('←→ 이동   ↑/C 점프 (↓+점프: 내려가기)   Z 공격   X 대시   SPACE(2초) 깨어나기   ESC 일시정지',
+        draw_text('←→ 이동  ↑/C 점프(↓+점프 내려가기)  Z 공격  X 대시  A·S 스킬  SPACE(2초) 깨어나기  ESC 일시정지',
                   W / 2, 18, 15, (220, 220, 230), 'center')
+
+    def draw_skills(self):
+        """왼쪽 아래 스킬 2칸: 아이콘, 키, 재사용 대기(어둡게 덮고 남은 초)"""
+        import items
+        import progress
+        for i, key in enumerate(('A', 'S')):
+            x1, y1 = 24 + i * 78, 70
+            x2, y2 = x1 + 66, y1 + 66
+            fill_rect(x1, y1, x2, y2, (25, 20, 45), 190)
+            sid = progress.skill_slots[i]
+            if sid is not None:
+                draw_icon(items.icon(sid), (x1 + x2) / 2, (y1 + y2) / 2)
+                cd = self.skill_cd[i]
+                if cd > 0:
+                    full = items.SKILLS[sid]['cd'] * progress.stat('skill_cd_mul')
+                    fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
+                    draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
+            line_rect(x1, y1, x2, y2, (200, 185, 240))
+            fill_rect(x1, y2 - 18, x1 + 18, y2, (200, 185, 240))
+            draw_text(key, x1 + 9, y2 - 9, 14, (30, 20, 50), 'center')
 
     def draw_minimap(self, x, y, w):
         """방 전체 위치: 플레이어(하늘색), 적(빨강), 보스(크게), 출구(오른쪽 끝)"""
@@ -177,3 +201,24 @@ class HUD:
             r = 5 if e is self.boss else 3
             fill_circle(x + e.x * k, y, r, (255, 80, 90))
         fill_circle(x + self.player.x * k, y, 4, (140, 210, 255))
+
+
+# ---------- 장비·스킬 아이콘 (resource/ui/icons, tools/build_icons.py) ----------
+_icons = {}
+
+
+def icon_image(name):
+    """name: items.icon(id) 가 돌려주는 'ui/icons/...'"""
+    if name not in _icons:
+        _icons[name] = load_image(os.path.join(config.RESOURCE_DIR, name + '.png'))
+    return _icons[name]
+
+
+def draw_icon(name, x, y, opacity=1.0):
+    """화면 좌표 (x, y) 를 가운데로 아이콘(56px)을 그린다"""
+    img = icon_image(name)
+    if opacity < 1.0:
+        img.opacify(opacity)
+    img.draw(int(x) // 2 * 2, int(y) // 2 * 2)
+    if opacity < 1.0:
+        img.opacify(1.0)

@@ -16,6 +16,8 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 | 꿈 방 중간 장식 `backgrounds/props/` | 같은 모델, 투명 배경 | tools/build_backgrounds.py: 소품 단위로 잘라 가장 큰 소품 210px, 2px 도트로 축소 |
 | 지형 타일 `tiles/<방>_ground.png`, `tiles/<방>_plat_*.png` | 같은 모델, 방마다 지면 덩어리 + 발판 한 장 | tools/build_tiles.py: 조각 분리, 무늬 주기에 맞춘 가로 반복(구름은 sprite-gen background-tile), 몸통 세로 반복, 칸별 주된 색 축소(2px 도트) |
 | 출구 문 `tiles/door_*.png` | 같은 모델, 닫힘/열림/봉쇄 한 장 | tools/build_tiles.py: 3장으로 분리, 높이 120px(주인공의 약 1.35배)로 축소 |
+| 장비·스킬 아이콘 `ui/icons/` | 같은 모델, 4x4 아이콘 시트 한 장(`concept/native/icons_1.png`, 프롬프트 `prompts/icons.txt`) | tools/build_icons.py: 실측 격자 112x112 로 복원, 이어진 덩어리 단위로 16개로 나눔 |
+| 장비 외형 `player/outfit/` | 주인공 시트를 부위(모자·잠옷·베개)별 레이어로 나눔 | tools/build_outfits.py: 41색 팔레트로 부위 분리 + 장비마다 HSV 색 바꾸기 (`items.py` 의 tint) |
 | 현실 방 `backgrounds/reality_*.png` | 같은 모델 | 배경은 "작은 도트·주인공 비율" 지시로 다시 생성(`reality_bg_fine.png`)해 1280x720, 2px 도트로 맞춤. 침대·상점은 실제 비율로 축소 |
 
 각 생성에 쓴 프롬프트는 `concept/*/prompts/`, `concept/backgrounds/prompts/`, `concept/tiles/prompts/`, `sprites/*/run/prompts/`, `sprites/*/run/gen-log/` 에 있다.
@@ -25,6 +27,7 @@ PRD 5장 규칙: 에셋 이름, 제작자, 출처, 라이선스, AI 생성 이�
 | 리소스 | 원본 | 라이선스 |
 |---|---|---|
 | 베기 3단 콤보 `effects/slash.png`, `slash_up.png`, `slash_x.png` | pixelfx `melee/sword-slash`, `melee/uppercut`, `melee/double-slash` (https://github.com/patch-gg/pixelfx), 리컬러 옵션은 `effects/slash.recipe.json` | MIT, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez. 초승달/잔상/반짝임/불꽃 레시피는 Sprite Fusion 의 오픈소스 slash (https://www.spritefusion.com/pixel-art-vfx/slash) 를 각색한 것 |
+| 스킬 `effects/skills/` | pixelfx `ice/ice-lance`(꿈빛 화살), `arcane/mana-burst`·`status/sleep`(자장가), `holy/divine-shield`(꿈 방울), `arcane/star-fall`(별똥별), 옵션은 `effects/skills/recipe.json` | MIT, Copyright (c) 2026 Patch, Copyright (c) 2026 Hugo Duprez |
 | 배경 반짝임·반딧불 `effects/ambient/` | pixelfx 엔진(MIT)으로 직접 만든 효과 `nature/twinkle-star`, `critters/firefly` (원본 `effects/ambient/src/`, 색·렌더 옵션 `effects/ambient/recipe.json`) | 엔진 MIT (Patch, Hugo Duprez), 효과 코드는 이 프로젝트에서 작성 |
 
 ## 폰트

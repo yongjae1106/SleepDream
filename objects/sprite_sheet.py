@@ -51,3 +51,39 @@ def load(name):
     if name not in _cache:
         _cache[name] = SpriteSheet(os.path.join(config.RESOURCE_DIR, name + '.json'))
     return _cache[name]
+
+
+class LayeredSheet(SpriteSheet):
+    """같은 칸 배치의 이미지 여러 장을 겹쳐 그리는 시트 (주인공 장비 외형: base + 모자/잠옷/베개 레이어).
+    레이어는 tools/build_outfits.py 가 resource/player/outfit/ 에 만든다."""
+
+    def __init__(self, json_path, layer_paths):
+        super().__init__(json_path)
+        self.layers = [_image(p) for p in layer_paths]
+        self.image = self.layers[0]
+
+    def draw(self, state, index, x, feet_y, face_dir=1, opacity=1.0):
+        for img in self.layers:
+            self.image = img
+            super().draw(state, index, x, feet_y, face_dir, opacity)
+        self.image = self.layers[0]
+
+
+
+_images = {}
+
+
+def _image(path):
+    if path not in _images:
+        _images[path] = load_image(path)
+    return _images[path]
+
+
+def load_outfit(name, outfit):
+    """name: 기본 시트(json 칸 정보), outfit: 장착한 장비 id 들. 같은 조합은 한 번만 만든다."""
+    key = (name, outfit)
+    if key not in _cache:
+        base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'outfit')
+        paths = [os.path.join(base_dir, 'base.png')] + [os.path.join(base_dir, i + '.png') for i in outfit]
+        _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths)
+    return _cache[key]
