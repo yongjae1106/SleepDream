@@ -81,6 +81,14 @@ Keep EVERYTHING ELSE pixel-for-pixel identical: the number of frames, every fram
 The transparent background stays transparent. Keep the number of frames and every frame's position, pose and spacing pixel-for-pixel identical to the original strip.
 {STYLE}
 """
+    if it['slot'] == 'pillow' and VISIBLE_PILLOW:
+        return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
+1. Find the pillow the character holds or swings in every frame and draw it as {look}.{ref} It keeps exactly the same size, shape, angle and position as the original white pillow.
+2. IMPORTANT: draw ONLY the parts of the pillow that are visible in the original. The character's arm, sleeve and hand that hold the pillow are IN FRONT of it: wherever the arm, sleeve, hand or fingers overlap the pillow in the original, those pixels must NOT be pillow. The hand must stay visible on top of the pillow exactly like in the original.
+3. Paint EVERYTHING ELSE of the character (body, head, face, eyes, hair, skin, arms, sleeves, hands, feet, nightcap, pajamas) as solid flat pure magenta #FF00FF, with no outlines and no shading on the magenta areas.
+The transparent background stays transparent. Keep the number of frames and every frame's position, pose and spacing pixel-for-pixel identical to the original strip.
+{STYLE}
+"""
     if it['slot'] == 'pillow':
         return f"""Edit the first attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
 1. Find the pillow the character holds or swings in every frame and draw it as {look}.{ref} Draw the COMPLETE pillow as one whole object: also draw the parts that are hidden behind the character's arm, hand, body or head in the original, completing its outline naturally, as if nothing were in front of it. It keeps the same size, angle and position as the original pillow.
@@ -97,6 +105,7 @@ The transparent background stays transparent. Keep the number of frames and ever
 
 
 STOP = False
+VISIBLE_PILLOW = True     # 베개는 원본에서 보이는 부분만 (팔·손이 앞을 가림). False: 가려진 곳까지 온전히
 
 
 def gen_one(name, state):
@@ -167,6 +176,23 @@ def clean_layer(a, name):
     for comp in components(opaque):
         if len(comp) < MIN_SPECK:
             a[comp[:, 0], comp[:, 1], 3] = 0
+    # 베개: 원본에서 흰 베개가 있던 곳 근처의 덩어리만 남긴다 (AI 가 얼굴 선 등을 같이 그리는 경우가 있어서)
+    if name != 'body' and items.ITEMS[name]['slot'] == 'pillow':
+        from PIL import Image
+        o = np.asarray(Image.open(ROOT / 'resource' / 'player' / 'player.png').convert('RGBA'))
+        white = np.zeros(o.shape[:2], bool)
+        for c in [(243, 232, 221), (215, 211, 209), (226, 227, 229)]:
+            white |= np.all(o[..., :3] == c, axis=-1)
+        white &= o[..., 3] > 0
+        thin = ~white
+        for _ in range(2):                       # 가는 줄무늬(잠옷)는 깎아 낸다
+            thin = thin | np.roll(thin, 1, 0) | np.roll(thin, -1, 0) | np.roll(thin, 1, 1) | np.roll(thin, -1, 1)
+        near = ~thin
+        for _ in range(12):
+            near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
+        for comp in components(a[..., 3] > 0):
+            if not near[comp[:, 0], comp[:, 1]].any():
+                a[comp[:, 0], comp[:, 1], 3] = 0
     a[a[..., 3] == 0] = 0
     return a
 
