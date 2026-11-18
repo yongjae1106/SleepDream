@@ -377,8 +377,8 @@ PILLOW_ROLES = {
 SWAP = {
     'pj_peach': {'base': (250, 196, 176), 'mid': (242, 180, 162), 'shade': (230, 160, 146), 'dark': (204, 124, 118),
                  'line': (148, 72, 80), 'ink': (72, 30, 40), 'stripe': (255, 230, 216), 'stripe_shade': (236, 192, 178)},
-    'pj_wool': {'base': (246, 236, 212), 'mid': (238, 224, 196), 'shade': (226, 208, 176), 'dark': (200, 176, 140),
-                'line': (150, 118, 86), 'ink': (76, 54, 38), 'stripe': (250, 242, 222), 'stripe_shade': (232, 216, 186)},
+    'pj_wool': {'base': (246, 236, 212), 'mid': (238, 224, 196), 'shade': (226, 208, 176), 'dark': (206, 184, 150),
+                'line': (172, 142, 106), 'ink': (96, 70, 50), 'stripe': (250, 242, 222), 'stripe_shade': (232, 216, 186)},
     'pj_starry': {'base': (100, 74, 164), 'mid': (88, 64, 150), 'shade': (76, 54, 134), 'dark': (60, 42, 114),
                   'line': (38, 24, 76), 'ink': (18, 12, 40), 'stripe': (100, 74, 164), 'stripe_shade': (88, 64, 150)},
     'pillow_buckwheat': {'hi': (226, 190, 138), 'base': (214, 174, 120), 'shade': (190, 146, 94), 'dark': (160, 114, 70),
@@ -397,10 +397,15 @@ DOTS = {
 }
 
 
-def swap_part(orig, m, item_id, roles):
+def swap_part(orig, m, item_id, roles, body):
     pal = SWAP[item_id]
     layer = np.zeros_like(orig)
     rgb = orig[..., :3]
+    # 부위 바로 바깥의 남색 외곽선은 몸으로 분류돼 있다 -> 그대로 두면 테두리가 두 겹(남색 + 새 색)으로 보여서 같이 바꾼다
+    ink = np.zeros(orig.shape[:2], bool)
+    for c in roles['ink']:
+        ink |= np.all(rgb == c, axis=-1)
+    m = m | (ink & body & dilate(m, 2))
     role_of = np.full(orig.shape[:2], '', object)
     for role, cols in roles.items():
         hit = np.zeros(orig.shape[:2], bool)
@@ -468,7 +473,7 @@ def main():
             layer[m] = orig[m]
         else:
             if item_id in SWAP:
-                layer = swap_part(orig, m, item_id, PJ_ROLES if it['slot'] == 'pj' else PILLOW_ROLES)
+                layer = swap_part(orig, m, item_id, PJ_ROLES if it['slot'] == 'pj' else PILLOW_ROLES, label == 0)
                 if item_id == 'pillow_nightmare':
                     nightmare_eye(layer, m)
                 save(layer, OUT / f'{item_id}.png')
