@@ -57,7 +57,9 @@ SHAPE = {
                      "with a darker blue colored outline, soft white highlights on the top of each bump and light blue shading underneath. "
                      "It keeps the same center position, angle and overall size as the original white pillow in that frame; "
                      "the round bumps may stick out 1 to 3 pixels beyond the original pillow's outline only into the empty background, "
-                     "never over the character's face, body or legs. Every frame shows the same cloud pillow design."),
+                     "never over the character's face, body or legs. Every frame shows the same cloud pillow design. "
+                     "Wherever the original white pillow was visible (also between the arm and the body), the cloud fills it right up to "
+                     "the arm, hand and body outlines: leave NO empty gaps between the cloud and the character."),
 }
 DESC['pillow_cloud'] = "a pastel sky blue cloud pillow (soft sky blue with white highlights)"
 PART = {
