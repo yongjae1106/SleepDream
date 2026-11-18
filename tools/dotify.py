@@ -44,7 +44,7 @@ def dotify(src, k=5):
     use = np.bincount(lab, weights=cnt, minlength=len(centers))
     for i in np.argsort(use):
         for j in np.argsort(-use):
-            if i != j and use[j] > 0 and use[i] > 0 and np.abs(centers[i] - centers[j]).sum() < 60:
+            if i != j and use[j] > 0 and use[i] > 0 and np.abs(centers[i] - centers[j]).sum() <= 45:   # 흰 하이라이트는 남게 (흰색-연하늘 ~52)
                 lab[lab == i] = j
                 use[j] += use[i]
                 use[i] = 0

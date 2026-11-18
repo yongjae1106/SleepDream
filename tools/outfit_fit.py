@@ -452,6 +452,23 @@ AI_SHAPE = {'pillow_cloud'}      # 모양까지 AI 가 그린 장비 (구름 베
 AI_REACH = 12                    # AI 그림이 원본 부위 밖 빈 곳으로 나가도 되는 거리 (px)
 
 
+def open_outside(solid):
+    """칸 테두리에서 넓은 길(4px 넘는 폭)로 닿을 수 있는 빈 곳"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from scipy_free import components
+    out = np.zeros_like(solid)
+    for (x, y, w, h) in cells():
+        s = solid[y:y + h, x:x + w]
+        free = ~dilate(s, 2)                         # 좁은 통로는 막힌다
+        reach = np.zeros_like(free)
+        for comp in components(free):
+            ys, xs = comp[:, 0], comp[:, 1]
+            if ys.min() == 0 or xs.min() == 0 or ys.max() == h - 1 or xs.max() == w - 1:
+                reach[ys, xs] = True
+        out[y:y + h, x:x + w] = dilate(reach, 2) & ~s
+    return out
+
+
 def ai_shape(orig, m, opaque, swapped, v):
     """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
     원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
@@ -462,7 +479,9 @@ def ai_shape(orig, m, opaque, swapped, v):
     layer = np.zeros_like(orig)
     layer[keep] = v[keep]
     # 원래 베개 자리인데 비어 있고, 구름이나 팔·몸에 둘러싸인 곳 -> 가장 가까운 AI 구름 색으로
-    hole = m & ~keep & fill_holes(keep | (opaque & ~m))
+    #   (좁은 통로(4px 이하)로만 바깥과 이어진 틈도 구멍으로 본다: 팔 안쪽 삼각형 틈 등)
+    solid = keep | (opaque & ~m)
+    hole = m & ~keep & (fill_holes(solid) | ~open_outside(solid))
     bright = keep & (lum(v[..., :3]) > 150)            # 진한 테두리 색이 아니라 구름 몸통 색으로
     col, have = fill_nearest(layer, bright, hole)
     fix = hole & have
