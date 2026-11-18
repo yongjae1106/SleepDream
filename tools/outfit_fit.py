@@ -86,7 +86,7 @@ def segment(orig):
         lab = costs.argmin(0).astype(np.int8)          # 0 몸, 1 모자, 2 잠옷, 3 베개
         lab[~opaque[y:y + h, x:x + w]] = -1
         lab = clean_labels(lab)
-        label[y:y + h, x:x + w] = force_skin(o, lab)
+        label[y:y + h, x:x + w] = navy_to_outfit(o, force_skin(o, lab))
     del layers
     return label
 
@@ -96,6 +96,26 @@ MIN_PIECE = 150          # 이보다 작은 부위 조각(px)은 둘레에서 �
 
 SKIN = [(245, 188, 158), (235, 199, 178), (240, 174, 147), (228, 142, 121), (237, 211, 195)]
 SKIN_LINE = [(106, 54, 51), (125, 63, 55), (88, 41, 28), (33, 15, 10)]    # 손·얼굴의 갈색 외곽선 (머리카락도 같은 색)
+
+
+NAVY = [(19, 29, 47), (29, 30, 42), (30, 36, 50)]     # 잠옷·베개 외곽선 색 (몸·머리는 갈색 외곽선이라 안 씀)
+
+
+def navy_to_outfit(o, lab):
+    """몸으로 잡힌 남색 외곽선은 가장 가까운 잠옷(2)·베개(3) 쪽으로 (몸 레이어에 남아 장비 아래로 비치지 않게)"""
+    navy = np.zeros(lab.shape, bool)
+    for c in NAVY:
+        navy |= np.all(o[..., :3] == c, axis=-1)
+    todo = navy & (lab == 0)
+    lab = lab.copy()
+    for _ in range(12):
+        if not todo.any():
+            break
+        for k in (3, 2):
+            near = dilate(lab == k, 2) & todo
+            lab[near] = k
+            todo &= ~near
+    return lab
 
 
 def force_skin(o, lab):
@@ -428,6 +448,32 @@ def swap_part(orig, m, item_id, roles, body):
     return layer
 
 
+AI_SHAPE = {'pillow_cloud'}      # 모양까지 AI 가 그린 장비 (구름 베개)
+AI_REACH = 12                    # AI 그림이 원본 부위 밖 빈 곳으로 나가도 되는 거리 (px)
+
+
+def ai_shape(orig, m, opaque, swapped, v):
+    """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
+    원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
+    ai = v[..., 3] > 0
+    r, b = v[..., 0].astype(np.int16), v[..., 2].astype(np.int16)
+    ai &= b >= r - 8                                  # 구름은 흰색·파랑뿐: AI 가 같이 그린 분홍 손·마젠타 잔여는 뺀다
+    keep = ai & (m | (~opaque & dilate(m, AI_REACH)))
+    layer = np.zeros_like(orig)
+    layer[keep] = v[keep]
+    # 원래 베개 자리인데 비어 있고, 구름이나 팔·몸에 둘러싸인 곳 -> 가장 가까운 AI 구름 색으로
+    hole = m & ~keep & fill_holes(keep | (opaque & ~m))
+    bright = keep & (lum(v[..., :3]) > 150)            # 진한 테두리 색이 아니라 구름 몸통 색으로
+    # AI 가 팔 자리를 비우며 그 둘레에 그린 진한 테두리: 배경과 맞닿지 않은 안쪽 진한 픽셀은 몸통 색으로 (팔은 원본 외곽선이 있음)
+    solid = keep | hole | opaque
+    rim = keep & ~(lum(v[..., :3]) > 150) & ~dilate(~solid, 4)
+    col, have = fill_nearest(layer, bright, hole | rim)
+    fix = (hole | rim) & have
+    layer[fix] = col[fix]
+    layer[fix, 3] = 255
+    return layer
+
+
 def nightmare_eye(layer, m):
     """악몽 베개: 칸마다 베개가 넓게 보이는 곳 한가운데에 빨간 눈"""
     py, px = PHASE
@@ -476,6 +522,8 @@ def main():
                 layer = swap_part(orig, m, item_id, PJ_ROLES if it['slot'] == 'pj' else PILLOW_ROLES, label == 0)
                 if item_id == 'pillow_nightmare':
                     nightmare_eye(layer, m)
+                if item_id in AI_SHAPE:
+                    layer = ai_shape(orig, m, opaque, layer, load(SRC / f'{item_id}.png'))
                 save(layer, OUT / f'{item_id}.png')
                 continue
             v = load(SRC / f'{item_id}.png')
