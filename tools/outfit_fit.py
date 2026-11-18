@@ -13,6 +13,8 @@ AI 가 따로 그린 레이어(resource/player/parts_ai/<이름>.png, outfit_par
 4. 새 장비 레이어 = 원본 부위 모양에 AI 장비 레이어의 색을 입힌다 (그 자리에 장비 픽셀이 없으면 가장 가까운 장비 색).
    원본 밖으로 나간 장비 그림(딸기 잎, 구름 가장자리, 금색 방울 등)은 원본에서 비어 있던 곳이고 부위에서
    EXTRA px 안일 때만 덧붙인다 -> 손·얼굴은 절대 덮지 않는다.
+   단, 잠옷·베개(SWAP 에 있는 장비)는 원본 픽셀의 색 단계만 바꾸고(팔레트 교체) 별·눈 같은 무늬를 조금 얹는다
+   -> 모양·음영·외곽선이 원본과 똑같아서 몸·손과 어긋나지 않는다.
 결과: resource/player/parts/<이름>.png (게임이 쓰는 레이어), 확인용 resource/player/parts_ai/segment.png
 """
 import json
@@ -357,6 +359,92 @@ def draw_pillow(orig, label, item_id):
     return layer
 
 
+# ---------------- 팔레트 교체 (잠옷·베개) ----------------
+# 원본 부위 픽셀의 모양·음영·외곽선을 그대로 두고 색 단계만 바꾼다 -> 몸·손과 어긋날 일이 없다.
+# 원본 색 역할: 잠옷 = 파랑 바탕/중간/그늘/외곽선 + 흰 줄무늬, 베개 = 흰 바탕/그늘 + 회청 외곽선
+PJ_ROLES = {
+    'base': [(170, 195, 224)], 'mid': [(146, 179, 214), (131, 166, 205)], 'shade': [(117, 155, 197)],
+    'dark': [(83, 121, 170)], 'line': [(52, 78, 125), (80, 95, 132), (77, 80, 112)],
+    'ink': [(19, 29, 47), (29, 30, 42), (30, 36, 50)],
+    'stripe': [(243, 232, 221), (226, 227, 229), (215, 211, 209)],
+    'stripe_shade': [(169, 180, 198), (144, 165, 193), (157, 167, 186)],
+}
+PILLOW_ROLES = {
+    'hi': [(243, 232, 221)], 'base': [(226, 227, 229)], 'shade': [(215, 211, 209)],
+    'dark': [(169, 180, 198), (157, 167, 186), (144, 165, 193)],
+    'line': [(77, 80, 112), (80, 95, 132), (52, 78, 125)], 'ink': [(29, 30, 42), (30, 36, 50), (19, 29, 47)],
+}
+SWAP = {
+    'pj_peach': {'base': (250, 196, 176), 'mid': (242, 180, 162), 'shade': (230, 160, 146), 'dark': (204, 124, 118),
+                 'line': (148, 72, 80), 'ink': (72, 30, 40), 'stripe': (255, 230, 216), 'stripe_shade': (236, 192, 178)},
+    'pj_wool': {'base': (246, 236, 212), 'mid': (238, 224, 196), 'shade': (226, 208, 176), 'dark': (200, 176, 140),
+                'line': (150, 118, 86), 'ink': (76, 54, 38), 'stripe': (250, 242, 222), 'stripe_shade': (232, 216, 186)},
+    'pj_starry': {'base': (100, 74, 164), 'mid': (88, 64, 150), 'shade': (76, 54, 134), 'dark': (60, 42, 114),
+                  'line': (38, 24, 76), 'ink': (18, 12, 40), 'stripe': (100, 74, 164), 'stripe_shade': (88, 64, 150)},
+    'pillow_buckwheat': {'hi': (226, 190, 138), 'base': (214, 174, 120), 'shade': (190, 146, 94), 'dark': (160, 114, 70),
+                         'line': (106, 68, 42), 'ink': (58, 34, 20)},
+    'pillow_cloud': {'hi': (214, 236, 254), 'base': (190, 222, 250), 'shade': (160, 200, 242), 'dark': (120, 164, 224),
+                     'line': (66, 102, 170), 'ink': (34, 54, 104)},
+    'pillow_nightmare': {'hi': (110, 74, 150), 'base': (96, 62, 134), 'shade': (78, 48, 114), 'dark': (60, 36, 92),
+                         'line': (38, 20, 60), 'ink': (16, 8, 28)},
+}
+# 무늬: 2px 도트 격자에서 이 간격으로 듬성듬성 (색, 놓을 수 있는 원본 역할)
+DOTS = {
+    'pj_starry': ((246, 208, 96), ('base', 'mid', 'stripe', 'stripe_shade'), 11),
+    'pj_wool': ((255, 250, 238), ('base', 'mid'), 9),
+    'pillow_buckwheat': ((150, 104, 62), ('hi', 'base'), 7),
+    'pillow_cloud': ((255, 255, 255), ('hi', 'base'), 8),
+}
+
+
+def swap_part(orig, m, item_id, roles):
+    pal = SWAP[item_id]
+    layer = np.zeros_like(orig)
+    rgb = orig[..., :3]
+    role_of = np.full(orig.shape[:2], '', object)
+    for role, cols in roles.items():
+        hit = np.zeros(orig.shape[:2], bool)
+        for c in cols:
+            hit |= np.all(rgb == c, axis=-1)
+        hit &= m
+        layer[hit, :3] = pal[role]
+        layer[hit, 3] = 255
+        role_of[hit] = role
+    rest = m & (layer[..., 3] == 0)             # 역할이 없는 색(손 외곽선 등 몇 px)은 원본 그대로
+    layer[rest] = orig[rest]
+    if item_id in DOTS:
+        col, ok_roles, step = DOTS[item_id]
+        ok = np.isin(role_of, ok_roles) & ~dilate(~m, 4)          # 가장자리에서 떨어진 안쪽만
+        ys, xs = np.nonzero(ok)
+        py, px = PHASE
+        ly, lx = (ys - py) // 2, (xs - px) // 2
+        pick = ((lx * 5 + ly * 3) % step == 0) & ((ly * 2 + lx) % 3 == 0)
+        layer[ys[pick], xs[pick], :3] = col
+    return layer
+
+
+def nightmare_eye(layer, m):
+    """악몽 베개: 칸마다 베개가 넓게 보이는 곳 한가운데에 빨간 눈"""
+    py, px = PHASE
+    eye = [(0, -2, 0), (0, -1, 1), (0, 0, 2), (0, 1, 1), (0, 2, 0), (-1, -1, 0), (-1, 0, 0), (-1, 1, 0),
+           (1, -1, 0), (1, 0, 0), (1, 1, 0)]
+    cols = [(222, 62, 84), (250, 150, 160), (30, 8, 16)]
+    for (x, y, w, h) in cells():
+        mc = m[y:y + h, x:x + w][py::2, px::2]
+        inner = _e1(_e1(_e1(mc)))
+        if inner.sum() < 6:
+            continue
+        ys, xs = np.nonzero(inner)
+        k = np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2)
+        cy, cx = ys[k], xs[k]
+        for dy, dx, c in eye:
+            yy, xx = cy + dy, cx + dx
+            if 0 <= yy < mc.shape[0] and 0 <= xx < mc.shape[1] and mc[yy, xx]:
+                Y, X = y + py + yy * 2, x + px + xx * 2
+                layer[Y:Y + 2, X:X + 2, :3] = cols[c]
+                layer[Y:Y + 2, X:X + 2, 3] = 255
+
+
 def main():
     orig = load(ORIG)
     opaque = orig[..., 3] > 0
@@ -379,6 +467,12 @@ def main():
         if it['rarity'] == 'basic':
             layer[m] = orig[m]
         else:
+            if item_id in SWAP:
+                layer = swap_part(orig, m, item_id, PJ_ROLES if it['slot'] == 'pj' else PILLOW_ROLES)
+                if item_id == 'pillow_nightmare':
+                    nightmare_eye(layer, m)
+                save(layer, OUT / f'{item_id}.png')
+                continue
             v = load(SRC / f'{item_id}.png')
             if it['slot'] == 'pillow':
                 layer = draw_pillow(orig, label, item_id)
