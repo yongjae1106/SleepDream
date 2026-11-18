@@ -464,11 +464,8 @@ def ai_shape(orig, m, opaque, swapped, v):
     # 원래 베개 자리인데 비어 있고, 구름이나 팔·몸에 둘러싸인 곳 -> 가장 가까운 AI 구름 색으로
     hole = m & ~keep & fill_holes(keep | (opaque & ~m))
     bright = keep & (lum(v[..., :3]) > 150)            # 진한 테두리 색이 아니라 구름 몸통 색으로
-    # AI 가 팔 자리를 비우며 그 둘레에 그린 진한 테두리: 배경과 맞닿지 않은 안쪽 진한 픽셀은 몸통 색으로 (팔은 원본 외곽선이 있음)
-    solid = keep | hole | opaque
-    rim = keep & ~(lum(v[..., :3]) > 150) & ~dilate(~solid, 4)
-    col, have = fill_nearest(layer, bright, hole | rim)
-    fix = (hole | rim) & have
+    col, have = fill_nearest(layer, bright, hole)
+    fix = hole & have
     layer[fix] = col[fix]
     layer[fix, 3] = 255
     return layer
@@ -523,7 +520,8 @@ def main():
                 if item_id == 'pillow_nightmare':
                     nightmare_eye(layer, m)
                 if item_id in AI_SHAPE:
-                    layer = ai_shape(orig, m, opaque, layer, load(SRC / f'{item_id}.png'))
+                    dot = SRC / f'{item_id}_dot.png'          # tools/dotify.py 로 진짜 도트(몇 색)로 정리한 AI 그림
+                    layer = ai_shape(orig, m, opaque, layer, load(dot if dot.exists() else SRC / f'{item_id}.png'))
                 save(layer, OUT / f'{item_id}.png')
                 continue
             v = load(SRC / f'{item_id}.png')
