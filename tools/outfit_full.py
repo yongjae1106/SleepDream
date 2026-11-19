@@ -171,6 +171,7 @@ def stars(name):
     orig = of.load(of.ORIG)
     label = of.segment(orig)
     pj = label == 2
+    skin = of.skin_mask(orig)
     r, g, b = (full[..., c].astype(int) for c in range(3))
     gold = (full[..., 3] > 0) & (r > 170) & (g > 130) & (r - b > 70) & (g - b > 40)
     keep = gold & pj
@@ -192,16 +193,17 @@ def stars(name):
         frames = []
         for (x, y, w, h) in v['cells']:
             P = pj[y:y + h, x:x + w][py::2, px::2]
+            K = skin[y:y + h, x:x + w][py::2, px::2]
             pts = []
             for comp in components(keep[y:y + h, x:x + w]):   # 위치는 시트 해상도에서 (격자 경계에 걸려도 일정하게)
                 pts.append((int(round((comp[:, 0].mean() - py - 0.5) / 2)), int(round((comp[:, 1].mean() - px - 0.5) / 2))))
-            frames.append((P, pts))
+            frames.append((P, pts, K))
         # 별 id: 첫 프레임의 가장 가까운 별 (같은 별 = 같은 id -> 몸통 중앙 판정·반짝임 박자를 프레임 사이에 이어 간다)
         ref = frames[0][1]
         cut = {i for i, (cy, cx) in enumerate(ref) if torso_center(frames[0][0], cy, cx)}
         twinkle = {i for i, (cy, cx) in enumerate(ref) if twinkle_part(frames[0][0], cy, cx, href)}
         out_frames = []
-        for (P, pts), (x, y, w, h) in zip(frames, v['cells']):
+        for (P, pts, K), (x, y, w, h) in zip(frames, v['cells']):
             row = []
             for cy, cx in pts:
                 i = int(np.argmin([abs(cy - ry) + abs(cx - rx) for ry, rx in ref])) if ref else 0
@@ -215,7 +217,20 @@ def stars(name):
                         Y, X = y + py + yy * 2, x + px + xx * 2
                         layer[Y:Y + 2, X:X + 2, :3] = c
                         layer[Y:Y + 2, X:X + 2, 3] = 255
-                row.append([px + cx * 2 + 1, py + cy * 2 + 1, i, int(i in twinkle)])
+                if st in ARM_STATES:               # 팔이 크게 움직이는 동작: 프레임마다 소매 별(+다리)만
+                    tw = cy > P.nonzero()[0].max() - ATTACK_LEG * href if P.any() else False
+                else:
+                    tw = i in twinkle
+                row.append([px + cx * 2 + 1, py + cy * 2 + 1, i, int(tw)])
+            if st in ARM_STATES:                   # 소매에 별이 없으면: 소매 한가운데에 반짝임 자리 하나 (점도 찍는다)
+                sl = sleeve_point(P, K)
+                if sl and not any(r_[3] and abs(r_[0] - (px + sl[1] * 2 + 1)) + abs(r_[1] - (py + sl[0] * 2 + 1)) < 12
+                                  for r_ in row):
+                    cy, cx = sl
+                    Y, X = y + py + cy * 2, x + px + cx * 2
+                    layer[Y:Y + 2, X:X + 2, :3] = STAR_SHAPE[0][2]
+                    layer[Y:Y + 2, X:X + 2, 3] = 255
+                    row.append([px + cx * 2 + 1, py + cy * 2 + 1, SLEEVE_ID, 1])
             out_frames.append(row)
         info[st] = out_frames
     Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
@@ -227,6 +242,90 @@ def stars(name):
 STAR_SHAPE = [(0, 0, (230, 186, 84))]
 TORSO_ROWS = 0.45        # 잠옷 위쪽 이 비율까지가 상의
 TORSO_HALF = 0.25        # 상의 가운데에서 상의 폭의 이 비율 안 = 몸통 중앙
+
+
+ARM_STATES = {'attack'}
+ATTACK_LEG = 0.30        # 공격 동작의 다리 = 바지 맨 아래에서 서 있는 높이의 이 비율 안 (다리를 벌려 엉덩이까지 잡히지 않게)  # 팔을 뻗거나 머리 위로 올리는 동작: '상의 가운데보다 왼쪽'이 몸통이 되므로 소매 기준
+
+
+SLEEVE_ID = 99          # 소매 반짝임 자리의 별 id (프레임 사이에 같은 박자로 이어지게)
+
+
+def below_crotch(P, cy):
+    """가랑이(바지가 두 다리로 갈라지는 줄) 아래 = 다리. 갈라지는 줄이 없으면 맨 아래 1/4 만"""
+    ys, xs = np.nonzero(P)
+    if not len(ys):
+        return False
+    top, bot = ys.min(), ys.max()
+    crotch = None
+    for yy in range(bot, top, -1):                        # 아래에서 위로: 한 줄에 덩어리가 2개 이상인 동안 다리
+        row = np.nonzero(P[yy])[0]
+        runs = 1 + int((np.diff(row) > 1).sum()) if len(row) else 0
+        if runs >= 2:
+            crotch = yy
+        elif crotch is not None:
+            break
+    if crotch is None:
+        crotch = bot - (bot - top) // 4
+    return cy >= crotch + 1                              # 가랑이 줄 바로 아래부터
+
+
+def sleeve_point(P, K):
+    """손(피부색 작은 덩어리) 에서 몸 쪽으로 조금 올라간 소매 도트. 손이 없으면 None"""
+    import sys as _s
+    from scipy_free import components
+    comps = sorted(components(K), key=len)
+    ys, xs = np.nonzero(P)
+    if not len(ys) or len(comps) < 2:
+        return None
+    hands = comps[:-1]                                   # 가장 큰 덩어리 = 얼굴
+    face = comps[-1]
+    fy = face[:, 0].mean()
+    bot = ys.max()
+    hands = [c for c in hands if len(c) >= 3 and c[:, 0].mean() < bot - 6]   # 발(바지 아래) 제외. 손은 얼굴보다 위일 수도 있다
+    best = None
+    inner = _erode(P)
+    cx0 = xs.mean()
+    for hc in hands:
+        hy, hx = hc[:, 0].mean(), hc[:, 1].mean()
+        # 손에서 몸 중심 쪽으로 30% 지점에 가장 가까운 소매 안쪽 도트
+        ty, tx = hy + (ys.mean() - hy) * 0.15, hx + (cx0 - hx) * 0.3
+        iy, ix = np.nonzero(inner)
+        if not len(iy):
+            continue
+        d = (iy - ty) ** 2 + (ix - tx) ** 2
+        k = int(np.argmin(d))
+        if d[k] > 64:                                    # 손 근처(8도트)에 소매가 없으면 건너뜀
+            continue
+        if best is None or abs(hx - cx0) > best[2]:      # 몸에서 더 멀리 뻗은 손의 소매
+            best = (int(iy[k]), int(ix[k]), abs(hx - cx0))
+    if best:
+        return best[:2]
+    # 손이 얼굴과 붙어 한 덩어리면: 잠옷과 피부가 맞닿는 곳(손목) 중 몸 중심에서 가장 먼 곳 -> 소매 안쪽으로 3도트
+    touch = np.zeros_like(P)
+    touch[:, :-1] |= P[:, :-1] & K[:, 1:]
+    touch[:, 1:] |= P[:, 1:] & K[:, :-1]
+    ty, tx = np.nonzero(touch & inner)
+    if not len(ty):
+        ty, tx = np.nonzero(touch)
+    sel = ty < bot - 6                                   # 발목 제외
+    if not sel.any():
+        return None
+    ty, tx = ty[sel], tx[sel]
+    k = int(np.argmax(np.abs(tx - cx0)))
+    if abs(tx[k] - cx0) < 6:                             # 목 등 몸 중심 가까운 곳뿐이면 없음
+        return None
+    step = -3 if tx[k] > cx0 else 3
+    yy, xx = int(ty[k]), int(tx[k] + step)
+    iy, ix = np.nonzero(inner)
+    j = int(np.argmin((iy - yy) ** 2 + (ix - xx) ** 2))
+    return int(iy[j]), int(ix[j])
+
+
+def _erode(m):
+    out = m.copy()
+    out[1:] &= m[:-1]; out[:-1] &= m[1:]; out[:, 1:] &= m[:, :-1]; out[:, :-1] &= m[:, 1:]
+    return out
 
 
 def twinkle_part(P, cy, cx, href):
