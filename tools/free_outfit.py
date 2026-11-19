@@ -30,6 +30,7 @@ FREE = ROOT / 'resource' / 'sprites' / 'player' / 'free' / 'raw_gen'
 LOCK = ROOT / 'resource' / 'sprites' / 'player' / 'run' / 'palette.lock.json'
 OUT = ROOT / 'resource' / 'player' / 'parts_free'
 STATES = ('idle', 'run')
+NIGHTCAP_YELLOW = [(252, 206, 93), (248, 200, 86), (252, 207, 99), (252, 206, 97)]   # 목 피부와 비슷한 밝은 색은 빼고
 HAT_COLORS = op.REF_COLORS['hat'] + [(243, 232, 221), (215, 211, 209), (50, 27, 14), (134, 72, 37), (170, 103, 50)]
 
 
@@ -123,7 +124,24 @@ def main():
     pj &= opq & ~hat
     skin = of.skin_mask(free)
     pj &= ~skin
-    body = opq & ~hat & ~pj
+    # 몸 = 잠옷이 아닌 픽셀 전부 (모자 근처 머리카락도: 모자 레이어는 원래 것이라 빼면 머리에 구멍이 난다.
+    #   빈손 그림의 모자 자리는 원래 모자 레이어가 위에서 덮는다)
+    nightcap = np.zeros(opq.shape, bool)                  # 수면모자의 진한 노란색만 (다른 모자를 쓸 때 챙 밖으로 삐져나오지 않게)
+    for c in NIGHTCAP_YELLOW:
+        nightcap |= np.all(free[..., :3] == c, axis=-1)
+    body = opq & ~pj & ~nightcap
+    # 실루엣 안쪽에 갇힌 빈 픽셀(생성 그림의 작은 구멍: 목 등)은 주변 몸 색으로
+    for st in STATES:
+        for (x, y, w, h) in lay[st]['cells']:
+            c_op = opq[y:y + h, x:x + w]
+            closed = ~of.dilate(~of.dilate(c_op, 4), 4)   # 4px 이하로 좁게 파인 틈(턱 밑 등)까지
+            holes = (of.fill_holes(c_op) | closed) & ~c_op
+            if holes.any():
+                col, have = of.fill_nearest(free[y:y + h, x:x + w].copy(), c_op, holes)
+                fx_ = holes & have
+                free[y:y + h, x:x + w][fx_] = col[fx_]
+                free[y:y + h, x:x + w][fx_, 3] = 255
+                body[y:y + h, x:x + w] |= fx_ & ~pj[y:y + h, x:x + w]
     OUT.mkdir(parents=True, exist_ok=True)
     # 몸
     b = np.array(Image.open(of.OUT / 'body.png').convert('RGBA'))

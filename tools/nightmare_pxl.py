@@ -67,6 +67,10 @@ def lint():
 
 
 BACK_STATES = {'idle', 'run'}   # 이 동작에서는 베개를 등 뒤에 매단 것처럼 (사용자 지시)
+# 매단 물건처럼 출렁이는 움직임 (px, 2px 단위, 프레임별): 몸통 위치를 따라간 위에 더한다 (사용자: 캐릭터 움직임에 따라 움직이게)
+#   대기: 숨쉬기에 맞춰 천천히 오르내림 / 달리기: 발을 디딜 때 한 박자 늦게 아래로 출렁였다 튀어 오름, 등 쪽으로 살짝 흔들림
+BOB = {'idle': [(0, 0), (0, 2), (0, 4), (0, 2)],
+       'run': [(0, 0), (2, 4), (4, 6), (2, 0), (0, 4), (2, 6)]}
 BACK_DX, BACK_DY = -6, -4       # 등 뒤 기준: 상의 등 쪽 가장자리·상의 가운데 높이에서 이만큼 (px)
 
 
@@ -99,13 +103,15 @@ def poses():
             if st in BACK_STATES:
                 pc = pj_back[y:y + h, x:x + w]          # 악몽 베개를 장착하면 대기·달리기는 빈손 자세
                 bx, by = back_point(pc)
-                res.append((x, y, bx, by, front_cut(pc)))
+                k = len([r for r in res if r[5] == st])
+                bdx, bdy = BOB[st][k % len(BOB[st])]
+                res.append((x, y, bx, by, front_cut(pc), st, bdx, bdy))
                 continue
             P, H = pil[y:y + h, x:x + w], hand[y:y + h, x:x + w]
             reg = of.fill_holes(P | (H & of.dilate(P, 6)))
             ys, xs = np.nonzero(reg)
             if len(ys) >= 40:
-                res.append((x, y, xs.mean(), ys.mean(), None))
+                res.append((x, y, xs.mean(), ys.mean(), None, st, 0, 0))
     return res
 
 
@@ -121,11 +127,11 @@ def main():
     out = np.zeros_like(sheet)
     py, px = of.PHASE
     from scipy_free import components
-    for x, y, cx, cy, cut in poses():
+    for x, y, cx, cy, cut, _, bdx, bdy in poses():
         ox = int(round((cx - mx - px) / 2)) * 2 + px
         oy = int(round((cy - my - py) / 2)) * 2 + py
-        ox = min(max(ox, px), CELL - bw)                       # 칸 밖으로 나가면 안으로 당긴다
-        oy = min(max(oy, py), CELL - bh)
+        ox = min(max(ox, px), CELL - bw) + bdx                 # 칸 밖으로 나가면 안으로 당긴 뒤 출렁임
+        oy = min(max(oy, py), CELL - bh) + bdy
         dst = out[y + oy:y + oy + bh, x + ox:x + ox + bw]
         sel = big[:dst.shape[0], :dst.shape[1], 3] > 0
         dst[sel] = big[:dst.shape[0], :dst.shape[1]][sel]
