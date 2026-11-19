@@ -180,6 +180,12 @@ def stars(name):
     py, px = of.PHASE
     layer = np.zeros_like(full)
     lay = json.loads(op.SHEET_JSON.read_text(encoding='utf-8'))['states']
+    # 서 있는 자세(idle)의 잠옷 높이: 웅크린 자세(점프 등)에서도 다리 판정을 이 높이로 (가슴이 다리로 잡히지 않게)
+    hs = []
+    for (x, y, w, h) in lay['idle']['cells']:
+        ys_ = np.nonzero(pj[y:y + h, x:x + w][py::2, px::2])[0]
+        hs.append(ys_.max() - ys_.min())
+    href = float(np.median(hs))
     info = {}                                  # 게임용: 상태 -> 프레임 -> [[칸 안 x, y(px), 별 id], ...] (반짝임을 겹칠 자리)
     n_all = n_cut = 0
     for st, v in lay.items():
@@ -193,6 +199,7 @@ def stars(name):
         # 별 id: 첫 프레임의 가장 가까운 별 (같은 별 = 같은 id -> 몸통 중앙 판정·반짝임 박자를 프레임 사이에 이어 간다)
         ref = frames[0][1]
         cut = {i for i, (cy, cx) in enumerate(ref) if torso_center(frames[0][0], cy, cx)}
+        twinkle = {i for i, (cy, cx) in enumerate(ref) if twinkle_part(frames[0][0], cy, cx, href)}
         out_frames = []
         for (P, pts), (x, y, w, h) in zip(frames, v['cells']):
             row = []
@@ -208,7 +215,7 @@ def stars(name):
                         Y, X = y + py + yy * 2, x + px + xx * 2
                         layer[Y:Y + 2, X:X + 2, :3] = c
                         layer[Y:Y + 2, X:X + 2, 3] = 255
-                row.append([px + cx * 2 + 1, py + cy * 2 + 1, i])
+                row.append([px + cx * 2 + 1, py + cy * 2 + 1, i, int(i in twinkle)])
             out_frames.append(row)
         info[st] = out_frames
     Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
@@ -220,6 +227,23 @@ def stars(name):
 STAR_SHAPE = [(0, 0, (230, 186, 84))]
 TORSO_ROWS = 0.45        # 잠옷 위쪽 이 비율까지가 상의
 TORSO_HALF = 0.25        # 상의 가운데에서 상의 폭의 이 비율 안 = 몸통 중앙
+
+
+def twinkle_part(P, cy, cx, href):
+    """반짝이는 별: 왼쪽 팔(상의 줄, 상의 가운데 띠보다 왼쪽) 또는 다리(바지 줄).
+    다리 줄은 아래쪽 끝에서 서 있는 잠옷 높이(href)의 45% 안 -> 웅크려도 가슴은 다리가 아니다"""
+    ys, xs = np.nonzero(P)
+    if not len(ys):
+        return False
+    top, bot = ys.min(), ys.max()
+    if cy > bot - TORSO_ROWS * href:                       # 다리
+        return True
+    if cy > top + TORSO_ROWS * (bot - top):              # 허리 언저리: 반짝이지 않음
+        return False
+    shirt = xs[ys <= top + TORSO_ROWS * (bot - top)]
+    mid = np.median(shirt)
+    width = np.percentile(shirt, 90) - np.percentile(shirt, 10)
+    return cx < mid - TORSO_HALF * width                 # 왼쪽 팔
 
 
 def torso_center(P, cy, cx):
