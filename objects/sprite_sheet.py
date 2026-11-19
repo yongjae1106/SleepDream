@@ -151,6 +151,7 @@ def _image(path):
 
 OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hat_')   # 그리는 순서 (베개 레이어는 원본에서 보이던 부분만)
 OUTFIT_BEHIND = {'pillow_nightmare'}                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
+FREE_HAND = {'pillow_nightmare'}                    # 이 장비를 장착하면 대기·달리기에서 빈손 자세(몸 뒤에 매단다)
 
 
 def load_outfit(name, outfit):
@@ -161,11 +162,19 @@ def load_outfit(name, outfit):
         names = list(outfit) + ['body']
         ordered = sorted(names, key=lambda i: -1 if i in OUTFIT_BEHIND else
                          [i.startswith(p) for p in OUTFIT_ORDER].index(True))
-        paths = [os.path.join(base_dir, i + '.png') for i in ordered]
+        # 악몽 베개를 장착하면 몸·잠옷은 빈손 자세(대기·달리기, tools/free_outfit.py)의 parts_free 에서
+        free_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts_free')
+        free = any(i in FREE_HAND for i in outfit) and os.path.isdir(free_dir)
+
+        def path_of(i, ext='.png'):
+            if free and (i == 'body' or i.startswith('pj_')) and os.path.exists(os.path.join(free_dir, i + ext)):
+                return os.path.join(free_dir, i + ext)
+            return os.path.join(base_dir, i + ext)
+        paths = [path_of(i) for i in ordered]
         # 반짝이는 무늬가 있는 장비(별밤 잠옷): parts/<id>_stars.json 이 있으면 그 레이어 다음에 반짝임을 겹친다
         sparkle = None
         for k, i in enumerate(ordered):
-            stars_path = os.path.join(base_dir, i + '_stars.json')
+            stars_path = path_of(i, '_stars.json')
             if os.path.exists(stars_path):
                 with open(stars_path, encoding='utf-8') as f:
                     sparkle = (k, json.load(f))

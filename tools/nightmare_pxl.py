@@ -90,12 +90,14 @@ def poses():
     orig = of.load(of.ORIG)
     lab = of.segment(orig)
     pil, hand, pjm = lab == 3, of.skin_mask(orig), lab == 2
+    free_pj = ROOT / 'resource' / 'player' / 'parts_free' / 'pj_stripe.png'      # 빈손 자세 (tools/free_outfit.py)
+    pj_back = np.asarray(Image.open(free_pj).convert('RGBA'))[..., 3] > 0 if free_pj.exists() else pjm
     lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
     res = []
     for st, v in lay.items():
         for (x, y, w, h) in v['cells']:
             if st in BACK_STATES:
-                pc = pjm[y:y + h, x:x + w]
+                pc = pj_back[y:y + h, x:x + w]          # 악몽 베개를 장착하면 대기·달리기는 빈손 자세
                 bx, by = back_point(pc)
                 res.append((x, y, bx, by, front_cut(pc)))
                 continue
