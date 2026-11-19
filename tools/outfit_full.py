@@ -179,26 +179,61 @@ def stars(name):
     from scipy_free import components
     py, px = of.PHASE
     layer = np.zeros_like(full)
-    n_big = n_small = 0
-    for (x, y, w, h) in of.cells():
-        P = pj[y:y + h, x:x + w][py::2, px::2]
-        for comp in components(keep[y:y + h, x:x + w]):       # 크기는 시트 해상도에서 잰다 (격자 경계에 걸려도 일정하게)
-            cy = int(round((comp[:, 0].mean() - py - 0.5) / 2))
-            cx = int(round((comp[:, 1].mean() - px - 0.5) / 2))
-            if True:                                          # 모든 별을 같은 십자로 (크기로 나누면 경계의 별이 프레임마다 바뀜)
-                pts = [(0, 0, (255, 236, 150))] + [(dy, dx, (238, 190, 84)) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-                n_big += 1
-            else:
-                pts = [(0, 0, (246, 208, 96))]
-                n_small += 1
-            for dy, dx, c in pts:
-                yy, xx = cy + dy, cx + dx
-                if 0 <= yy < P.shape[0] and 0 <= xx < P.shape[1] and P[yy, xx]:
-                    Y, X = y + py + yy * 2, x + px + xx * 2
-                    layer[Y:Y + 2, X:X + 2, :3] = c
-                    layer[Y:Y + 2, X:X + 2, 3] = 255
+    lay = json.loads(op.SHEET_JSON.read_text(encoding='utf-8'))['states']
+    info = {}                                  # 게임용: 상태 -> 프레임 -> [[칸 안 x, y(px), 별 id], ...] (반짝임을 겹칠 자리)
+    n_all = n_cut = 0
+    for st, v in lay.items():
+        frames = []
+        for (x, y, w, h) in v['cells']:
+            P = pj[y:y + h, x:x + w][py::2, px::2]
+            pts = []
+            for comp in components(keep[y:y + h, x:x + w]):   # 위치는 시트 해상도에서 (격자 경계에 걸려도 일정하게)
+                pts.append((int(round((comp[:, 0].mean() - py - 0.5) / 2)), int(round((comp[:, 1].mean() - px - 0.5) / 2))))
+            frames.append((P, pts))
+        # 별 id: 첫 프레임의 가장 가까운 별 (같은 별 = 같은 id -> 몸통 중앙 판정·반짝임 박자를 프레임 사이에 이어 간다)
+        ref = frames[0][1]
+        cut = {i for i, (cy, cx) in enumerate(ref) if torso_center(frames[0][0], cy, cx)}
+        out_frames = []
+        for (P, pts), (x, y, w, h) in zip(frames, v['cells']):
+            row = []
+            for cy, cx in pts:
+                i = int(np.argmin([abs(cy - ry) + abs(cx - rx) for ry, rx in ref])) if ref else 0
+                n_all += 1
+                if i in cut:                       # 몸통 중앙 별은 뺀다
+                    n_cut += 1
+                    continue
+                for dy, dx, c in STAR_SHAPE:
+                    yy, xx = cy + dy, cx + dx
+                    if 0 <= yy < P.shape[0] and 0 <= xx < P.shape[1] and P[yy, xx]:
+                        Y, X = y + py + yy * 2, x + px + xx * 2
+                        layer[Y:Y + 2, X:X + 2, :3] = c
+                        layer[Y:Y + 2, X:X + 2, 3] = 255
+                row.append([px + cx * 2 + 1, py + cy * 2 + 1, i])
+            out_frames.append(row)
+        info[st] = out_frames
     Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
-    print(name, '큰 별', n_big, '작은 별', n_small)
+    (op.OUT / f'{name}_stars.json').write_text(json.dumps(info), encoding='utf-8')
+    print(name, '별', n_all, '몸통 중앙이라 뺌', n_cut)
+
+
+# 잠옷 위 별: 작은 금색 점 (반짝임은 게임에서 pixelfx nature/pajama-twinkle 을 겹친다)
+STAR_SHAPE = [(0, 0, (230, 186, 84))]
+TORSO_ROWS = 0.45        # 잠옷 위쪽 이 비율까지가 상의
+TORSO_HALF = 0.25        # 상의 가운데에서 상의 폭의 이 비율 안 = 몸통 중앙
+
+
+def torso_center(P, cy, cx):
+    """칸의 잠옷 마스크(2px 도트) 기준: 상의 줄이고 상의 가운데 띠 안이면 몸통 중앙"""
+    ys, xs = np.nonzero(P)
+    if not len(ys):
+        return False
+    top, bot = ys.min(), ys.max()
+    if cy > top + TORSO_ROWS * (bot - top):
+        return False
+    shirt = xs[ys <= top + TORSO_ROWS * (bot - top)]
+    mid = np.median(shirt)
+    width = np.percentile(shirt, 90) - np.percentile(shirt, 10)
+    return abs(cx - mid) < TORSO_HALF * width
 
 
 if __name__ == '__main__':
