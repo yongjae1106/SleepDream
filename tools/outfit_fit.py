@@ -469,13 +469,14 @@ def open_outside(solid):
     return out
 
 
-def ai_shape(orig, m, opaque, swapped, v):
+def ai_shape(orig, m, opaque, swapped, v, hat):
     """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
     원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
     ai = v[..., 3] > 0
     r, b = v[..., 0].astype(np.int16), v[..., 2].astype(np.int16)
     ai &= b >= r - 8                                  # 구름은 흰색·파랑뿐: AI 가 같이 그린 분홍 손·마젠타 잔여는 뺀다
-    keep = ai & (m | (~opaque & dilate(m, AI_REACH)))
+    # 원본 베개 자리 + 근처 빈 배경 + 원본 모자 자리(모자 레이어가 위에 그려져서 가려진다 -> 구름 윗테두리가 잘리지 않게)
+    keep = ai & (m | ((~opaque | hat) & dilate(m, AI_REACH)))
     layer = np.zeros_like(orig)
     layer[keep] = v[keep]
     # 원래 베개 자리인데 비어 있고, 구름이나 팔·몸에 둘러싸인 곳 -> 가장 가까운 AI 구름 색으로
@@ -487,6 +488,22 @@ def ai_shape(orig, m, opaque, swapped, v):
     fix = hole & have
     layer[fix] = col[fix]
     layer[fix, 3] = 255
+    # 도트 정리: AI 그림에서 다른 것(모자 방울 등)에 가려져 테두리 없이 잘린 곳이 게임에서 배경에 드러나면,
+    #   그 가장자리 1도트를 구름 테두리 색으로 (모양은 그대로, 색만)
+    cl = layer[..., 3] > 0
+    dark = cl & (lum(layer[..., :3]) < 120)
+    if dark.any():
+        cols, cnt = np.unique(layer[dark][:, :3], axis=0, return_counts=True)
+        line = cols[cnt.argmax()]
+        empty = ~(cl | (opaque & ~m))
+        exposed = np.zeros_like(cl)
+        for dy, dx in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            exposed |= cl & np.roll(np.roll(empty, dy, 0), dx, 1)
+        near_dark = np.zeros_like(cl)
+        for dy, dx in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+            near_dark |= np.roll(np.roll(dark, dy, 0), dx, 1)
+        fix = exposed & ~dark & ~near_dark            # 바로 안쪽에 테두리가 있으면 이미 테두리가 있는 것
+        layer[fix, :3] = line
     return layer
 
 
@@ -540,7 +557,7 @@ def main():
                     nightmare_eye(layer, m)
                 if item_id in AI_SHAPE:
                     dot = SRC / f'{item_id}_dot.png'          # tools/dotify.py 로 진짜 도트(몇 색)로 정리한 AI 그림
-                    layer = ai_shape(orig, m, opaque, layer, load(dot if dot.exists() else SRC / f'{item_id}.png'))
+                    layer = ai_shape(orig, m, opaque, layer, load(dot if dot.exists() else SRC / f'{item_id}.png'), masks['hat'])
                 save(layer, OUT / f'{item_id}.png')
                 continue
             v = load(SRC / f'{item_id}.png')
