@@ -8,7 +8,7 @@ last_result = None
 
 # 장비: 가진 장비 id, 슬롯별 장착 id
 owned = set(items.ITEMS)              # 테스트용: 장비 전부 보유 (원래 set(items.DEFAULT_EQUIP.values()))
-equipped = dict(items.DEFAULT_EQUIP)
+equipped = dict(items.DEFAULT_EQUIP, pillow='pillow_nightmare')   # 테스트용: 악몽 베개 장착 (원래 dict(items.DEFAULT_EQUIP))
 # 스킬: 해금한 스킬 id, A·S 칸에 장착한 스킬 (None = 비어 있음)
 skills_unlocked = set()
 skill_slots = [None] * items.SKILL_SLOTS
