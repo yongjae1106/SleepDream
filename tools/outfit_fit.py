@@ -115,7 +115,20 @@ def navy_to_outfit(o, lab):
             near = dilate(lab == k, 2) & todo
             lab[near] = k
             todo &= ~near
+    # 베개·줄무늬의 흰색이 몸으로 잡힌 것도 (바로 옆 6px 안만: 눈 흰자 등은 멀어서 그대로)
+    white = np.zeros(lab.shape, bool)
+    for c in OUTFIT_WHITE:
+        white |= np.all(o[..., :3] == c, axis=-1)
+    todo = white & (lab == 0)
+    for _ in range(3):
+        for k in (3, 2):
+            near = dilate(lab == k, 2) & todo
+            lab[near] = k
+            todo &= ~near
     return lab
+
+
+OUTFIT_WHITE = [(215, 211, 209), (226, 227, 229), (243, 232, 221)]    # 베개 바탕·잠옷 줄무늬 흰색
 
 
 def force_skin(o, lab):
@@ -410,7 +423,6 @@ SWAP = {
 }
 # 무늬: 2px 도트 격자에서 이 간격으로 듬성듬성 (색, 놓을 수 있는 원본 역할)
 DOTS = {
-    'pj_starry': ((246, 208, 96), ('base', 'mid', 'stripe', 'stripe_shade'), 11),
     'pj_wool': ((255, 250, 238), ('base', 'mid'), 9),
     'pillow_buckwheat': ((150, 104, 62), ('hi', 'base'), 7),
     'pillow_cloud': ((255, 255, 255), ('hi', 'base'), 8),
@@ -445,7 +457,49 @@ def swap_part(orig, m, item_id, roles, body):
         ly, lx = (ys - py) // 2, (xs - px) // 2
         pick = ((lx * 5 + ly * 3) % step == 0) & ((ly * 2 + lx) % 3 == 0)
         layer[ys[pick], xs[pick], :3] = col
+    ai_stars = SRC / f'{item_id}_stars.png'               # tools/outfit_full.py stars: AI 가 그린 별 (옷에 붙어 다님)
+    if ai_stars.exists():
+        s = load(ai_stars)
+        sel = (s[..., 3] > 0) & m
+        layer[sel] = s[sel]
+    elif item_id == 'pj_starry':
+        starry_stars(layer, m, np.isin(role_of, ('base', 'mid', 'stripe', 'stripe_shade', 'shade')),
+                     np.isin(role_of, ('stripe', 'stripe_shade')))
     return layer
+
+
+STAR_BIG = [(255, 236, 150), (238, 190, 84)]     # 큰 별: 가운데, 십자 팔
+STAR_SMALL = (246, 208, 96)
+STAR_GAP = 5            # 줄무늬를 따라 별 간격 (2px 도트)
+
+
+def starry_stars(layer, m, ok_role, stripe):
+    """별밤 잠옷 별 무늬: 원본 잠옷의 줄무늬 위에, 줄무늬 위쪽 끝에서부터 STAR_GAP 도트마다 놓는다.
+    줄무늬는 원본 그림에서 옷 주름을 따라 그려져 있어 팔다리와 함께 움직인다 -> 별도 옷에 붙어 다닌다
+    (화면 위치로 찍으면 1도트만 움직여도 별이 생겼다 사라진다). 이웃 줄무늬는 시작을 엇갈리게, 큰 별(십자)과 작은 별(점)을 번갈아."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from scipy_free import components
+    py, px = PHASE
+    for (x, y, w, h) in cells():
+        mc = m[y:y + h, x:x + w][py::2, px::2]
+        okc = (ok_role[y:y + h, x:x + w] & m[y:y + h, x:x + w])[py::2, px::2]
+        st = stripe[y:y + h, x:x + w][py::2, px::2] & _e1(mc)
+        comps = [c for c in components(st) if len(c) >= 3]
+        comps.sort(key=lambda c: (c[:, 1].mean(), c[:, 0].min()))
+        n = 0
+        for k, comp in enumerate(comps):
+            order = comp[np.lexsort((comp[:, 1], comp[:, 0]))]    # 위에서 아래로
+            for i in range(1 + (k % 2) * 2, len(order), STAR_GAP):
+                ly, lx = order[i]
+                big = n % 2 == 0
+                pts = [(0, 0, STAR_BIG[0])] + [(dy, dx, STAR_BIG[1]) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                if not big or not all(0 <= ly + dy < mc.shape[0] and 0 <= lx + dx < mc.shape[1] and okc[ly + dy, lx + dx]
+                                      for dy, dx, _ in pts):
+                    pts = [(0, 0, STAR_SMALL)]
+                for dy, dx, c in pts:
+                    Y, X = y + py + (ly + dy) * 2, x + px + (lx + dx) * 2
+                    layer[Y:Y + 2, X:X + 2, :3] = c
+                n += 1
 
 
 AI_SHAPE = {'pillow_cloud'}      # 모양까지 AI 가 그린 장비 (구름 베개)

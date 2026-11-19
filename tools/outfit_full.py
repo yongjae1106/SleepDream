@@ -163,8 +163,48 @@ def main(name):
     print(name, '구름 색', [hexc(c) for c in new], '픽셀', int(mask.sum()))
 
 
+def stars(name):
+    """무늬만 AI 에서: 캐릭터 전체 생성본(full_gen)의 금색 별 픽셀 중 원본 잠옷 자리 안쪽만 -> parts_ai/<이름>_stars.png
+    (AI 는 한 줄 안에서 무늬를 프레임마다 같은 자리에 그린다 -> 별이 옷에 붙어 다닌다. 옷 모양은 원본 팔레트 교체 그대로)"""
+    import outfit_fit as of
+    full = sheet_from_full(name)
+    orig = of.load(of.ORIG)
+    label = of.segment(orig)
+    pj = label == 2
+    r, g, b = (full[..., c].astype(int) for c in range(3))
+    gold = (full[..., 3] > 0) & (r > 170) & (g > 130) & (r - b > 70) & (g - b > 40)
+    keep = gold & pj
+    # 도트 정리: 격자에 맞추며 쪼개진 별을 AI 가 놓은 자리(덩어리 중심)에 깔끔한 모양으로
+    #   큰 덩어리(3도트 이상) = 십자 반짝이(가운데 밝은 금색 + 팔 금색), 작은 것 = 점 하나
+    from scipy_free import components
+    py, px = of.PHASE
+    layer = np.zeros_like(full)
+    n_big = n_small = 0
+    for (x, y, w, h) in of.cells():
+        P = pj[y:y + h, x:x + w][py::2, px::2]
+        for comp in components(keep[y:y + h, x:x + w]):       # 크기는 시트 해상도에서 잰다 (격자 경계에 걸려도 일정하게)
+            cy = int(round((comp[:, 0].mean() - py - 0.5) / 2))
+            cx = int(round((comp[:, 1].mean() - px - 0.5) / 2))
+            if True:                                          # 모든 별을 같은 십자로 (크기로 나누면 경계의 별이 프레임마다 바뀜)
+                pts = [(0, 0, (255, 236, 150))] + [(dy, dx, (238, 190, 84)) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                n_big += 1
+            else:
+                pts = [(0, 0, (246, 208, 96))]
+                n_small += 1
+            for dy, dx, c in pts:
+                yy, xx = cy + dy, cx + dx
+                if 0 <= yy < P.shape[0] and 0 <= xx < P.shape[1] and P[yy, xx]:
+                    Y, X = y + py + yy * 2, x + px + xx * 2
+                    layer[Y:Y + 2, X:X + 2, :3] = c
+                    layer[Y:Y + 2, X:X + 2, 3] = 255
+    Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
+    print(name, '큰 별', n_big, '작은 별', n_small)
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'own':                    # python tools/outfit_full.py own pillow_cloud
+    if sys.argv[1] == 'stars':                  # python tools/outfit_full.py stars pj_starry
+        stars(sys.argv[2])
+    elif sys.argv[1] == 'own':                    # python tools/outfit_full.py own pillow_cloud
         name = sys.argv[2]
         Image.fromarray(build_own_pitch(name)).save(op.OUT / f'{name}.png')
         from dotify import dotify
