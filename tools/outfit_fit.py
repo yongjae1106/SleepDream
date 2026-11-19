@@ -532,6 +532,11 @@ BEHIND = {'pillow_nightmare'}        # 아주 큰 베개: 캐릭터 뒤에 그�
 def ai_shape(orig, m, opaque, swapped, v, hat, item_id, pj=None):
     """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
     원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
+    if item_id in BEHIND:                              # pxl 로 다 만든 베개(tools/nightmare_pxl.py)를 그대로: 캐릭터 뒤라 자르거나 메울 곳이 없다
+        layer = np.zeros_like(orig)
+        sel = v[..., 3] > 0
+        layer[sel] = v[sel]
+        return layer
     ai = v[..., 3] > 0
     r, b = v[..., 0].astype(np.int16), v[..., 2].astype(np.int16)
     if item_id == 'pillow_cloud':

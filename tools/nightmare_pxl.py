@@ -1,0 +1,107 @@
+"""악몽 베개: AI 가 그린 깔끔한 베개 스프라이트 한 장을, 줄이거나 돌리지 않고 프레임마다 원래 베개 자리에 놓는다.
+
+    python tools/nightmare_pxl.py   (sprite-gen 패키지, pxl 스킬 ~/.claude/skills/pxl-pixel-art 은 lint 에만)
+    그다음 python tools/outfit_fit.py  (캐릭터 뒤에 그린다: objects/sprite_sheet.OUTFIT_BEHIND)
+
+왜 이렇게:
+- 프레임마다 AI 가 따로 그린 베개를 정리하면 31 프레임이 제각각 깨진다 -> 한 장을 모든 프레임에.
+- 그림을 줄이면(62 -> 48 도트) 색이 섞여 뭉개지고, 15·30도처럼 돌리면 픽셀을 다시 찍어 선이 투박해진다
+  -> AI 그림을 자기 도트 격자에 맞춰 1도트 = 1도트로 옮기고, 돌리지 않는다 (촉수 달린 그림자 덩어리라 방향이 크게 상관없다).
+1. 원본: resource/concept/nightmare_master/m2.png (AI, 약 60 도트) -> 자기 격자에 맞춤 -> 팔레트 잠금(dotify, sprite-gen recolor)
+2. 원래 흰 베개의 프레임별 중심(손에 가려진 곳 포함)에 2배로 놓는다. 칸(170px) 밖으로 나가면 칸 안으로 당긴다.
+3. pxl lint 로 외톨이 픽셀·계단 현상 검사 (pxl/master.px.js)
+-> resource/player/parts_ai/pillow_nightmare_dot.png
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path.home() / '.claude' / 'skills' / 'sprite-gen'))
+import outfit_fit as of  # noqa: E402
+from dotify import dotify  # noqa: E402
+
+PXL = Path.home() / '.claude' / 'skills' / 'pxl-pixel-art' / 'bin' / 'pxl.js'
+WORK = ROOT / 'resource' / 'sprites' / 'player' / 'parts' / 'pillow_nightmare' / 'pxl'
+MASTER = ROOT / 'resource' / 'concept' / 'nightmare_master' / 'm2.png'
+OUT = ROOT / 'resource' / 'player' / 'parts_ai' / 'pillow_nightmare_dot.png'
+COLORS = 12             # 팔레트 잠금 색 수
+CELL = 170
+
+
+def master():
+    """AI 그림 -> 자기 도트 격자에 맞춰 1도트 = 1px -> 팔레트 잠금"""
+    from sprite_gen.frames import extract as ex
+    m = Image.open(MASTER).convert('RGBA')
+    p = [v for v in ex.estimate_pixel_grid_runlen(m) if v > 4]
+    pitch = (float(np.mean(p)),) * 2
+    snapped = np.asarray(ex.grid_snap_downscale(m, pitch, phase=ex._best_phase(m, pitch)).convert('RGBA')).copy()
+    snapped[..., 3] = np.where(snapped[..., 3] >= 128, 255, 0)
+    snapped[snapped[..., 3] == 0] = 0
+    ys, xs = np.nonzero(snapped[..., 3])
+    snapped = snapped[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    WORK.mkdir(parents=True, exist_ok=True)
+    raw = WORK / 'master_raw.png'
+    Image.fromarray(snapped).save(raw)
+    locked = dotify(raw, COLORS)                       # -> master_raw_dot.png
+    final = WORK / 'master.png'
+    locked.replace(final)
+    return np.asarray(Image.open(final).convert('RGBA'))
+
+
+def lint():
+    (WORK / 'master.px.js').write_text(
+        '// 악몽 베개 원본 스프라이트 검사용 (tools/nightmare_pxl.py)\n'
+        'sprite("master", image("master.png", 0, 0, { palette: false }))\n', encoding='utf-8')
+    r = subprocess.run(['node', str(PXL), 'lint', 'master.px.js', '--no-preview'], cwd=WORK, capture_output=True,
+                       text=True, encoding='utf-8', errors='replace')
+    print(r.stdout.strip()[-800:])
+
+
+def poses():
+    """원래 흰 베개(손에 가려진 곳 포함)의 칸 안 중심(px)"""
+    orig = of.load(of.ORIG)
+    lab = of.segment(orig)
+    pil, hand = lab == 3, of.skin_mask(orig)
+    lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
+    res = []
+    for st, v in lay.items():
+        for (x, y, w, h) in v['cells']:
+            P, H = pil[y:y + h, x:x + w], hand[y:y + h, x:x + w]
+            reg = of.fill_holes(P | (H & of.dilate(P, 6)))
+            ys, xs = np.nonzero(reg)
+            if len(ys) >= 40:
+                res.append((x, y, xs.mean(), ys.mean()))
+    return res
+
+
+def main():
+    s = master()
+    print('master', s.shape[1], 'x', s.shape[0], '도트')
+    lint()
+    big = np.repeat(np.repeat(s, 2, 0), 2, 1)
+    bh, bw = big.shape[:2]
+    ys, xs = np.nonzero(s[..., 3] > 0)
+    my, mx = (ys.mean() + 0.5) * 2, (xs.mean() + 0.5) * 2      # 몸통 무게중심 (2배 좌표)
+    sheet = np.asarray(Image.open(of.ORIG).convert('RGBA'))
+    out = np.zeros_like(sheet)
+    py, px = of.PHASE
+    for x, y, cx, cy in poses():
+        ox = int(round((cx - mx - px) / 2)) * 2 + px
+        oy = int(round((cy - my - py) / 2)) * 2 + py
+        ox = min(max(ox, px), CELL - bw)                       # 칸 밖으로 나가면 안으로 당긴다
+        oy = min(max(oy, py), CELL - bh)
+        dst = out[y + oy:y + oy + bh, x + ox:x + ox + bw]
+        sel = big[:dst.shape[0], :dst.shape[1], 3] > 0
+        dst[sel] = big[:dst.shape[0], :dst.shape[1]][sel]
+    Image.fromarray(out).save(OUT)
+    print('->', OUT)
+
+
+if __name__ == '__main__':
+    main()
