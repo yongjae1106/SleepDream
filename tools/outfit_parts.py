@@ -155,7 +155,7 @@ def gen(names, states, workers=4):
 
 # ---------------- 조립 ----------------
 KEY = (255, 0, 255)
-PURPLE_ITEMS = {'pillow_nightmare', 'pj_starry'}
+PURPLE_ITEMS = {'pillow_nightmare', 'pj_starry', 'pillow_monster'}
 KEY_DIST = 150
 
 
@@ -178,6 +178,7 @@ def drop_key(im, dark=True):
     return Image.fromarray(a)
 
 
+NEAR_REACH = {'pillow_nightmare': 40, 'pillow_monster': 18}   # 원래 베개 자리에서 이만큼(px)까지 장비로 본다 (큰 베개)
 MIN_SPECK = 12          # 이보다 작은 외딴 점(화면 px)은 생성 잡음으로 보고 지운다
 
 
@@ -200,7 +201,7 @@ def clean_layer(a, name):
         for _ in range(2):                       # 가는 줄무늬(잠옷)는 깎아 낸다
             thin = thin | np.roll(thin, 1, 0) | np.roll(thin, -1, 0) | np.roll(thin, 1, 1) | np.roll(thin, -1, 1)
         near = ~thin
-        for _ in range(12):
+        for _ in range(NEAR_REACH.get(name, 12)):
             near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
         for comp in components(a[..., 3] > 0):
             if not near[comp[:, 0], comp[:, 1]].any():

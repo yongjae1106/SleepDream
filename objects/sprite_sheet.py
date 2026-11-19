@@ -118,6 +118,7 @@ def _image(path):
 
 
 OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hat_')   # 그리는 순서 (베개 레이어는 원본에서 보이던 부분만)
+OUTFIT_BEHIND = {'pillow_nightmare'}                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
 
 
 def load_outfit(name, outfit):
@@ -126,7 +127,8 @@ def load_outfit(name, outfit):
     if key not in _cache:
         base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts')
         names = list(outfit) + ['body']
-        ordered = sorted(names, key=lambda i: [i.startswith(p) for p in OUTFIT_ORDER].index(True))
+        ordered = sorted(names, key=lambda i: -1 if i in OUTFIT_BEHIND else
+                         [i.startswith(p) for p in OUTFIT_ORDER].index(True))
         paths = [os.path.join(base_dir, i + '.png') for i in ordered]
         # 반짝이는 무늬가 있는 장비(별밤 잠옷): parts/<id>_stars.json 이 있으면 그 레이어 다음에 반짝임을 겹친다
         sparkle = None

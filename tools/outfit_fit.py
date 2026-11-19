@@ -418,6 +418,8 @@ SWAP = {
                          'line': (106, 68, 42), 'ink': (58, 34, 20)},
     'pillow_cloud': {'hi': (214, 236, 254), 'base': (190, 222, 250), 'shade': (160, 200, 242), 'dark': (120, 164, 224),
                      'line': (66, 102, 170), 'ink': (34, 54, 104)},
+    'pillow_monster': {'hi': (110, 74, 150), 'base': (96, 62, 134), 'shade': (78, 48, 114), 'dark': (60, 36, 92),
+                       'line': (38, 20, 60), 'ink': (16, 8, 28)},     # 실제 그림은 AI (AI_SHAPE), 이건 틀만
     'pillow_nightmare': {'hi': (110, 74, 150), 'base': (96, 62, 134), 'shade': (78, 48, 114), 'dark': (60, 36, 92),
                          'line': (38, 20, 60), 'ink': (16, 8, 28)},
 }
@@ -502,8 +504,8 @@ def starry_stars(layer, m, ok_role, stripe):
                 n += 1
 
 
-AI_SHAPE = {'pillow_cloud'}      # 모양까지 AI 가 그린 장비 (구름 베개)
-AI_REACH = 12                    # AI 그림이 원본 부위 밖 빈 곳으로 나가도 되는 거리 (px)
+AI_SHAPE = {'pillow_cloud', 'pillow_nightmare', 'pillow_monster'}   # 모양까지 AI 가 그린 장비
+AI_REACH = {'pillow_cloud': 12, 'pillow_nightmare': 40, 'pillow_monster': 18}   # 원본 부위 밖 빈 곳으로 나가도 되는 거리 (px)
 
 
 def open_outside(solid):
@@ -523,21 +525,33 @@ def open_outside(solid):
     return out
 
 
-def ai_shape(orig, m, opaque, swapped, v, hat):
+OVER_PJ = {'pillow_monster'}         # 원래보다 조금 큰 베개: 잠옷(몸통) 앞에도 그린다 (얼굴·머리·손 위는 지움)
+BEHIND = {'pillow_nightmare'}        # 아주 큰 베개: 캐릭터 뒤에 그린다 (objects/sprite_sheet.OUTFIT_BEHIND) -> 어디든 남겨도 몸·팔·손이 앞에 온다
+
+
+def ai_shape(orig, m, opaque, swapped, v, hat, item_id, pj=None):
     """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
     원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
     ai = v[..., 3] > 0
     r, b = v[..., 0].astype(np.int16), v[..., 2].astype(np.int16)
-    ai &= b >= r - 8                                  # 구름은 흰색·파랑뿐: AI 가 같이 그린 분홍 손·마젠타 잔여는 뺀다
+    if item_id == 'pillow_cloud':
+        ai &= b >= r - 8                              # 구름은 흰색·파랑뿐: AI 가 같이 그린 분홍 손·마젠타 잔여는 뺀다
     # 원본 베개 자리 + 근처 빈 배경 + 원본 모자 자리(모자 레이어가 위에 그려져서 가려진다 -> 구름 윗테두리가 잘리지 않게)
-    keep = ai & (m | ((~opaque | hat) & dilate(m, AI_REACH)))
+    allow = ~opaque | hat
+    if item_id in BEHIND:
+        allow = np.ones_like(opaque)
+    elif item_id in OVER_PJ and pj is not None:
+        allow = allow | (pj & ~dilate(skin_mask(orig), 2))
+    keep = ai & (m | (allow & dilate(m, AI_REACH[item_id])))
     layer = np.zeros_like(orig)
     layer[keep] = v[keep]
     # 원래 베개 자리인데 비어 있고, 구름이나 팔·몸에 둘러싸인 곳 -> 가장 가까운 AI 구름 색으로
     #   (좁은 통로(4px 이하)로만 바깥과 이어진 틈도 구멍으로 본다: 팔 안쪽 삼각형 틈 등)
     solid = keep | (opaque & ~m)
     hole = m & ~keep & (fill_holes(solid) | ~open_outside(solid))
-    bright = keep & (lum(v[..., :3]) > 150)            # 진한 테두리 색이 아니라 구름 몸통 색으로
+    lv = lum(v[..., :3])
+    cut = min(150, np.percentile(lv[keep], 40)) if keep.any() else 150
+    bright = keep & (lv > cut)                         # 진한 테두리 색이 아니라 몸통 색으로 (어두운 베개는 비율로)
     col, have = fill_nearest(layer, bright, hole)
     fix = hole & have
     layer[fix] = col[fix]
@@ -611,7 +625,7 @@ def main():
                     nightmare_eye(layer, m)
                 if item_id in AI_SHAPE:
                     dot = SRC / f'{item_id}_dot.png'          # tools/dotify.py 로 진짜 도트(몇 색)로 정리한 AI 그림
-                    layer = ai_shape(orig, m, opaque, layer, load(dot if dot.exists() else SRC / f'{item_id}.png'), masks['hat'])
+                    layer = ai_shape(orig, m, opaque, layer, load(dot if dot.exists() else SRC / f'{item_id}.png'), masks['hat'], item_id, masks['pj'])
                 save(layer, OUT / f'{item_id}.png')
                 continue
             v = load(SRC / f'{item_id}.png')

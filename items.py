@@ -33,6 +33,8 @@ ITEMS = {
                          'stats': {'atk': 3}},
     'pillow_cloud': {'slot': 'pillow', 'name': '구름 베개', 'rarity': 'rare', 'desc': '3타 마무리 대미지 +50%',
                      'stats': {'finisher_mul': 1.5}},
+    'pillow_monster': {'slot': 'pillow', 'name': '괴물 베개', 'rarity': 'rare', 'desc': '공격력 +5',
+                       'stats': {'atk': 5}},
     'pillow_nightmare': {'slot': 'pillow', 'name': '악몽 베개', 'rarity': 'epic', 'desc': '공격력 +7, 악몽 게이지 +30% 빨리',
                          'stats': {'atk': 7, 'nightmare_mul': 1.3}},
 }

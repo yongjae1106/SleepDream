@@ -59,6 +59,9 @@ def sheet_from_full(name):
     return op.align_layer(out, 'body')
 
 
+DOT_COLORS = {'pillow_nightmare': 14, 'pillow_monster': 8}   # 팔레트 잠금 색 수 (보라·검정·진홍·자홍·흰 이빨 등)
+
+
 def build_own_pitch(name):
     """마스크된 장비 줄(raw_gen, 장비 외에는 마젠타)을 '장비 자기 도트 크기'로 격자에 맞춰 1도트 = 시트 2px 로 놓는다.
     AI 가 원본 줄과 다른 도트 크기로 그리면 원본 격자로 자를 때 도트가 쪼개져 하이라이트·돌기가 뭉개지므로."""
@@ -69,12 +72,17 @@ def build_own_pitch(name):
     out = np.zeros((lay['sheet_h'], lay['sheet_w'], 4), np.uint8)
     for s in op.STATES:
         m = maps[s]
-        im = op.drop_key(load(op.PARTS / name / 'raw_gen' / f'{s}.png'))
+        im = op.drop_key(load(op.PARTS / name / 'raw_gen' / f'{s}.png'), dark=name not in op.PURPLE_ITEMS)
         k = im.width / m['size'][0]
-        pc = ex.estimate_pixel_grid_runlen(im)
-        pc = max(pc) if max(pc) > 2 else ex.estimate_pixel_grid_runlen(load(op.PARTS / name / 'full_gen' / f'{s}.png'))[0]
-        if pc <= 2:
-            pc = m['pitch'] * k
+        # 도트 크기: 캐릭터 전체 생성본(full_gen)에서 잰다 (마스크 그림은 마젠타 면이 커서 자주 틀리게 잰다: 3px 등)
+        #   마스크는 full_gen 을 같은 크기로 고친 것이라 도트 크기도 같다
+        fg = ex.estimate_pixel_grid_runlen(load(op.PARTS / name / 'full_gen' / f'{s}.png'))
+        fg = [v for v in fg if v > 4]
+        if fg:
+            pc = float(np.mean(fg))
+        else:
+            mk = [v for v in ex.estimate_pixel_grid_runlen(im) if v > 4]
+            pc = float(np.mean(mk)) if mk else m['pitch'] * k
         phase = ex._best_phase(im, (pc, pc))
         C = np.asarray(ex.grid_snap_downscale(im, (pc, pc), phase=phase).convert('RGBA')).copy()
         C[C[..., 3] < 128] = 0
@@ -368,6 +376,6 @@ if __name__ == '__main__':
         name = sys.argv[2]
         Image.fromarray(build_own_pitch(name)).save(op.OUT / f'{name}.png')
         from dotify import dotify
-        dotify(op.OUT / f'{name}.png', 6)
+        dotify(op.OUT / f'{name}.png', DOT_COLORS.get(name, 6))
     else:
         main(sys.argv[1])
