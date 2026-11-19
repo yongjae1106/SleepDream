@@ -66,15 +66,31 @@ def lint():
     print(r.stdout.strip()[-800:])
 
 
+BACK_STATES = {'idle', 'run'}   # 이 동작에서는 베개를 등 뒤에 매단 것처럼 (사용자 지시)
+BACK_DX, BACK_DY = -6, -4       # 등 뒤 기준: 상의 등 쪽 가장자리·상의 가운데 높이에서 이만큼 (px)
+
+
+def back_point(pj):
+    """상의(잠옷 위쪽 45%)의 등 쪽 가장자리(오른쪽을 볼 때 왼쪽)와 상의 가운데 높이"""
+    ys, xs = np.nonzero(pj)
+    top, bot = ys.min(), ys.max()
+    shirt = ys <= top + 0.45 * (bot - top)
+    return np.percentile(xs[shirt], 10) + BACK_DX, ys[shirt].mean() + BACK_DY
+
+
 def poses():
-    """원래 흰 베개(손에 가려진 곳 포함)의 칸 안 중심(px)"""
+    """베개 중심(칸 안 px): 대기·달리기는 등 뒤, 나머지는 원래 흰 베개(손에 가려진 곳 포함)의 중심"""
     orig = of.load(of.ORIG)
     lab = of.segment(orig)
-    pil, hand = lab == 3, of.skin_mask(orig)
+    pil, hand, pjm = lab == 3, of.skin_mask(orig), lab == 2
     lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
     res = []
     for st, v in lay.items():
         for (x, y, w, h) in v['cells']:
+            if st in BACK_STATES:
+                bx, by = back_point(pjm[y:y + h, x:x + w])
+                res.append((x, y, bx, by))
+                continue
             P, H = pil[y:y + h, x:x + w], hand[y:y + h, x:x + w]
             reg = of.fill_holes(P | (H & of.dilate(P, 6)))
             ys, xs = np.nonzero(reg)

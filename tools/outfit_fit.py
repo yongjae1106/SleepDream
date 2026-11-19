@@ -602,6 +602,34 @@ def nightmare_eye(layer, m):
                 layer[Y:Y + 2, X:X + 2, 3] = 255
 
 
+BACK_STATES = ('idle', 'run')    # 악몽 베개를 등 뒤에 매다는 동작 (tools/nightmare_pxl.BACK_STATES)
+PJ_BASE = {'pj_stripe': (170, 195, 224)}
+CLOSE_R = 8                      # 몸 실루엣의 오목한 틈을 메울 반지름 (px)   # 기본 잠옷 바탕색 (나머지는 SWAP[id]['base'])
+
+
+def patch_back_holes(orig, label):
+    """원래 흰 베개가 몸 앞(팔 밑)에 있던 자리는 몸·잠옷 레이어에 구멍으로 남는다. 다른 베개는 그 위를 덮지만,
+    악몽 베개는 대기·달리기에서 등 뒤에 매달아서 구멍이 보인다 -> 몸 실루엣 안쪽 구멍을 잠옷마다 바탕색으로 채운다."""
+    lay = json.loads(LAYOUT.read_text(encoding='utf-8'))['states']
+    hole = np.zeros(label.shape, bool)
+    for st in BACK_STATES:
+        for (x, y, w, h) in lay[st]['cells']:
+            lab = label[y:y + h, x:x + w]
+            person = (lab == 0) | (lab == 1) | (lab == 2)
+            closed = ~dilate(~dilate(person, CLOSE_R), CLOSE_R)   # 실루엣을 부풀렸다 줄여 오목한 틈(팔과 몸 사이)까지
+            inside = (fill_holes(person) | closed) & ~person & (lab == 3)
+            hole[y:y + h, x:x + w] = inside
+    for item_id, it in items.ITEMS.items():
+        if it['slot'] != 'pj':
+            continue
+        path = OUT / f'{item_id}.png'
+        a = np.array(Image.open(path).convert('RGBA'))
+        col = PJ_BASE.get(item_id) or SWAP[item_id]['base']
+        a[hole, :3] = col
+        a[hole, 3] = 255
+        save(a, path)
+
+
 def main():
     orig = load(ORIG)
     opaque = orig[..., 3] > 0
@@ -655,6 +683,7 @@ def main():
                 L[extra] = vc[extra]
             del v
         save(layer, OUT / f'{item_id}.png')
+    patch_back_holes(orig, label)
     print('fit:', {s: int(m.sum()) for s, m in masks.items()}, 'body', int((label == 0).sum()))
 
 
