@@ -87,7 +87,10 @@ class LayeredSheet(SpriteSheet):
         for lx, ly, sid, twinkle in rows[index]:
             if not twinkle:
                 continue
-            i = (int(t * fx.fps) + sid * TWINKLE_OFFSET) % n
+            if twinkle == 2:            # 공격 소매: 0.3 초라 박자를 따르면 꺼진 구간에 걸린다 -> 공격 프레임에 맞춰 번쩍
+                i = SWING_FRAMES[min(index, len(SWING_FRAMES) - 1)]
+            else:
+                i = (int(t * fx.fps) + sid * TWINKLE_OFFSET) % n
             fx_x, fx_y = fx.frames[i]
             X = sx + (w / 2 - lx if flip else lx - w / 2)
             Y = sy + h / 2 - ly
@@ -96,6 +99,7 @@ class LayeredSheet(SpriteSheet):
 
 TWINKLE_SCALE = 2       # pixelfx 1px 도트 -> 게임 2px 도트
 TWINKLE_OFFSET = 7      # 별 id 마다 반짝임 박자를 이만큼(프레임) 어긋나게
+SWING_FRAMES = (6, 8, 9, 11)    # 공격 프레임별 소매 반짝임 프레임: 십자 -> 번쩍 -> 번쩍 -> 십자 (pajama_twinkle 8·9 = 번쩍)
 
 
 def _twinkle():

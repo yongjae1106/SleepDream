@@ -230,7 +230,7 @@ def stars(name):
                     Y, X = y + py + cy * 2, x + px + cx * 2
                     layer[Y:Y + 2, X:X + 2, :3] = STAR_SHAPE[0][2]
                     layer[Y:Y + 2, X:X + 2, 3] = 255
-                    row.append([px + cx * 2 + 1, py + cy * 2 + 1, SLEEVE_ID, 1])
+                    row.append([px + cx * 2 + 1, py + cy * 2 + 1, SLEEVE_ID, 2])   # 2 = 공격 프레임에 맞춰 늘 빛남
             out_frames.append(row)
         info[st] = out_frames
     Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
