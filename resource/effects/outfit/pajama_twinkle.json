@@ -1,0 +1,457 @@
+{
+ "frames": [
+  {
+   "filename": "pajama-twinkle 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 1",
+   "frame": {
+    "x": 11,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 2",
+   "frame": {
+    "x": 22,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 3",
+   "frame": {
+    "x": 33,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 4",
+   "frame": {
+    "x": 44,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 5",
+   "frame": {
+    "x": 0,
+    "y": 11,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 6",
+   "frame": {
+    "x": 11,
+    "y": 11,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 7",
+   "frame": {
+    "x": 22,
+    "y": 11,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 8",
+   "frame": {
+    "x": 33,
+    "y": 11,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 9",
+   "frame": {
+    "x": 44,
+    "y": 11,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 10",
+   "frame": {
+    "x": 0,
+    "y": 22,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 11",
+   "frame": {
+    "x": 11,
+    "y": 22,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 12",
+   "frame": {
+    "x": 22,
+    "y": 22,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 13",
+   "frame": {
+    "x": 33,
+    "y": 22,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 14",
+   "frame": {
+    "x": 44,
+    "y": 22,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 15",
+   "frame": {
+    "x": 0,
+    "y": 33,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 16",
+   "frame": {
+    "x": 11,
+    "y": 33,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 17",
+   "frame": {
+    "x": 22,
+    "y": 33,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  },
+  {
+   "filename": "pajama-twinkle 18",
+   "frame": {
+    "x": 33,
+    "y": 33,
+    "w": 11,
+    "h": 11
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 11,
+    "h": 11
+   },
+   "sourceSize": {
+    "w": 11,
+    "h": 11
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "pajama-twinkle.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 55,
+   "h": 44
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "pajama-twinkle",
+    "from": 0,
+    "to": 18,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "nature/pajama-twinkle",
+   "name": "Pajama twinkle",
+   "fps": 12,
+   "loop": true,
+   "frames": 19,
+   "frameSize": [
+    11,
+    11
+   ],
+   "pivot": [
+    5,
+    5
+   ],
+   "columns": 5
+  }
+ }
+}

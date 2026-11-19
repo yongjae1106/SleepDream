@@ -2,7 +2,7 @@
 import json
 import os
 
-from pico2d import load_image
+from pico2d import get_time, load_image
 
 import camera
 import config
@@ -57,16 +57,50 @@ class LayeredSheet(SpriteSheet):
     """같은 칸 배치의 이미지 여러 장을 겹쳐 그리는 시트 (주인공 장비 외형: 맨몸 + 잠옷 + 베개 + 모자).
     레이어는 tools/outfit_parts.py 가 AI 로 부위별로 그려 resource/player/parts/ 에 만든다."""
 
-    def __init__(self, json_path, layer_paths):
+    def __init__(self, json_path, layer_paths, sparkle=None):
         super().__init__(json_path)
         self.layers = [_image(p) for p in layer_paths]
         self.image = self.layers[0]
+        self.sparkle = sparkle          # (이 레이어 다음에 그린다, 별 자리 dict) — 별밤 잠옷 반짝임
 
     def draw(self, state, index, x, feet_y, face_dir=1, opacity=1.0):
-        for img in self.layers:
+        for k, img in enumerate(self.layers):
             self.image = img
             super().draw(state, index, x, feet_y, face_dir, opacity)
+            if self.sparkle and k == self.sparkle[0] and opacity >= 1.0:   # 대시 잔상(반투명)에는 없음
+                self.draw_sparkle(self.sparkle[1], state, index, x, feet_y, face_dir)
         self.image = self.layers[0]
+
+    def draw_sparkle(self, stars, state, index, x, feet_y, face_dir):
+        """잠옷 별 위에 pixelfx 반짝임(effects/outfit/pajama_twinkle)을 겹친다. 별마다 다른 박자, 같은 별은 프레임이
+        바뀌어도 이어진다 (별 id). 별 자리: tools/outfit_full.py stars 가 만든 parts/<잠옷>_stars.json"""
+        rows = stars.get(state)
+        if not rows or index >= len(rows):
+            return
+        fx = _twinkle()
+        _, _, w, h = self.states[state]['cells'][index]
+        sx = x - camera.offset
+        sy = feet_y - self.baseline + h / 2 - camera.offset_y
+        flip = face_dir != self.facing
+        n = len(fx.frames)
+        t = get_time()
+        for lx, ly, sid, twinkle in rows[index]:
+            if not twinkle:
+                continue
+            i = (int(t * fx.fps) + sid * TWINKLE_OFFSET) % n
+            fx_x, fx_y = fx.frames[i]
+            X = sx + (w / 2 - lx if flip else lx - w / 2)
+            Y = sy + h / 2 - ly
+            fx.image.clip_draw(fx_x, fx.sheet_h - fx_y - fx.h, fx.w, fx.h, X, Y, fx.w * TWINKLE_SCALE, fx.h * TWINKLE_SCALE)
+
+
+TWINKLE_SCALE = 2       # pixelfx 1px 도트 -> 게임 2px 도트
+TWINKLE_OFFSET = 7      # 별 id 마다 반짝임 박자를 이만큼(프레임) 어긋나게
+
+
+def _twinkle():
+    from objects.fx_sprite import load as load_fx
+    return load_fx('effects/outfit/pajama_twinkle')
 
 
 
@@ -90,5 +124,12 @@ def load_outfit(name, outfit):
         names = list(outfit) + ['body']
         ordered = sorted(names, key=lambda i: [i.startswith(p) for p in OUTFIT_ORDER].index(True))
         paths = [os.path.join(base_dir, i + '.png') for i in ordered]
-        _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths)
+        # 반짝이는 무늬가 있는 장비(별밤 잠옷): parts/<id>_stars.json 이 있으면 그 레이어 다음에 반짝임을 겹친다
+        sparkle = None
+        for k, i in enumerate(ordered):
+            stars_path = os.path.join(base_dir, i + '_stars.json')
+            if os.path.exists(stars_path):
+                with open(stars_path, encoding='utf-8') as f:
+                    sparkle = (k, json.load(f))
+        _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths, sparkle)
     return _cache[key]

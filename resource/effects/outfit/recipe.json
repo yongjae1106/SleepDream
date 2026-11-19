@@ -1,0 +1,8 @@
+{
+  "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596 + 직접 만든 효과 1종 (src/ 에 원본 보관)",
+  "how": "pixelfx 체크아웃의 src/fx/nature/pajama-twinkle.js 로 복사한 뒤 node tools/render.mjs nature/pajama-twinkle --sheet, records/nature/pajama-twinkle/pajama-twinkle.png/.json 을 pajama_twinkle.png/.json 으로 복사",
+  "sheets": {
+    "pajama_twinkle": {"effect": "nature/pajama-twinkle", "opts": {}}
+  },
+  "note": "별밤 잠옷(pj_starry) 별 위에 겹친다. 별 자리·반짝일 별은 resource/player/parts/pj_starry_stars.json (tools/outfit_full.py stars). 게임에서는 2배(nearest)로 그린다"
+}

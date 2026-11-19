@@ -235,6 +235,8 @@ def stars(name):
         info[st] = out_frames
     Image.fromarray(layer).save(op.OUT / f'{name}_stars.png')
     (op.OUT / f'{name}_stars.json').write_text(json.dumps(info), encoding='utf-8')
+    # 게임이 읽는 사본 (objects/sprite_sheet.load_outfit 이 반짝임을 겹칠 자리)
+    (ROOT / 'resource' / 'player' / 'parts' / f'{name}_stars.json').write_text(json.dumps(info), encoding='utf-8')
     print(name, '별', n_all, '몸통 중앙이라 뺌', n_cut)
 
 
