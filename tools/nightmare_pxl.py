@@ -78,6 +78,13 @@ def back_point(pj):
     return np.percentile(xs[shirt], 10) + BACK_DX, ys[shirt].mean() + BACK_DY
 
 
+def front_cut(pj):
+    """몸통 가운데 선(상의 가운데 x): 등에 맨 베개는 이보다 앞쪽(손 쪽)을 지운다 (사용자: 손 쪽은 아예 지워도 된다)"""
+    ys, xs = np.nonzero(pj)
+    top, bot = ys.min(), ys.max()
+    return int(np.median(xs[ys <= top + 0.45 * (bot - top)]))
+
+
 def poses():
     """베개 중심(칸 안 px): 대기·달리기는 등 뒤, 나머지는 원래 흰 베개(손에 가려진 곳 포함)의 중심"""
     orig = of.load(of.ORIG)
@@ -88,14 +95,15 @@ def poses():
     for st, v in lay.items():
         for (x, y, w, h) in v['cells']:
             if st in BACK_STATES:
-                bx, by = back_point(pjm[y:y + h, x:x + w])
-                res.append((x, y, bx, by))
+                pc = pjm[y:y + h, x:x + w]
+                bx, by = back_point(pc)
+                res.append((x, y, bx, by, front_cut(pc)))
                 continue
             P, H = pil[y:y + h, x:x + w], hand[y:y + h, x:x + w]
             reg = of.fill_holes(P | (H & of.dilate(P, 6)))
             ys, xs = np.nonzero(reg)
             if len(ys) >= 40:
-                res.append((x, y, xs.mean(), ys.mean()))
+                res.append((x, y, xs.mean(), ys.mean(), None))
     return res
 
 
@@ -110,7 +118,8 @@ def main():
     sheet = np.asarray(Image.open(of.ORIG).convert('RGBA'))
     out = np.zeros_like(sheet)
     py, px = of.PHASE
-    for x, y, cx, cy in poses():
+    from scipy_free import components
+    for x, y, cx, cy, cut in poses():
         ox = int(round((cx - mx - px) / 2)) * 2 + px
         oy = int(round((cy - my - py) / 2)) * 2 + py
         ox = min(max(ox, px), CELL - bw)                       # 칸 밖으로 나가면 안으로 당긴다
@@ -118,6 +127,12 @@ def main():
         dst = out[y + oy:y + oy + bh, x + ox:x + ox + bw]
         sel = big[:dst.shape[0], :dst.shape[1], 3] > 0
         dst[sel] = big[:dst.shape[0], :dst.shape[1]][sel]
+        if cut is not None:                                     # 등에 맨 베개: 몸통 가운데보다 앞(손 쪽)은 지운다
+            cell = out[y:y + CELL, x:x + CELL]
+            cell[:, cut:] = 0
+            for comp in components(cell[..., 3] > 0):           # 잘리고 남은 작은 조각(촉수 끝 등)도
+                if len(comp) < 24:
+                    cell[comp[:, 0], comp[:, 1]] = 0
     Image.fromarray(out).save(OUT)
     # 불씨 기준점: 상태 -> 프레임 -> [칸 안 x, y] (오른쪽을 볼 때 기준, 게임이 뒤집는다)
     lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
