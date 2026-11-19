@@ -57,11 +57,12 @@ class LayeredSheet(SpriteSheet):
     """같은 칸 배치의 이미지 여러 장을 겹쳐 그리는 시트 (주인공 장비 외형: 맨몸 + 잠옷 + 베개 + 모자).
     레이어는 tools/outfit_parts.py 가 AI 로 부위별로 그려 resource/player/parts/ 에 만든다."""
 
-    def __init__(self, json_path, layer_paths, sparkle=None):
+    def __init__(self, json_path, layer_paths, sparkle=None, aura=None):
         super().__init__(json_path)
         self.layers = [_image(p) for p in layer_paths]
         self.image = self.layers[0]
         self.sparkle = sparkle          # (이 레이어 다음에 그린다, 별 자리 dict) — 별밤 잠옷 반짝임
+        self.aura = aura                # 상태 -> 프레임 -> [x, y] — 악몽 베개 진홍 불씨 (캐릭터 앞에)
 
     def draw(self, state, index, x, feet_y, face_dir=1, opacity=1.0):
         for k, img in enumerate(self.layers):
@@ -70,6 +71,32 @@ class LayeredSheet(SpriteSheet):
             if self.sparkle and k == self.sparkle[0] and opacity >= 1.0:   # 대시 잔상(반투명)에는 없음
                 self.draw_sparkle(self.sparkle[1], state, index, x, feet_y, face_dir)
         self.image = self.layers[0]
+        if self.aura and opacity >= 1.0:
+            self.draw_aura(state, index, x, feet_y, face_dir)
+
+    def draw_aura(self, state, index, x, feet_y, face_dir):
+        """악몽 베개에서 피어오르는 진홍 불씨 (pixelfx fire/slime-embers 를 악몽 색으로, effects/outfit/nightmare_embers).
+        기준점: tools/nightmare_pxl.py 가 만든 parts/pillow_nightmare_fx.json (베개 등 뒤쪽, 오른쪽을 볼 때 기준)"""
+        rows = self.aura.get(state)
+        if not rows or index >= len(rows) or rows[index] is None:
+            return
+        fx = _embers()
+        lx, ly = rows[index]
+        _, _, w, h = self.states[state]['cells'][index]
+        sx = x - camera.offset
+        sy = feet_y - self.baseline + h / 2 - camera.offset_y
+        face = -1 if face_dir != self.facing else 1
+        ax = sx + face * (lx - w / 2)                     # 기준점(불씨 원점)의 화면 좌표
+        ay = sy + h / 2 - ly
+        k = TWINKLE_SCALE
+        cx = ax + face * (fx.w / 2 - fx.pivot[0]) * k     # 프레임 중심 (원점이 기준점에 오도록)
+        cy = ay + (fx.pivot[1] - fx.h / 2) * k
+        fx_x, fx_y = fx.frames[int(get_time() * fx.fps) % len(fx.frames)]
+        bottom = fx.sheet_h - fx_y - fx.h
+        if face > 0:
+            fx.image.clip_draw(fx_x, bottom, fx.w, fx.h, cx, cy, fx.w * k, fx.h * k)
+        else:
+            fx.image.clip_composite_draw(fx_x, bottom, fx.w, fx.h, 0, 'h', cx, cy, fx.w * k, fx.h * k)
 
     def draw_sparkle(self, stars, state, index, x, feet_y, face_dir):
         """잠옷 별 위에 pixelfx 반짝임(effects/outfit/pajama_twinkle)을 겹친다. 별마다 다른 박자, 같은 별은 프레임이
@@ -107,6 +134,11 @@ def _twinkle():
     return load_fx('effects/outfit/pajama_twinkle')
 
 
+def _embers():
+    from objects.fx_sprite import load as load_fx
+    return load_fx('effects/outfit/nightmare_embers')
+
+
 
 _images = {}
 
@@ -137,5 +169,12 @@ def load_outfit(name, outfit):
             if os.path.exists(stars_path):
                 with open(stars_path, encoding='utf-8') as f:
                     sparkle = (k, json.load(f))
-        _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths, sparkle)
+        # 이펙트가 붙는 장비(악몽 베개 불씨): parts/<id>_fx.json 이 있으면 캐릭터를 다 그린 뒤 겹친다
+        aura = None
+        for i in ordered:
+            fx_path = os.path.join(base_dir, i + '_fx.json')
+            if os.path.exists(fx_path):
+                with open(fx_path, encoding='utf-8') as f:
+                    aura = json.load(f)
+        _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths, sparkle, aura)
     return _cache[key]

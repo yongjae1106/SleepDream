@@ -1,8 +1,32 @@
 {
-  "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596 + 직접 만든 효과 1종 (src/ 에 원본 보관)",
-  "how": "pixelfx 체크아웃의 src/fx/nature/pajama-twinkle.js 로 복사한 뒤 node tools/render.mjs nature/pajama-twinkle --sheet, records/nature/pajama-twinkle/pajama-twinkle.png/.json 을 pajama_twinkle.png/.json 으로 복사",
-  "sheets": {
-    "pajama_twinkle": {"effect": "nature/pajama-twinkle", "opts": {}}
+ "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596 + 직접 만든 효과 1종 (src/ 에 원본 보관)",
+ "how": "pixelfx 체크아웃의 src/fx/nature/pajama-twinkle.js 로 복사한 뒤 node tools/render.mjs nature/pajama-twinkle --sheet, records/nature/pajama-twinkle/pajama-twinkle.png/.json 을 pajama_twinkle.png/.json 으로 복사 / nightmare_embers: node tools/render.mjs fire/slime-embers --sheet --opts <opts> -> records/fire/slime-embers/slime-embers.png/.json 을 nightmare_embers.png/.json 으로 (pixelfx 기존 효과, 색·크기만 바꿈)",
+ "sheets": {
+  "pajama_twinkle": {
+   "effect": "nature/pajama-twinkle",
+   "opts": {}
   },
-  "note": "별밤 잠옷(pj_starry) 별 위에 겹친다. 별 자리·반짝일 별은 resource/player/parts/pj_starry_stars.json (tools/outfit_full.py stars). 게임에서는 2배(nearest)로 그린다"
+  "nightmare_embers": {
+   "effect": "fire/slime-embers",
+   "opts": {
+    "palette": [
+     "#1a0516",
+     "#3a0a2a",
+     "#6a1036",
+     "#a0183c",
+     "#d42a40",
+     "#ff4a60",
+     "#ff8a9a",
+     "#ffd0d8"
+    ],
+    "halfWidth": 24,
+    "height": 30,
+    "count": 24,
+    "rise": 40,
+    "wind": -5,
+    "light": 1
+   }
+  }
+ },
+ "note": "별밤 잠옷(pj_starry) 별 위에 겹친다. 별 자리·반짝일 별은 resource/player/parts/pj_starry_stars.json (tools/outfit_full.py stars). 게임에서는 2배(nearest)로 그린다 / nightmare_embers: 악몽 베개(pillow_nightmare) 진홍 불씨, 자리는 resource/player/parts/pillow_nightmare_fx.json (tools/nightmare_pxl.py), 캐릭터 앞에 그린다"
 }

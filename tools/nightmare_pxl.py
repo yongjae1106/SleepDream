@@ -31,6 +31,9 @@ WORK = ROOT / 'resource' / 'sprites' / 'player' / 'parts' / 'pillow_nightmare' /
 MASTER = ROOT / 'resource' / 'concept' / 'nightmare_master' / 'm2.png'
 OUT = ROOT / 'resource' / 'player' / 'parts_ai' / 'pillow_nightmare_dot.png'
 COLORS = 12             # 팔레트 잠금 색 수
+FX_JSON = ROOT / 'resource' / 'player' / 'parts' / 'pillow_nightmare_fx.json'
+FX_BACK, FX_DOWN = 24, 34   # 불씨(effects/outfit/nightmare_embers) 기준점: 베개 가운데에서 등 뒤로 24px, 무게중심에서 아래로 34px
+                            #   (불씨가 나오는 둥근 영역이 베개 몸통을 덮고, 뒤로 흩날려 얼굴에 덜 겹치게)
 CELL = 170
 
 
@@ -100,7 +103,18 @@ def main():
         sel = big[:dst.shape[0], :dst.shape[1], 3] > 0
         dst[sel] = big[:dst.shape[0], :dst.shape[1]][sel]
     Image.fromarray(out).save(OUT)
-    print('->', OUT)
+    # 불씨 기준점: 상태 -> 프레임 -> [칸 안 x, y] (오른쪽을 볼 때 기준, 게임이 뒤집는다)
+    lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
+    fx = {}
+    for st, v in lay.items():
+        rows = []
+        for (x, y, w, h) in v['cells']:
+            a = out[y:y + h, x:x + w, 3] > 0
+            ys, xs = np.nonzero(a)
+            rows.append([int((xs.min() + xs.max()) / 2) - FX_BACK, int(ys.mean()) + FX_DOWN] if len(ys) else None)
+        fx[st] = rows
+    FX_JSON.write_text(json.dumps(fx), encoding='utf-8')
+    print('->', OUT, FX_JSON)
 
 
 if __name__ == '__main__':
