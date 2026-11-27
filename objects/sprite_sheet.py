@@ -150,7 +150,7 @@ def _image(path):
 
 
 OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hat_')   # 그리는 순서 (베개 레이어는 원본에서 보이던 부분만)
-OUTFIT_BEHIND = {'pillow_nightmare'}                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
+OUTFIT_BEHIND = {'pillow_nightmare', 'pillow_monster'}                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
 FREE_HAND = {'pillow_nightmare'}                    # 이 장비를 장착하면 대기·달리기에서 빈손 자세(몸 뒤에 매단다)
 
 

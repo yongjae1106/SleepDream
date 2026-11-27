@@ -525,8 +525,8 @@ def open_outside(solid):
     return out
 
 
-OVER_PJ = {'pillow_monster'}         # 원래보다 조금 큰 베개: 잠옷(몸통) 앞에도 그린다 (얼굴·머리·손 위는 지움)
-BEHIND = {'pillow_nightmare'}        # 아주 큰 베개: 캐릭터 뒤에 그린다 (objects/sprite_sheet.OUTFIT_BEHIND) -> 어디든 남겨도 몸·팔·손이 앞에 온다
+OVER_PJ = set()         # 원래보다 조금 큰 베개: 잠옷(몸통) 앞에도 그린다 (얼굴·머리·손 위는 지움)
+BEHIND = {'pillow_nightmare', 'pillow_monster'}        # 아주 큰 베개: 캐릭터 뒤에 그린다 (objects/sprite_sheet.OUTFIT_BEHIND) -> 어디든 남겨도 몸·팔·손이 앞에 온다
 
 
 def ai_shape(orig, m, opaque, swapped, v, hat, item_id, pj=None):

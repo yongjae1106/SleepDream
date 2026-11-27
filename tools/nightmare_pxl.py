@@ -1,6 +1,10 @@
-"""악몽 베개: AI 가 그린 깔끔한 베개 스프라이트 한 장을, 줄이거나 돌리지 않고 프레임마다 원래 베개 자리에 놓는다.
+"""악몽·괴물 베개: AI 가 그린 깔끔한 베개 스프라이트 한 장을, 줄이거나 돌리지 않고 프레임마다 원래 베개 자리에 놓는다.
 
-    python tools/nightmare_pxl.py   (sprite-gen 패키지, pxl 스킬 ~/.claude/skills/pxl-pixel-art 은 lint 에만)
+    python tools/nightmare_pxl.py [pillow_nightmare|pillow_monster]   (기본: 둘 다)
+    (sprite-gen 패키지, pxl 스킬 ~/.claude/skills/pxl-pixel-art 은 lint 에만)
+
+원본 그림 (2026-11-27, sprite-gen gen --provider codex): resource/concept/nightmare_codex3/d4.png(괴물), d5.png(악몽)
+  주인공과 나란히 같은 도트 크기로 그린 그림을 격자(13px)에 맞춰 베개만 떼어 냄 -> *_master_raw.png (이미 1도트 = 1px)
     그다음 python tools/outfit_fit.py  (캐릭터 뒤에 그린다: objects/sprite_sheet.OUTFIT_BEHIND)
 
 왜 이렇게:
@@ -27,27 +31,32 @@ import outfit_fit as of  # noqa: E402
 from dotify import dotify  # noqa: E402
 
 PXL = Path.home() / '.claude' / 'skills' / 'pxl-pixel-art' / 'bin' / 'pxl.js'
-WORK = ROOT / 'resource' / 'sprites' / 'player' / 'parts' / 'pillow_nightmare' / 'pxl'
-MASTER = ROOT / 'resource' / 'concept' / 'nightmare_master' / 'm2.png'
-OUT = ROOT / 'resource' / 'player' / 'parts_ai' / 'pillow_nightmare_dot.png'
+CONCEPT = ROOT / 'resource' / 'concept' / 'nightmare_codex3'
+CONFIG = {   # back: 대기·달리기에서 등에 매단다(빈손 자세), fx: 불씨 기준점(parts/<id>_fx.json)을 만든다
+    'pillow_nightmare': {'master': CONCEPT / 'pillow_nightmare_master_raw.png', 'back': True, 'fx': True},
+    'pillow_monster': {'master': CONCEPT / 'pillow_monster_master_raw.png', 'back': False, 'fx': False},
+}
 COLORS = 12             # 팔레트 잠금 색 수
-FX_JSON = ROOT / 'resource' / 'player' / 'parts' / 'pillow_nightmare_fx.json'
-FX_BACK, FX_DOWN = 24, 34   # 불씨(effects/outfit/nightmare_embers) 기준점: 베개 가운데에서 등 뒤로 24px, 무게중심에서 아래로 34px
+FX_BACK, FX_DOWN = 18, 24   # 불씨(effects/outfit/nightmare_embers) 기준점: 베개 가운데에서 등 뒤로 24px, 무게중심에서 아래로 34px
                             #   (불씨가 나오는 둥근 영역이 베개 몸통을 덮고, 뒤로 흩날려 얼굴에 덜 겹치게)
 CELL = 170
 
 
-def master():
-    """AI 그림 -> 자기 도트 격자에 맞춰 1도트 = 1px -> 팔레트 잠금"""
-    from sprite_gen.frames import extract as ex
-    m = Image.open(MASTER).convert('RGBA')
-    p = [v for v in ex.estimate_pixel_grid_runlen(m) if v > 4]
-    pitch = (float(np.mean(p)),) * 2
-    snapped = np.asarray(ex.grid_snap_downscale(m, pitch, phase=ex._best_phase(m, pitch)).convert('RGBA')).copy()
+def master(item):
+    """AI 그림 -> 자기 도트 격자에 맞춰 1도트 = 1px (이미 그렇다면 그대로) -> 팔레트 잠금"""
+    m = Image.open(CONFIG[item]['master']).convert('RGBA')
+    if max(m.size) > 256:
+        from sprite_gen.frames import extract as ex
+        p = [v for v in ex.estimate_pixel_grid_runlen(m) if v > 4]
+        pitch = (float(np.mean(p)),) * 2
+        snapped = np.asarray(ex.grid_snap_downscale(m, pitch, phase=ex._best_phase(m, pitch)).convert('RGBA')).copy()
+    else:
+        snapped = np.asarray(m).copy()
     snapped[..., 3] = np.where(snapped[..., 3] >= 128, 255, 0)
     snapped[snapped[..., 3] == 0] = 0
     ys, xs = np.nonzero(snapped[..., 3])
     snapped = snapped[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    WORK = work(item)
     WORK.mkdir(parents=True, exist_ok=True)
     raw = WORK / 'master_raw.png'
     Image.fromarray(snapped).save(raw)
@@ -57,7 +66,12 @@ def master():
     return np.asarray(Image.open(final).convert('RGBA'))
 
 
-def lint():
+def work(item):
+    return ROOT / 'resource' / 'sprites' / 'player' / 'parts' / item / 'pxl'
+
+
+def lint(item):
+    WORK = work(item)
     (WORK / 'master.px.js').write_text(
         '// 악몽 베개 원본 스프라이트 검사용 (tools/nightmare_pxl.py)\n'
         'sprite("master", image("master.png", 0, 0, { palette: false }))\n', encoding='utf-8')
@@ -89,8 +103,8 @@ def front_cut(pj):
     return int(np.median(xs[ys <= top + 0.45 * (bot - top)]))
 
 
-def poses():
-    """베개 중심(칸 안 px): 대기·달리기는 등 뒤, 나머지는 원래 흰 베개(손에 가려진 곳 포함)의 중심"""
+def poses(back=True):
+    """베개 중심(칸 안 px): back 이면 대기·달리기는 등 뒤, 나머지는 원래 흰 베개(손에 가려진 곳 포함)의 중심"""
     orig = of.load(of.ORIG)
     lab = of.segment(orig)
     pil, hand, pjm = lab == 3, of.skin_mask(orig), lab == 2
@@ -100,7 +114,7 @@ def poses():
     res = []
     for st, v in lay.items():
         for (x, y, w, h) in v['cells']:
-            if st in BACK_STATES:
+            if back and st in BACK_STATES:
                 pc = pj_back[y:y + h, x:x + w]          # 악몽 베개를 장착하면 대기·달리기는 빈손 자세
                 bx, by = back_point(pc)
                 k = len([r for r in res if r[5] == st])
@@ -115,10 +129,12 @@ def poses():
     return res
 
 
-def main():
-    s = master()
-    print('master', s.shape[1], 'x', s.shape[0], '도트')
-    lint()
+def main(item):
+    s = master(item)
+    print(item, 'master', s.shape[1], 'x', s.shape[0], '도트')
+    lint(item)
+    OUT = ROOT / 'resource' / 'player' / 'parts_ai' / f'{item}_dot.png'
+    FX_JSON = ROOT / 'resource' / 'player' / 'parts' / f'{item}_fx.json'
     big = np.repeat(np.repeat(s, 2, 0), 2, 1)
     bh, bw = big.shape[:2]
     ys, xs = np.nonzero(s[..., 3] > 0)
@@ -127,7 +143,7 @@ def main():
     out = np.zeros_like(sheet)
     py, px = of.PHASE
     from scipy_free import components
-    for x, y, cx, cy, cut, _, bdx, bdy in poses():
+    for x, y, cx, cy, cut, _, bdx, bdy in poses(CONFIG[item]['back']):
         ox = int(round((cx - mx - px) / 2)) * 2 + px
         oy = int(round((cy - my - py) / 2)) * 2 + py
         ox = min(max(ox, px), CELL - bw) + bdx                 # 칸 밖으로 나가면 안으로 당긴 뒤 출렁임
@@ -142,6 +158,9 @@ def main():
                 if len(comp) < 24:
                     cell[comp[:, 0], comp[:, 1]] = 0
     Image.fromarray(out).save(OUT)
+    if not CONFIG[item]['fx']:
+        print('->', OUT)
+        return
     # 불씨 기준점: 상태 -> 프레임 -> [칸 안 x, y] (오른쪽을 볼 때 기준, 게임이 뒤집는다)
     lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
     fx = {}
@@ -157,4 +176,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    for it in (sys.argv[1:] or list(CONFIG)):
+        main(it)

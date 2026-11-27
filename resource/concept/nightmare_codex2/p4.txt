@@ -1,0 +1,5 @@
+A single pixel art game item sprite: a NIGHTMARE FLAME PILLOW: a plump dark violet pillow wrapped in tall flickering violet and crimson flames, with skull-like stitched seams and two glowing eye holes, and embers rising off it.
+It is the strongest, FINAL weapon of a cozy dream-dungeon platformer whose hero is the sleepy child in the attached image, so make it FLASHY and spectacular: rich detail, glowing accents, strong contrast, a clear silhouette, menacing but still cute.
+Shown alone, upright, front view, centered, on a transparent background.
+Pixel art exactly like the attached hero sprite: big chunky pixels on a clean grid, about 60 pixels wide in total, hard square pixels, a clear dark colored outline all around the outer silhouette, 2-4 shades per material, light from the top-left, crisp clean pixel clusters, no anti-aliasing, no blur, no smooth gradients, no noise, no stray single pixels, no text, no frame, no shadow under it.
+Colors: deep violet, near-black purple, crimson red, magenta and pink glow, a little white for highlights. Absolutely NO gold, NO yellow, NO orange.

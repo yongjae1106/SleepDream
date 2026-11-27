@@ -1,0 +1,59 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "A single pixel art game item sprite: the NIGHTMARE PILLOW, the strongest and final weapon of a cozy dream-dungeon platformer whose hero is the sleepy child in the attached image.\nDesign: a big plump pillow of very dark violet fabric, torn and stitched, with one narrow glowing crimson eye with a slit pupil in its center, a few glowing crimson cracks and torn seams leaking light, and six wavy shadow tentacles curling out of its corners and edges with glowing crimson tips. Menacing but still cute, readable at a small size.\nShown alone, upright, front view, centered, filling most of the canvas, on a transparent background.\nPixel art exactly like the attached hero sprite: the same chunky pixel size, hard square pixels on a clean grid, clear dark colored outline all around the outer silhouette, 2-3 shades per material, light from the top-left, crisp clean pixel clusters, no anti-aliasing, no blur, no gradients, no noise, no stray single pixels, no text, no frame, no shadow under it.\nColors: only deep violet, near-black purple, crimson red and a little magenta glow. Absolutely NO gold, NO yellow, NO orange.\n\nThe entire background is one perfectly flat, uniform pure magenta chroma-key fill (#FF00FF) with no gradient, no texture, no shadow and no ground line.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\nightmare_codex\\c3.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\nightmare_codex\\c3.png.raw.png",
+  "raw_bytes": 1340113,
+  "elapsed_seconds": 36.786,
+  "model": null,
+  "session_id": "01a21b50-6bea-7ce0-a5ee-e32dcee38008",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\run\\raw_gen\\idle.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\nightmare_codex\\c3.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1536x1024",
+    "key": "magenta",
+    "keyed_pixels": 879303,
+    "fringe_pixels": 3081,
+    "cleaned_transparent_rgb_pixels": 4291,
+    "alpha_zero_pct": 55.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\nightmare_codex\\c3.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1536x1024",
+    "key": "magenta",
+    "keyed_pixels": 879303,
+    "fringe_pixels": 3081,
+    "cleaned_transparent_rgb_pixels": 4291,
+    "alpha_zero_pct": 55.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

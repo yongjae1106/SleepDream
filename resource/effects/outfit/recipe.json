@@ -10,21 +10,21 @@
    "effect": "fire/slime-embers",
    "opts": {
     "palette": [
-     "#1a0516",
-     "#3a0a2a",
-     "#6a1036",
-     "#a0183c",
-     "#d42a40",
-     "#ff4a60",
-     "#ff8a9a",
-     "#ffd0d8"
+     "#1c0a1a",
+     "#3a1430",
+     "#5e1c3e",
+     "#8a2a47",
+     "#b23a55",
+     "#d8606e",
+     "#f0a0a8",
+     "#ffd8dc"
     ],
-    "halfWidth": 24,
-    "height": 30,
-    "count": 24,
-    "rise": 40,
+    "halfWidth": 18,
+    "height": 22,
+    "count": 14,
+    "rise": 28,
     "wind": -5,
-    "light": 1
+    "light": 0.6
    }
   }
  },

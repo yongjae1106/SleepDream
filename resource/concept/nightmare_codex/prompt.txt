@@ -1,0 +1,5 @@
+A single pixel art game item sprite: the NIGHTMARE PILLOW, the strongest and final weapon of a cozy dream-dungeon platformer whose hero is the sleepy child in the attached image.
+Design: a big plump pillow of very dark violet fabric, torn and stitched, with one narrow glowing crimson eye with a slit pupil in its center, a few glowing crimson cracks and torn seams leaking light, and six wavy shadow tentacles curling out of its corners and edges with glowing crimson tips. Menacing but still cute, readable at a small size.
+Shown alone, upright, front view, centered, filling most of the canvas, on a transparent background.
+Pixel art exactly like the attached hero sprite: the same chunky pixel size, hard square pixels on a clean grid, clear dark colored outline all around the outer silhouette, 2-3 shades per material, light from the top-left, crisp clean pixel clusters, no anti-aliasing, no blur, no gradients, no noise, no stray single pixels, no text, no frame, no shadow under it.
+Colors: only deep violet, near-black purple, crimson red and a little magenta glow. Absolutely NO gold, NO yellow, NO orange.
