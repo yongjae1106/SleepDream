@@ -1,0 +1,61 @@
+[gen] 1 reference image(s) attached — using chroma keying instead of codex's native alpha (native output with refs is unstable, 2026-09-08); added a magenta key background line to the prompt; a result that already has a transparent background keeps its own alpha. Pass --alpha-mode native to force it.
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Pixel art: the exact same sleepy child hero as the attached image (same face, hair, proportions, pose, size and pixel size), standing in a calm side-view idle pose facing right, holding his white pillow under one arm.\nChange ONLY his pajamas into: light-blue striped pajamas (button-up shirt and long pants), simple and cozy. Keep his yellow nightcap and everything else as in the attached image.\nIt must suit this cozy dream game and this sleepy kid: soft, cute, simple readable shapes, NOT flashy, no glow, no sparkles.\nStyle exactly like the hero: the same chunky pixel size on a clean grid, colored outlines, lo-fi soft muted pastel palette, 2-3 shades per material, light from the top-left, no anti-aliasing, no blur, no text, transparent background. No gold.\n\nThe entire background is one perfectly flat, uniform pure magenta chroma-key fill (#FF00FF) with no gradient, no texture, no shadow and no ground line.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.png.raw.png",
+  "raw_bytes": 1321426,
+  "elapsed_seconds": 28.318,
+  "model": null,
+  "session_id": "01a21b69-18fd-7f22-8cca-25ce83c4163a",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\run\\base-source.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1256356,
+    "fringe_pixels": 80,
+    "cleaned_transparent_rgb_pixels": 3204,
+    "alpha_zero_pct": 79.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1256356,
+    "fringe_pixels": 80,
+    "cleaned_transparent_rgb_pixels": 3204,
+    "alpha_zero_pct": 79.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit",
+  "report": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.report.json"
+}

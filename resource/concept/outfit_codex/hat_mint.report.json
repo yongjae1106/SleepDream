@@ -1,0 +1,59 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Pixel art: the exact same sleepy child hero as the attached image (same face, hair, proportions, pose, size and pixel size), standing in a calm side-view idle pose facing right, holding his white pillow under one arm.\nChange ONLY his nightcap into: a fuzzy pastel mint-green knitted beanie with two small mint leaves sticking up on top and a little white pom-pom. Keep his light-blue striped pajamas and everything else as in the attached image.\nIt must suit this cozy dream game and this sleepy kid: soft, cute, simple readable shapes, NOT flashy, no glow, no sparkles.\nStyle exactly like the hero: the same chunky pixel size on a clean grid, colored outlines, lo-fi soft muted pastel palette, 2-3 shades per material, light from the top-left, no anti-aliasing, no blur, no text, transparent background. No gold.\n\nThe entire background is one perfectly flat, uniform pure magenta chroma-key fill (#FF00FF) with no gradient, no texture, no shadow and no ground line.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_mint.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_mint.png.raw.png",
+  "raw_bytes": 1336350,
+  "elapsed_seconds": 32.329,
+  "model": null,
+  "session_id": "01a21b68-0f0d-7c23-ac5d-1cfeeba8b957",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\run\\base-source.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_mint.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1278568,
+    "fringe_pixels": 95,
+    "cleaned_transparent_rgb_pixels": 3525,
+    "alpha_zero_pct": 81.32,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_mint.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1278568,
+    "fringe_pixels": 95,
+    "cleaned_transparent_rgb_pixels": 3525,
+    "alpha_zero_pct": 81.32,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

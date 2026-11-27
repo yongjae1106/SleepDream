@@ -1,0 +1,60 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "The exact same character as the first attached image (the sleepy child hero: yellow nightcap with white pom-pom, light-blue striped pajamas, bare feet, droopy sleepy eyes), standing in a calm side-view idle pose facing right, full body.\nHe now carries the NIGHTMARE PILLOW from the second attached image (the pillow on the right side of that image: a dark plum pillow with one narrow crimson eye, a couple of stitched tears and four soft curly shadow tentacles) strapped on his BACK like a backpack, behind his body; both hands are empty and relaxed at his sides.\nKeep the character's identity, proportions, colors and pixel size exactly like the first image. The pillow keeps the design and size it has in the second image.\nPixel art: chunky pixels on a clean grid, colored outlines, lo-fi soft pastel palette, light from the top-left, no anti-aliasing, no blur, no text, transparent background.\n\nThe entire background is one perfectly flat, uniform pure magenta chroma-key fill (#FF00FF) with no gradient, no texture, no shadow and no ground line.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player_nightmare\\base\\base.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player_nightmare\\base\\base.png.raw.png",
+  "raw_bytes": 1323514,
+  "elapsed_seconds": 36.006,
+  "model": null,
+  "session_id": "01a21b60-2715-7d53-a134-c76b0f4e92e8",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\run\\base-source.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\nightmare_codex3\\d5.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player_nightmare\\base\\base.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1206211,
+    "fringe_pixels": 168,
+    "cleaned_transparent_rgb_pixels": 3991,
+    "alpha_zero_pct": 76.72,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player_nightmare\\base\\base.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "1240x1268",
+    "key": "magenta",
+    "keyed_pixels": 1206211,
+    "fringe_pixels": 168,
+    "cleaned_transparent_rgb_pixels": 3991,
+    "alpha_zero_pct": 76.72,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

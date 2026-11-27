@@ -176,6 +176,11 @@ def main():
             for k, (x, y, w, h) in enumerate(lay[st]['cells']):
                 info[st][k] = [r for r in info[st][k] if st_layer[y + r[1], x + r[0], 3] > 0]
         (OUT / 'pj_starry_stars.json').write_text(json.dumps(info), encoding='utf-8')
+    # 앞쪽 손 레이어 (빈손 자세의 대기·달리기 칸만 바꿔서)
+    hd = np.array(Image.open(of.OUT / 'hands.png').convert('RGBA'))
+    hf = of.hands_layer(np.where(cells[..., None], free, 0).astype(np.uint8))
+    hd[cells] = hf[cells]
+    of.save(hd, OUT / 'hands.png')
     Image.fromarray(free).save(OUT / '_free_cells.png')    # 확인용
     print('parts_free:', sorted(p.name for p in OUT.glob('*.png')))
 

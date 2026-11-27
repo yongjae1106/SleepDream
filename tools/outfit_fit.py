@@ -504,6 +504,7 @@ def starry_stars(layer, m, ok_role, stripe):
                 n += 1
 
 
+AS_IS = {'pillow_nightmare', 'pillow_monster'}   # tools/outfit_codex.py 로 다시 만든 장비 (2026-11-27)
 AI_SHAPE = {'pillow_cloud', 'pillow_nightmare', 'pillow_monster'}   # 모양까지 AI 가 그린 장비
 AI_REACH = {'pillow_cloud': 12, 'pillow_nightmare': 40, 'pillow_monster': 18}   # 원본 부위 밖 빈 곳으로 나가도 되는 거리 (px)
 
@@ -526,13 +527,13 @@ def open_outside(solid):
 
 
 OVER_PJ = set()         # 원래보다 조금 큰 베개: 잠옷(몸통) 앞에도 그린다 (얼굴·머리·손 위는 지움)
-BEHIND = {'pillow_nightmare', 'pillow_monster'}        # 아주 큰 베개: 캐릭터 뒤에 그린다 (objects/sprite_sheet.OUTFIT_BEHIND) -> 어디든 남겨도 몸·팔·손이 앞에 온다
+BEHIND = set()        # 아주 큰 베개: 캐릭터 뒤에 그린다 (objects/sprite_sheet.OUTFIT_BEHIND) -> 어디든 남겨도 몸·팔·손이 앞에 온다
 
 
 def ai_shape(orig, m, opaque, swapped, v, hat, item_id, pj=None):
     """AI 가 그린 장비(parts_ai)를 쓰되: 원본 부위 자리 + 그 근처 빈 배경에만 남긴다 (몸·손·얼굴 위는 지움).
     원본 부위 자리인데 AI 그림이 비어 있는 안쪽 구멍만 팔레트 교체 색으로 메운다."""
-    if item_id in BEHIND:                              # pxl 로 다 만든 베개(tools/nightmare_pxl.py)를 그대로: 캐릭터 뒤라 자르거나 메울 곳이 없다
+    if item_id in BEHIND or item_id in AS_IS:          # 다 만든 그림을 그대로 (AS_IS: Codex 로 손 자리를 비워 그린 장비, 손 레이어가 위를 덮는다)
         layer = np.zeros_like(orig)
         sel = v[..., 3] > 0
         layer[sel] = v[sel]
@@ -630,6 +631,21 @@ def patch_back_holes(orig, label):
         save(a, path)
 
 
+def hands_layer(sheet):
+    """앞쪽 손 레이어: 피부 덩어리 중 얼굴(칸마다 가장 큰 덩어리)을 뺀 것 = 손·발. 베개 위에 다시 그려서
+    손이 늘 베개를 잡고 있게 한다 (objects/sprite_sheet.OUTFIT_ORDER: 몸 -> 잠옷 -> 베개 -> 손 -> 모자).
+    몸 레이어와 같은 픽셀이라 베개가 없는 곳은 겉모습이 그대로다."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from scipy_free import components
+    skin = skin_mask(sheet)
+    out = np.zeros_like(sheet)
+    for (x, y, w, h) in cells():
+        comps = sorted(components(skin[y:y + h, x:x + w]), key=len)
+        for c in comps[:-1]:                          # 가장 큰 덩어리 = 얼굴
+            out[y + c[:, 0], x + c[:, 1]] = sheet[y + c[:, 0], x + c[:, 1]]
+    return out
+
+
 def main():
     orig = load(ORIG)
     opaque = orig[..., 3] > 0
@@ -684,6 +700,7 @@ def main():
             del v
         save(layer, OUT / f'{item_id}.png')
     patch_back_holes(orig, label)
+    save(hands_layer(orig), OUT / 'hands.png')
     print('fit:', {s: int(m.sum()) for s, m in masks.items()}, 'body', int((label == 0).sum()))
 
 

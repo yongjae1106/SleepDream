@@ -158,9 +158,16 @@ def main(item):
                 if len(comp) < 24:
                     cell[comp[:, 0], comp[:, 1]] = 0
     Image.fromarray(out).save(OUT)
-    if not CONFIG[item]['fx']:
-        print('->', OUT)
-        return
+    if CONFIG[item]['fx']:
+        write_fx(item, out)
+    print('->', OUT)
+
+
+def write_fx(item, out=None):
+    """불씨 기준점 (parts/<id>_fx.json): 베개 레이어(parts_ai/<id>_dot.png)에서 계산"""
+    if out is None:
+        out = np.asarray(Image.open(ROOT / 'resource' / 'player' / 'parts_ai' / f'{item}_dot.png').convert('RGBA'))
+    FX_JSON = ROOT / 'resource' / 'player' / 'parts' / f'{item}_fx.json'
     # 불씨 기준점: 상태 -> 프레임 -> [칸 안 x, y] (오른쪽을 볼 때 기준, 게임이 뒤집는다)
     lay = json.loads(of.LAYOUT.read_text(encoding='utf-8'))['states']
     fx = {}
@@ -172,9 +179,12 @@ def main(item):
             rows.append([int((xs.min() + xs.max()) / 2) - FX_BACK, int(ys.mean()) + FX_DOWN] if len(ys) else None)
         fx[st] = rows
     FX_JSON.write_text(json.dumps(fx), encoding='utf-8')
-    print('->', OUT, FX_JSON)
+    print('->', FX_JSON)
 
 
 if __name__ == '__main__':
-    for it in (sys.argv[1:] or list(CONFIG)):
-        main(it)
+    if sys.argv[1:2] == ['fx']:                 # python tools/nightmare_pxl.py fx pillow_nightmare (레이어는 그대로, 불씨 기준점만)
+        write_fx(sys.argv[2])
+    else:
+        for it in (sys.argv[1:] or list(CONFIG)):
+            main(it)

@@ -1,0 +1,4 @@
+Pixel art: the exact same sleepy child hero as the attached image (same face, hair, proportions, pose, size and pixel size), standing in a calm side-view idle pose facing right, holding his white pillow under one arm.
+Change ONLY his pajamas into: deep indigo-violet pajamas with small pale star patterns and a short little cape like a night sky. Keep his yellow nightcap and everything else as in the attached image.
+It must suit this cozy dream game and this sleepy kid: soft, cute, simple readable shapes, NOT flashy, no glow, no sparkles.
+Style exactly like the hero: the same chunky pixel size on a clean grid, colored outlines, lo-fi soft muted pastel palette, 2-3 shades per material, light from the top-left, no anti-aliasing, no blur, no text, transparent background. No gold.

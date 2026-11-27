@@ -1,0 +1,66 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the attached image, a horizontal pixel art sprite strip of one game character with an item, in several animation frames. The item is a shadow tentacle nightmare pillow.\nKeep that item EXACTLY as drawn, pixel for pixel: same shape, position, colors and outline.\nPaint EVERYTHING ELSE of the character as solid flat pure magenta #FF00FF with no outlines and no shading: the head, face, hair, nightcap and pom-pom, the pajamas, the arms, sleeves, hands and feet. Where a hand or arm is in front of the item, that hand or arm is painted magenta too (it is not part of the item).\nThe transparent background stays transparent. Keep the number of frames and every frame's position and spacing pixel-for-pixel identical.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_nightmare\\raw_gen\\dash.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_nightmare\\raw_gen\\dash.png.raw.png",
+  "raw_bytes": 1989064,
+  "elapsed_seconds": 36.81,
+  "model": null,
+  "session_id": "01a21b67-33b6-7af1-8d89-6abbd66c59bc",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_nightmare\\full_gen\\dash.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": false,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGBA",
+      "has_alpha_band": true,
+      "verdict": "ambiguous",
+      "alpha_zero_pct": 0.04,
+      "border_alpha_zero_pct": 0.0,
+      "warning": "the raw has some transparent pixels (0.04% alpha 0, 0.0% of the border) but not a transparent background (needs 5.0% and 50.0% of the border); keyed as planned — check the outline, or pass --alpha-mode native"
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_nightmare\\raw_gen\\dash.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "2172x724",
+    "key": "magenta",
+    "keyed_pixels": 741832,
+    "fringe_pixels": 9916,
+    "cleaned_transparent_rgb_pixels": 283140,
+    "alpha_zero_pct": 47.22,
+    "stale_transparent_rgb_pixels": 0,
+    "warnings": [
+      "detected key (241, 236, 241) rejected (opaque 0.287, residue 0.2861) — rematted with declared key (255, 0, 255)"
+    ]
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_nightmare\\raw_gen\\dash.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "2172x724",
+    "key": "magenta",
+    "keyed_pixels": 741832,
+    "fringe_pixels": 9916,
+    "cleaned_transparent_rgb_pixels": 283140,
+    "alpha_zero_pct": 47.22,
+    "stale_transparent_rgb_pixels": 0,
+    "warnings": [
+      "detected key (241, 236, 241) rejected (opaque 0.287, residue 0.2861) — rematted with declared key (255, 0, 255)"
+    ]
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": true
+  },
+  "provider_resolved_from": "explicit"
+}

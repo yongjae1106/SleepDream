@@ -62,6 +62,9 @@ def sheet_from_full(name):
 DOT_COLORS = {'pillow_nightmare': 14, 'pillow_monster': 8}   # 팔레트 잠금 색 수 (보라·검정·진홍·자홍·흰 이빨 등)
 
 
+SCALE_TO_BODY = {'pillow_nightmare', 'pillow_monster'}   # tools/outfit_codex.py 로 다시 만든 장비: 캐릭터 크기 기준으로 맞춘다
+
+
 def build_own_pitch(name):
     """마스크된 장비 줄(raw_gen, 장비 외에는 마젠타)을 '장비 자기 도트 크기'로 격자에 맞춰 1도트 = 시트 2px 로 놓는다.
     AI 가 원본 줄과 다른 도트 크기로 그리면 원본 격자로 자를 때 도트가 쪼개져 하이라이트·돌기가 뭉개지므로."""
@@ -78,15 +81,18 @@ def build_own_pitch(name):
         #   마스크는 full_gen 을 같은 크기로 고친 것이라 도트 크기도 같다
         fg = ex.estimate_pixel_grid_runlen(load(op.PARTS / name / 'full_gen' / f'{s}.png'))
         fg = [v for v in fg if v > 4]
-        if fg:
-            pc = float(np.mean(fg))
-        else:
-            mk = [v for v in ex.estimate_pixel_grid_runlen(im) if v > 4]
-            pc = float(np.mean(mk)) if mk else m['pitch'] * k
+        pm = m['pitch'] * k                                   # 원본 격자 (생성 캔버스 px) = 캐릭터 시트의 크기 기준
+        pc = float(np.mean(fg)) if fg else pm                 # 재지 못하면 캐릭터 기준으로 바로
         phase = ex._best_phase(im, (pc, pc))
         C = np.asarray(ex.grid_snap_downscale(im, (pc, pc), phase=phase).convert('RGBA')).copy()
         C[C[..., 3] < 128] = 0
-        pm = m['pitch'] * k                                   # 원본 격자 (생성 캔버스 px)
+        if name in SCALE_TO_BODY and abs(pc / pm - 1) > 0.02:
+            # AI 도트 크기로 깨끗하게 맞춘 뒤, 캐릭터 시트 크기 기준(모자 크기로 맞춘 원본 격자)으로 색을 섞지 않고(nearest)
+            #   다시 맞춘다 -> 장비가 캐릭터와 같은 비율 (도트 크기 그대로면 동작에 따라 5~25% 커짐)
+            f_ = pc / pm
+            C = np.asarray(Image.fromarray(C).resize((max(1, round(C.shape[1] * f_)), max(1, round(C.shape[0] * f_))),
+                                                     Image.NEAREST)).copy()
+            pc = pm
         for f, (px, py, cx, cy, cw, ch) in enumerate(m['places']):
             # 이 프레임 구간 (원본 논리 x -> 생성 캔버스 x -> 구름 논리 x)
             x0 = (m['bounds'][f] * pm + m['phase'][0] * k - phase[0]) / pc

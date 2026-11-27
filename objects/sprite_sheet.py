@@ -149,8 +149,8 @@ def _image(path):
     return _images[path]
 
 
-OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hat_')   # 그리는 순서 (베개 레이어는 원본에서 보이던 부분만)
-OUTFIT_BEHIND = {'pillow_nightmare', 'pillow_monster'}                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
+OUTFIT_ORDER = ('body', 'pj_', 'pillow_', 'hands', 'hat_')   # 그리는 순서: 손 레이어를 베개 위에 다시 (손이 늘 베개를 잡게)
+OUTFIT_BEHIND = set()                # 아주 큰 베개: 캐릭터(맨몸) 뒤에 그린다 (몸·팔·손이 늘 앞에)
 FREE_HAND = {'pillow_nightmare'}                    # 이 장비를 장착하면 대기·달리기에서 빈손 자세(몸 뒤에 매단다)
 
 
@@ -159,7 +159,7 @@ def load_outfit(name, outfit):
     key = (name, outfit)
     if key not in _cache:
         base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts')
-        names = list(outfit) + ['body']
+        names = list(outfit) + ['body'] + (['hands'] if os.path.exists(os.path.join(base_dir, 'hands.png')) else [])
         ordered = sorted(names, key=lambda i: -1 if i in OUTFIT_BEHIND else
                          [i.startswith(p) for p in OUTFIT_ORDER].index(True))
         # 악몽 베개를 장착하면 몸·잠옷은 빈손 자세(대기·달리기, tools/free_outfit.py)의 parts_free 에서
@@ -167,7 +167,7 @@ def load_outfit(name, outfit):
         free = any(i in FREE_HAND for i in outfit) and os.path.isdir(free_dir)
 
         def path_of(i, ext='.png'):
-            if free and (i == 'body' or i.startswith('pj_')) and os.path.exists(os.path.join(free_dir, i + ext)):
+            if free and (i in ('body', 'hands') or i.startswith('pj_')) and os.path.exists(os.path.join(free_dir, i + ext)):
                 return os.path.join(free_dir, i + ext)
             return os.path.join(base_dir, i + ext)
         paths = [path_of(i) for i in ordered]
