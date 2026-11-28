@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the FIRST attached image: a pixel art game character (a sleepy boy with messy brown hair, white undershirt and shorts) on a flat pure green background, drawn on a 85x85 pixel grid where every pixel is a 16x16 square block.\nPut this hat on his head: a soft strawberry hat: a rounded pastel-red strawberry-shaped cap with tiny pale seed dots and a small green leaf crown on top. It sits snugly on his head and follows the head's pose; the hair it covers is hidden, his face and the hair below it stay visible.\nDraw it ON THE SAME PIXEL GRID at the same pixel size: hard square blocks aligned with the existing pixels, colored outlines one pixel thick (a darker shade of each colour, never pure black), 2-3 soft shades per colour, the same lo-fi soft pastel palette, no anti-aliasing, no blur, no text.\nKeep EVERYTHING ELSE pixel-for-pixel identical: the body, face, pose, position, canvas size and the flat pure green background.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\hat_berry\\idle2.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\hat_berry\\idle2.png.raw.png",
+  "raw_bytes": 1259538,
+  "elapsed_seconds": 41.341,
+  "model": null,
+  "session_id": "01a21bcf-d04c-7bd3-847a-6ea8885b92d6",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\ref\\idle2.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_berry.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

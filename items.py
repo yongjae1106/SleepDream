@@ -17,6 +17,8 @@ ITEMS = {
                   'stats': {'shard_mul': 1.2}},
     'hat_mint': {'slot': 'hat', 'name': '박하 모자', 'rarity': 'common', 'desc': '대시 재사용 -30%',
                  'stats': {'dash_cd_mul': 0.7}},
+    'hat_wool': {'slot': 'hat', 'name': '양털 모자', 'rarity': 'common', 'desc': '피격 후 무적 +0.2초',
+                 'stats': {'invuln_add': 0.2}},
     'hat_moon': {'slot': 'hat', 'name': '달빛 모자', 'rarity': 'rare', 'desc': '스킬 재사용 -20%',
                  'stats': {'skill_cd_mul': 0.8}},
     # ---- 잠옷 (원래 하늘색 줄무늬) ----
