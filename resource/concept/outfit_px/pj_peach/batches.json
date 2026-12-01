@@ -1,0 +1,156 @@
+[
+ {
+  "name": "wear0",
+  "text": "Only add the coral peach pajamas with a buttoned top and long pants from the reference, following the pose in every frame (including lying down). Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "idle",
+    0
+   ],
+   [
+    "idle",
+    1
+   ],
+   [
+    "idle",
+    2
+   ],
+   [
+    "idle",
+    3
+   ],
+   [
+    "run",
+    0
+   ],
+   [
+    "run",
+    1
+   ],
+   [
+    "run",
+    2
+   ]
+  ]
+ },
+ {
+  "name": "wear1",
+  "text": "Only add the coral peach pajamas with a buttoned top and long pants from the reference, following the pose in every frame (including lying down). Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "run",
+    3
+   ],
+   [
+    "run",
+    4
+   ],
+   [
+    "run",
+    5
+   ],
+   [
+    "attack",
+    0
+   ],
+   [
+    "attack",
+    1
+   ],
+   [
+    "attack",
+    2
+   ],
+   [
+    "attack",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "wear2",
+  "text": "Only add the coral peach pajamas with a buttoned top and long pants from the reference, following the pose in every frame (including lying down). Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "dash",
+    0
+   ],
+   [
+    "dash",
+    1
+   ],
+   [
+    "dash",
+    2
+   ],
+   [
+    "jump",
+    0
+   ],
+   [
+    "jump",
+    1
+   ],
+   [
+    "jump",
+    2
+   ],
+   [
+    "jump",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "wear3",
+  "text": "Only add the coral peach pajamas with a buttoned top and long pants from the reference, following the pose in every frame (including lying down). Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "waking",
+    0
+   ],
+   [
+    "waking",
+    1
+   ],
+   [
+    "waking",
+    2
+   ],
+   [
+    "waking",
+    3
+   ],
+   [
+    "hit",
+    0
+   ],
+   [
+    "hit",
+    1
+   ],
+   [
+    "dead",
+    0
+   ]
+  ]
+ },
+ {
+  "name": "wear4",
+  "text": "Only add the coral peach pajamas with a buttoned top and long pants from the reference, following the pose in every frame (including lying down). Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "dead",
+    1
+   ],
+   [
+    "dead",
+    2
+   ],
+   [
+    "dead",
+    3
+   ]
+  ]
+ }
+]

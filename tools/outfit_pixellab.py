@@ -3,6 +3,7 @@
     python tools/outfit_pixellab.py prep <장비>    # 기준 그림 + 프레임 묶음 -> resource/concept/outfit_px/<장비>/ (batches.json)
     (묶음마다 PixelLab transfer_outfit(frame_urls=묶음 프레임, reference_image_url=ref.png, 지시=묶음 지시)
      결과를 <장비>/out_<묶음>_<번호>.png 로 저장)
+    python tools/outfit_pixellab.py job <장비> <묶음> <작업 id>   # 진행 화면에 '생성 중' 표시
     python tools/outfit_pixellab.py build <장비>   # 결과 -> resource/player/parts_gen/<장비>.png (+ _cut, 베개는 _front)
 
 방식 (시험 결과, 2026-12-02):
@@ -45,11 +46,14 @@ KEEP = (' Do not add any other clothes or items. Keep the head, hair, face, skin
 KEEP_WEAR = ' Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.'
 DESC = {
     'pj_stripe': 'light blue striped pajamas (long sleeve top and long pants)',
-    'pj_wool': 'fluffy cream wool pajamas',
-    'pj_peach': 'soft peach pajamas',
-    'pj_starry': 'navy starry-night pajamas with a small cape',
-    'hat_berry': 'red strawberry hat', 'hat_nightcap': 'long sleeping nightcap', 'hat_mint': 'mint green hat',
-    'hat_moon': 'crescent moon hat', 'hat_wool': 'wool hood hat',
+    'pj_wool': 'fluffy cream wool pajamas (long sleeve top and long pants)',
+    'pj_peach': 'coral peach pajamas with a buttoned top and long pants',
+    'pj_starry': 'deep purple starry-night pajamas with tiny stars, buttoned top and long pants',
+    'hat_berry': 'red strawberry hat with a green leaf stem on top',
+    'hat_nightcap': 'yellow knitted nightcap with a long drooping tip and a white pompom',
+    'hat_mint': 'mint green knitted beanie with a small sprout on top',
+    'hat_moon': 'navy blue nightcap with a yellow crescent moon and a drooping tip with a pompom',
+    'hat_wool': 'fluffy cream sheep-wool hood with two little ears, framing the face',
     'pillow_feather': 'small white feather pillow', 'pillow_buckwheat': 'buckwheat pillow', 'pillow_cloud': 'cloud pillow',
     'pillow_monster': 'monster pillow', 'pillow_nightmare': 'nightmare pillow',
 }
@@ -193,5 +197,17 @@ def build(item):
     print(item, '프레임별 장비 도트', report)
 
 
+def job(item, batch, job_id):
+    """보낸 묶음을 진행 화면에 '생성 중' 으로 표시 (<장비>/jobs.json)"""
+    import time
+    p = WORK / item / 'jobs.json'
+    jobs = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+    jobs[batch] = {'job': job_id, 'started': time.time()}
+    p.write_text(json.dumps(jobs, indent=1), encoding='utf-8')
+
+
 if __name__ == '__main__':
-    {'prep': prep, 'build': build}[sys.argv[1]](sys.argv[2])
+    if sys.argv[1] == 'job':
+        job(*sys.argv[2:5])
+    else:
+        {'prep': prep, 'build': build}[sys.argv[1]](sys.argv[2])
