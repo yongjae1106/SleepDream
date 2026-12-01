@@ -1,0 +1,29 @@
+[
+ {
+  "name": "fix_island",
+  "x": 852,
+  "y": 276,
+  "w": 180,
+  "h": 200,
+  "material": "dirt",
+  "desc": "two floating islands: the upper island has a rounded hanging earth underside (no steps), the small lower island joins it cleanly with no stray posts or stubs sticking up"
+ },
+ {
+  "name": "fix_pillar",
+  "x": 912,
+  "y": 560,
+  "w": 96,
+  "h": 56,
+  "material": "stone",
+  "desc": "a short ruined stone pillar standing on the stone bridge deck, its base merging cleanly into the mossy deck with no stray stubs"
+ },
+ {
+  "name": "fix_ramp",
+  "x": 1404,
+  "y": 876,
+  "w": 76,
+  "h": 60,
+  "material": "stone",
+  "desc": "the foot of a stone ruin block where the grassy ramp meets it, clean joint, no stray posts or stubs"
+ }
+]

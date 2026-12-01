@@ -1,0 +1,38 @@
+[
+ {
+  "name": "slope0",
+  "x": 212,
+  "y": 820,
+  "w": 156,
+  "h": 144,
+  "dir": "/",
+  "material": "dirt"
+ },
+ {
+  "name": "slope1",
+  "x": 512,
+  "y": 300,
+  "w": 156,
+  "h": 144,
+  "dir": "/",
+  "material": "dirt"
+ },
+ {
+  "name": "slope2",
+  "x": 652,
+  "y": 800,
+  "w": 176,
+  "h": 164,
+  "dir": "/",
+  "material": "dirt"
+ },
+ {
+  "name": "slope3",
+  "x": 392,
+  "y": 820,
+  "w": 156,
+  "h": 144,
+  "dir": "\\",
+  "material": "dirt"
+ }
+]

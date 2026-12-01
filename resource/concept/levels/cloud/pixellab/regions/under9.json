@@ -1,0 +1,29 @@
+[
+ {
+  "name": "fix_cliff",
+  "x": 964,
+  "y": 876,
+  "w": 80,
+  "h": 64,
+  "material": "dirt",
+  "desc": "the foot of a rose-brown dirt cliff meeting the grassy ground, a clean corner with grass, no stray posts or stubs"
+ },
+ {
+  "name": "fix_isle",
+  "x": 1056,
+  "y": 316,
+  "w": 68,
+  "h": 68,
+  "material": "dirt",
+  "desc": "the rounded left end of a floating grassy earth island, clean edge, no stray posts or stubs"
+ },
+ {
+  "name": "fix_bridge",
+  "x": 584,
+  "y": 700,
+  "w": 104,
+  "h": 100,
+  "material": "stone",
+  "desc": "the underside of an ancient stone bridge: weathered cream stone blocks with a shallow rounded arch and a few ivy strands, continuing smoothly on both sides, no straight seams"
+ }
+]

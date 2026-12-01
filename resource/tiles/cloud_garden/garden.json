@@ -1,0 +1,11 @@
+{
+ "bounce_80": 20,
+ "cloud_160": 12,
+ "cloud_200": 12,
+ "cloud_240": 10,
+ "crumble_200": 16,
+ "crumble_240": 18,
+ "mover_160": 24,
+ "mover_200": 18,
+ "crumble_160": 16
+}

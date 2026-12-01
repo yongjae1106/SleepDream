@@ -21,16 +21,16 @@ from objects.ui import draw_shard_icon, draw_text, fill_rect, nine
 W, H = config.SCREEN_W, config.SCREEN_H
 
 ROOMS = [
-    {'name': '구름 정원', 'map': 'cloud_b', 'width': 3200, 'bg': 'cloud', 'sky': (131, 155, 243), 'floor': (235, 240, 255),
+    {'name': '구름 정원', 'map': 'cloud_b', 'art': 'cloud_garden', 'width': 3200, 'bg': 'cloud', 'sky': (131, 155, 243), 'floor': (235, 240, 255),
      'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud',
      'block': (205, 215, 245), 'plat': (255, 255, 255)},
-    {'name': '별빛 도서관', 'width': 3800, 'bg': 'star', 'sky': (32, 45, 93), 'floor': (95, 65, 55),
+    {'name': '별빛 도서관', 'map': 'star_b', 'art': 'star_b', 'width': 3800, 'bg': 'star', 'sky': (32, 45, 93), 'floor': (95, 65, 55),
      'edge': (140, 100, 80), 'floor_y': 140, 'deco': 'star',
      'block': (110, 75, 60), 'plat': (165, 115, 75)},
-    {'name': '시계탑 복도', 'width': 3500, 'bg': 'clock', 'sky': (98, 94, 136), 'floor': (70, 60, 85),
+    {'name': '시계탑 복도', 'map': 'clock_b', 'art': 'clock_b', 'width': 3500, 'bg': 'clock', 'sky': (98, 94, 136), 'floor': (70, 60, 85),
      'edge': (150, 130, 170), 'floor_y': 100, 'deco': 'pillar',
      'block': (95, 80, 115), 'plat': (180, 160, 205)},
-    {'name': '물 위의 침실', 'width': 4000, 'bg': 'water', 'sky': (32, 51, 87), 'floor': (40, 80, 120),
+    {'name': '물 위의 침실', 'map': 'water_b', 'art': 'water_b', 'width': 4000, 'bg': 'water', 'sky': (32, 51, 87), 'floor': (40, 80, 120),
      'edge': (120, 190, 220), 'floor_y': 130, 'deco': 'wave',
      'block': (70, 110, 150), 'plat': (235, 235, 250)},
 ]
@@ -63,6 +63,7 @@ BG_DIR = os.path.join(config.RESOURCE_DIR, 'backgrounds')
 TILE_DIR = os.path.join(config.RESOURCE_DIR, 'tiles')
 _images = {}
 _kits = {}
+_land_meta = {}
 
 
 def bg_image(name, folder=BG_DIR):
@@ -74,6 +75,18 @@ def bg_image(name, folder=BG_DIR):
 
 def tile_image(name):
     return bg_image(name, TILE_DIR)
+
+
+_piece_tops = {}
+
+
+def piece_tops(folder):
+    """고정 방 발판 그림마다 밟는 면이 그림 위에서 몇 px 아래인지 (resource/tiles/<폴더>/garden.json)"""
+    if folder not in _piece_tops:
+        import json
+        p = os.path.join(folder, 'garden.json')
+        _piece_tops[folder] = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    return _piece_tops[folder]
 
 
 def prop_names(bg):
@@ -293,6 +306,9 @@ class Room:
             img.opacify(1.0)
 
     def draw_platform(self, x1, x2, y, alpha=1.0, dx=0, name='plat'):
+        if self.cloud_garden:
+            self.draw_garden_piece(name, x1, x2, y, alpha, dx)
+            return
         if self.kit() is not None:
             self.draw_piece(name, x1, x2, y, alpha, dx)
             return
@@ -313,6 +329,9 @@ class Room:
             img.opacify(1.0)
 
     def draw_bouncer(self, x1, x2, y):
+        if self.cloud_garden:
+            self.draw_garden_piece('bounce', x1, x2, y)
+            return
         kit = self.kit()
         if kit is not None:                            # 테마 튕김 발판: 가운데 맞춰, 숨 쉬듯 살짝 눌림
             meta = kit['bounce']
@@ -405,9 +424,69 @@ class Room:
                                                 int(x + c - o), int(y - oy), 2, h)
                 i += 1
 
+    @property
+    def art_folder(self):
+        """PixelLab 으로 그린 고정 방 그림 폴더 (resource/tiles/<ROOMS 의 art>/land.json 이 있을 때). 없으면 None"""
+        art = self.data.get('art')
+        if not art or getattr(self.level, 'fixed', None) != self.data.get('map'):
+            return None
+        folder = os.path.join(TILE_DIR, art)
+        return folder if os.path.exists(os.path.join(folder, 'land.json')) else None
+
+    @property
+    def cloud_garden(self):                                  # 예전 이름 (다른 코드 호환)
+        return self.art_folder is not None
+
+    def draw_fixed_land(self):
+        """땅 그림 조각(land_<줄>_<칸>.png, 방 맨 위부터 CHUNK px 씩) + 움직이는 발판 길 + 구름 땅(C)"""
+        import json
+        folder = self.art_folder
+        if folder not in _land_meta:
+            _land_meta[folder] = json.load(open(os.path.join(folder, 'land.json'), encoding='utf-8'))
+        meta = _land_meta[folder]
+        ch = meta['chunk']
+        ox, oy = ambient.even(camera.offset), ambient.even(camera.offset_y)
+        for row in range(meta['rows']):
+            top = self.height - row * ch
+            for col in range(meta['cols']):
+                x = col * ch
+                name = f'land_{row}_{col}'
+                if not os.path.exists(os.path.join(folder, name + '.png')):
+                    continue                                 # 빈 하늘 조각은 저장하지 않았다
+                if camera.visible(x, x + ch, bottom=top - ch, top=top):
+                    img = bg_image(name, folder)
+                    img.draw_to_origin(x - ox, top - img.h - oy)
+        if os.path.exists(os.path.join(folder, 'track.png')):
+            track = bg_image('track', folder)
+            for m in self.terrain.movers:
+                start, end = int(m.lo + m.w / 2), int(m.hi + m.w / 2)
+                for x in range(start, end + 1, 16):
+                    track.draw_to_origin(x - ox, m.y - 20 - oy)
+        tile = level.TILE
+        for x1, x2, y in sorted(self.terrain.tile_tops):
+            if not camera.visible(x1, x2, bottom=y - 80, top=y):
+                continue
+            row = ''.join(self.level.tiles.get((i, y // tile - 1), '.')
+                          for i in range(x1 // tile, x2 // tile))
+            for first, end in level._runs(row, 'C'):
+                self.draw_garden_piece('cloud', x1 + first * tile, x1 + end * tile, y)
+
+    def draw_garden_piece(self, name, x1, x2, y, alpha=1.0, dx=0):
+        folder = self.art_folder
+        width = int(x2 - x1)
+        img = bg_image(f'{name}_{width}', folder)
+        above = piece_tops(folder).get(f'{name}_{width}', 0)   # 그림의 밟는 면이 충돌 윗면에 오게 (풀·이끼는 위로 삐져나옴)
+        x = ambient.even(x1 + dx - camera.offset)
+        bottom = ambient.even(y + above - img.h - camera.offset_y)
+        img.opacify(alpha)
+        img.draw_to_origin(x, bottom)
+        img.opacify(1.0)
+
     def draw_terrain(self):
         t = self.terrain
-        if self.level is not None and self.level.tiles and self.kit() is not None and 'ground' in self.kit():
+        if self.cloud_garden:
+            self.draw_fixed_land()
+        elif self.level is not None and self.level.tiles and self.kit() is not None and 'ground' in self.kit():
             self.draw_tiles()
         else:
             for x1, y1, x2, y2 in t.solids:

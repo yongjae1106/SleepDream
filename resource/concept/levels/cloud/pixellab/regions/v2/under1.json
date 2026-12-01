@@ -1,0 +1,58 @@
+[
+ {
+  "name": "under1_1_0",
+  "x": 0,
+  "y": 301,
+  "w": 224,
+  "h": 120,
+  "material": "dirt"
+ },
+ {
+  "name": "under1_1_400",
+  "x": 376,
+  "y": 361,
+  "w": 248,
+  "h": 120,
+  "material": "dirt"
+ },
+ {
+  "name": "under1_1_800",
+  "x": 776,
+  "y": 381,
+  "w": 248,
+  "h": 120,
+  "material": "dirt"
+ },
+ {
+  "name": "under1_2_420",
+  "x": 396,
+  "y": 581,
+  "w": 248,
+  "h": 160,
+  "material": "stone"
+ },
+ {
+  "name": "under1_2_820",
+  "x": 796,
+  "y": 641,
+  "w": 248,
+  "h": 100,
+  "material": "stone"
+ },
+ {
+  "name": "under1_2_1220",
+  "x": 1196,
+  "y": 641,
+  "w": 248,
+  "h": 120,
+  "material": "stone"
+ },
+ {
+  "name": "under1_3_0",
+  "x": 0,
+  "y": 621,
+  "w": 164,
+  "h": 160,
+  "material": "stone"
+ }
+]
