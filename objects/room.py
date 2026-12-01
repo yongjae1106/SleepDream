@@ -15,7 +15,7 @@ import config
 import progress
 from objects import ambient
 from objects.terrain import Terrain, generate
-from objects.ui import draw_text, fill_rect
+from objects.ui import draw_shard_icon, draw_text, fill_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
@@ -274,8 +274,9 @@ class RealityRoom:
             draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, fy + shop.h + 22, 22, (60, 40, 90), 'center')
 
         # 상태
-        fill_rect(16, H - 98, 330, H - 18, (40, 30, 55), 150)
-        draw_text(f'꿈 조각 {progress.shards}', 32, H - 40, 24, (240, 235, 255))
+        nine('info', 16, H - 98, 330, H - 18, 0.9)
+        draw_shard_icon(38, H - 40)
+        draw_text(f'꿈 조각 {progress.shards}', 54, H - 40, 24, (240, 235, 255))
         draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 32, H - 76, 18, (220, 210, 240))
         draw_text('←→ 이동   ↑/C 점프   SPACE 잠들기(침대)   Z 상점(교환소)   ESC 일시정지',
                   W / 2, 18, 15, (250, 240, 225), 'center')

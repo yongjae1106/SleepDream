@@ -5,7 +5,7 @@ from sdl2 import SDL_KEYDOWN, SDL_QUIT, SDLK_ESCAPE, SDLK_q
 import config
 import game_framework
 import game_world
-from objects.ui import draw_text, fill_rect
+from objects.ui import draw_text, fill_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
@@ -51,6 +51,7 @@ def render():
     clear_canvas()
     game_world.render()
     fill_rect(0, 0, W, H, (0, 0, 20), 150)
+    nine('panel', W / 2 - 420, H / 2 - 80, W / 2 + 420, H / 2 + 100)
     draw_text('일시 정지', W / 2, H / 2 + 40, 48, (255, 255, 255), 'center')
     draw_text('ESC 계속하기     Q 타이틀로 (꿈에서 나가면 이번 조각은 사라집니다)',
               W / 2, H / 2 - 30, 18, (210, 210, 230), 'center')

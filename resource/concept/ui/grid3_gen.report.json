@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the FIRST attached image: a layout grid on a green checkerboard background. It is a 96x64 pixel grid; every checkerboard square is ONE grid pixel (16x16 px).\nDraw the long horizontal nightmare GAUGE of the SECOND attached image (the bar with a crescent moon at its left end):\n- the white box line is the gauge border: recolour it lavender, keeping EXACTLY its position and thickness (one whole square). Round its two right corners by one square. The inside of the box becomes flat dark navy.\n- in the lighter green area at the left, draw a small cream crescent moon with a one-square dark plum outline, sitting over the left end of the bar (it covers the bar's left end).\nSame simple design and colours as the second image, NOT flashy. TRUE pixel art on that exact grid: every coloured pixel covers exactly one whole checkerboard square, no half squares, no anti-aliasing, no blur, no gradients, no text. Everything else stays the green checkerboard.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\grid3_gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\grid3_gen.png.raw.png",
+  "raw_bytes": 1457903,
+  "elapsed_seconds": 44.801,
+  "model": null,
+  "session_id": "01a2302d-285f-7f92-a2a1-fc4373a18502",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\grid3_template.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\kit_a.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

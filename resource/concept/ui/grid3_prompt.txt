@@ -1,0 +1,5 @@
+Edit the FIRST attached image: a layout grid on a green checkerboard background. It is a 96x64 pixel grid; every checkerboard square is ONE grid pixel (16x16 px).
+Draw the long horizontal nightmare GAUGE of the SECOND attached image (the bar with a crescent moon at its left end):
+- the white box line is the gauge border: recolour it lavender, keeping EXACTLY its position and thickness (one whole square). Round its two right corners by one square. The inside of the box becomes flat dark navy.
+- in the lighter green area at the left, draw a small cream crescent moon with a one-square dark plum outline, sitting over the left end of the bar (it covers the bar's left end).
+Same simple design and colours as the second image, NOT flashy. TRUE pixel art on that exact grid: every coloured pixel covers exactly one whole checkerboard square, no half squares, no anti-aliasing, no blur, no gradients, no text. Everything else stays the green checkerboard.

@@ -6,7 +6,7 @@ import config
 import items
 import game_framework
 import progress
-from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect
+from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
 
@@ -63,6 +63,7 @@ def render():
     draw_text(title, W / 2, H - 170, 52, color, 'center')
     draw_text(desc, W / 2, H - 235, 20, (210, 200, 230), 'center')
 
+    nine('panel', W / 2 - 260, H / 2 - 210, W / 2 + 260, H / 2 + 80)      # 기록 칸
     lines = [
         ('돌파한 방', f'{r["rooms"]}'),
         ('도달한 단계', config.STAGES[r['stage']][0]),

@@ -77,27 +77,113 @@ def fill_ellipse(cx, cy, rx, ry, color, a=255):
         line(cx - dx, cy + dy, cx + dx, cy + dy, color, a)
 
 
-def bar(x, y, w, h, ratio, fg, bg=(30, 30, 40), border=(230, 230, 240)):
+# ---------- 도트 UI 조각 (resource/ui/kit, tools/ui_kit*.py: Codex 가 도트 격자 위에 그린 것, 1도트 = 2px) ----------
+KIT_DIR = os.path.join(config.RESOURCE_DIR, 'ui', 'kit')
+_kit = {}
+_kit_meta = None
+UI_DOT = 2
+
+
+def kit(name):
+    if name not in _kit:
+        _kit[name] = load_image(os.path.join(KIT_DIR, name + '.png'))
+    return _kit[name]
+
+
+def kit_slice(name):
+    global _kit_meta
+    if _kit_meta is None:
+        import json
+        with open(os.path.join(KIT_DIR, 'kit.json'), encoding='utf-8') as f:
+            _kit_meta = json.load(f)
+    return _kit_meta['_slice'][name]
+
+
+def _snap(v):
+    return int(round(v / UI_DOT)) * UI_DOT
+
+
+def _blit(img, sx, sy, sw, sh, x1, y1, x2, y2):
+    """그림의 (sx, sy) 왼쪽 위에서 sw x sh 를 화면 (x1, y1)~(x2, y2) 에 늘려 그린다 (도형과 같이 카메라 보정)"""
+    if x2 <= x1 or y2 <= y1 or sw <= 0 or sh <= 0:
+        return
+    o, oy = camera.offset, camera.offset_y
+    img.clip_draw(sx, img.h - sy - sh, sw, sh, (x1 + x2) / 2 - o, (y1 + y2) / 2 - oy, x2 - x1, y2 - y1)
+
+
+def nine(name, x1, y1, x2, y2, opacity=1.0):
+    """9칸 늘리기: 모서리는 그대로, 변과 안쪽만 늘린다 (패널·탭·줄·칸)"""
+    img = kit(name)
+    c = kit_slice(name)['corner'] * UI_DOT
+    w, h = img.w, img.h
+    mx, my = (w // 2) // UI_DOT * UI_DOT, (h // 2) // UI_DOT * UI_DOT
+    x1, y1, x2, y2 = _snap(x1), _snap(y1), _snap(x2), _snap(y2)
+    if opacity < 1.0:
+        img.opacify(opacity)
+    _blit(img, 0, 0, c, c, x1, y2 - c, x1 + c, y2)                      # 모서리
+    _blit(img, w - c, 0, c, c, x2 - c, y2 - c, x2, y2)
+    _blit(img, 0, h - c, c, c, x1, y1, x1 + c, y1 + c)
+    _blit(img, w - c, h - c, c, c, x2 - c, y1, x2, y1 + c)
+    _blit(img, mx, 0, UI_DOT, c, x1 + c, y2 - c, x2 - c, y2)            # 변
+    _blit(img, mx, h - c, UI_DOT, c, x1 + c, y1, x2 - c, y1 + c)
+    _blit(img, 0, my, c, UI_DOT, x1, y1 + c, x1 + c, y2 - c)
+    _blit(img, w - c, my, c, UI_DOT, x2 - c, y1 + c, x2, y2 - c)
+    _blit(img, mx, my, UI_DOT, UI_DOT, x1 + c, y1 + c, x2 - c, y2 - c)  # 안쪽
+    if opacity < 1.0:
+        img.opacify(1.0)
+
+
+def three(name, x1, y, x2):
+    """가로 3칸 늘리기: 왼쪽·오른쪽 끝은 그대로, 가운데 한 줄만 늘린다 (게이지·보스 바). y 는 아래 끝"""
+    img = kit(name)
+    sl = kit_slice(name)
+    L, R = sl['left'] * UI_DOT, sl['right'] * UI_DOT
+    w, h = img.w, img.h
+    x1, x2, y = _snap(x1), _snap(x2), _snap(y)
+    _blit(img, 0, 0, L, h, x1, y, x1 + L, y + h)
+    _blit(img, w - R, 0, R, h, x2 - R, y, x2, y + h)
+    mx = (w // 2) // UI_DOT * UI_DOT
+    _blit(img, mx, 0, UI_DOT, h, x1 + L, y, x2 - R, y + h)
+
+
+def meter(name, x1, y, x2, ratio, color):
+    """게이지·바 틀 + 안쪽을 ratio 만큼 채움. 게이지 왼쪽 달은 채움 위에 다시 그린다"""
+    img = kit(name)
+    sl = kit_slice(name)
+    three(name, x1, y, x2)
+    x1, x2, y = _snap(x1), _snap(x2), _snap(y)
+    wd, hd = img.w // UI_DOT, img.h // UI_DOT
+    ix1, it, ix2, ib = sl['inner']                                      # 안쪽 칸 (도트, 위에서부터)
+    fx1 = x1 + ix1 * UI_DOT
+    fx2 = x2 - (wd - 1 - ix2) * UI_DOT
+    fy1 = y + (hd - 1 - ib) * UI_DOT
+    fy2 = y + (hd - it) * UI_DOT
     ratio = max(0.0, min(1.0, ratio))
-    fill_rect(x, y, x + w, y + h, bg, 200)
     if ratio > 0:
-        fill_rect(x, y, x + w * ratio, y + h, fg)
-    line_rect(x, y, x + w, y + h, border)
+        fill_rect(fx1, fy1, _snap(fx1 + (fx2 - fx1) * ratio), fy2, color)
+    if name == 'gauge':
+        L = sl['left'] * UI_DOT
+        _blit(img, 0, 0, L, img.h, x1, y, x1 + L, y + img.h)
+    return fx1, fy1, fx2, fy2
+
+
+def bar(x, y, w, h, ratio, fg, bg=(30, 30, 40), border=(230, 230, 240)):
+    """작은 바 (적 체력·깨어나기): 도트 2px 격자에 맞춘 도형"""
+    x, y, w, h = _snap(x), _snap(y), _snap(w), max(UI_DOT * 2, _snap(h))
+    ratio = max(0.0, min(1.0, ratio))
+    fill_rect(x, y, x + w, y + h, (20, 18, 40))
+    fill_rect(x + UI_DOT, y + UI_DOT, x + w - UI_DOT, y + h - UI_DOT, bg, 220)
+    if ratio > 0:
+        fill_rect(x + UI_DOT, y + UI_DOT, _snap(x + UI_DOT + (w - 2 * UI_DOT) * ratio), y + h - UI_DOT, fg)
 
 
 def draw_heart(x, y, filled):
-    color = (230, 60, 80) if filled else (90, 90, 100)
-    fill_circle(x - 6, y + 4, 8, color)
-    fill_circle(x + 6, y + 4, 8, color)
-    for i in range(14):
-        line(x - 13 + i, y + 2 - i * 0.9, x + 13 - i, y + 2 - i * 0.9, color)
+    img = kit('heart_full' if filled else 'heart_empty')
+    img.draw(_snap(x - camera.offset), _snap(y - camera.offset_y))
 
 
-def draw_shard_icon(x, y, size=8, color=(170, 220, 255)):
-    for i in range(size):
-        line(x - (size - i), y + i, x + (size - i), y + i, color)
-        line(x - (size - i), y - i, x + (size - i), y - i, color)
-    fill_circle(x - 2, y + 2, 2, (255, 255, 255))
+def draw_shard_icon(x, y, size=8, color=None):
+    kit('shard').draw(_snap(x - camera.offset), _snap(y - camera.offset_y))
 
 
 STAGE_COLORS = [(140, 200, 255), (170, 170, 190), (220, 70, 70), (255, 30, 30)]
@@ -134,20 +220,20 @@ class HUD:
 
         # 체력
         for i in range(p.max_hp):
-            draw_heart(40 + i * 36, H - 40, i < p.hp)
+            draw_heart(36 + i * 28, H - 36, i < p.hp)
         # 조각
-        draw_shard_icon(40, H - 80)
-        draw_text(f'{int(self.shards)}', 58, H - 80, 22, (220, 240, 255))
+        draw_shard_icon(36, H - 70)
+        draw_text(f'{int(self.shards)}', 52, H - 70, 22, (220, 240, 255))
 
         # 악몽 게이지
         gx, gw = W / 2 - 220, 440
         color = STAGE_COLORS[nm.stage]
         if nm.stage == 3 and int(get_time() * 4) % 2:
             color = (255, 120, 120)
-        bar(gx, H - 52, gw, 22, nm.value / 100.0, color)
-        for th in (34, 67):
-            x = gx + gw * th / 100.0
-            line(x, H - 52, x, H - 30, (255, 255, 255))
+        fx1, fy1, fx2, fy2 = meter('gauge', gx, H - 58, gx + gw, nm.value / 100.0, color)
+        for th in (34, 67):                                  # 단계 경계: 도트 1칸 굵기 눈금
+            x = _snap(fx1 + (fx2 - fx1) * th / 100.0)
+            fill_rect(x, fy1, x + UI_DOT, fy2, (185, 155, 214))
         draw_text(f'{nm.name}  {nm.value:4.1f}%   조각 ×{nm.shard_mult:.1f}',
                   W / 2, H - 16, 16, (240, 240, 250), 'center')
 
@@ -166,7 +252,7 @@ class HUD:
             name = '누르미' + ('  [RAGE]' if b.rage else '')
             # 커진 누르미(위로 약 650px 까지)에 가리지 않게 화면 아래쪽 띠 위에 표시
             draw_text(name, W / 2, 100, 20, (255, 200, 200), 'center')
-            bar(W / 2 - 300, 68, 600, 16, b.hp / b.MAX_HP, (200, 40, 60))
+            meter('boss_bar', W / 2 - 300, 68, W / 2 + 300, b.hp / b.MAX_HP, (200, 40, 60))
 
         # 메시지
         if self.message_time > 0:
@@ -185,7 +271,7 @@ class HUD:
         for i, key in enumerate(('A', 'S')):
             x1, y1 = 24 + i * 78, 70
             x2, y2 = x1 + 66, y1 + 66
-            fill_rect(x1, y1, x2, y2, (25, 20, 45), 190)
+            nine('slot', x1, y1, x2, y2)
             sid = progress.skill_slots[i]
             if sid is not None:
                 draw_icon(items.icon(sid), (x1 + x2) / 2, (y1 + y2) / 2)
@@ -194,9 +280,7 @@ class HUD:
                     full = items.SKILLS[sid]['cd'] * progress.stat('skill_cd_mul')
                     fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
-            line_rect(x1, y1, x2, y2, (200, 185, 240))
-            fill_rect(x1, y2 - 18, x1 + 18, y2, (200, 185, 240))
-            draw_text(key, x1 + 9, y2 - 9, 14, (30, 20, 50), 'center')
+            draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
 
     def draw_minimap(self, x, y, w):
         """방 전체 위치: 플레이어(하늘색), 적(빨강), 보스(크게), 출구(오른쪽 끝)"""

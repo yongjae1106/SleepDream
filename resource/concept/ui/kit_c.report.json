@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Design a pixel art GAME UI KIT sheet for the cozy dreamy 2D platformer in the attached screenshots (a sleepy child in pajamas in a night-time dream world). Theme: MOONLIT NIGHT SKY - frames are bevelled deep indigo with a lighter lavender inner bevel line and a darker outer line (clear 3-tone pixel bevel), tiny pale four-point star studs at the corners, a faint dotted starry pattern inside the big panel, the gauge frame has a crescent moon cap.\nLay out these separate UI pieces with empty space between them on a flat dark navy background, no text, no letters, no numbers anywhere: 1. a heart icon full and the same heart empty, 2. a small dream-shard crystal icon (pale blue), 3. a long horizontal gauge frame (empty inside) with a small moon at the left end, 4. a thin long boss health bar frame, 5. a square skill slot frame with a small corner badge for a key letter, 6. a large rectangular window panel that can be stretched (9-slice friendly: plain repeatable edges, decorated corners), 7. a tab button in normal and selected states, 8. a list row highlight bar, 9. a small info box.\nMatch the attached screenshots pixel art style exactly: chunky 2-pixel dots, hard square pixels, no anti-aliasing, no gradients, colored outlines (dark plum / deep indigo, never pure black), 2-3 shades per colour with clear pixel shading and highlights, lo-fi soft pastel night palette. Cozy and simple, NOT flashy, no gold, no yellow ornaments.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\kit_c.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\kit_c.png.raw.png",
+  "raw_bytes": 1243637,
+  "elapsed_seconds": 61.491,
+  "model": null,
+  "session_id": "01a23024-3896-7811-811d-244a87cfd29e",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\ref_dream.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ui\\ref_shop.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

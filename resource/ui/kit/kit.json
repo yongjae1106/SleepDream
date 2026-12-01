@@ -1,0 +1,86 @@
+{
+ "boss_bar": [
+  120,
+  8
+ ],
+ "slot": [
+  33,
+  33
+ ],
+ "tab_on": [
+  40,
+  12
+ ],
+ "tab_off": [
+  40,
+  12
+ ],
+ "row": [
+  40,
+  12
+ ],
+ "panel": [
+  36,
+  30
+ ],
+ "info": [
+  36,
+  10
+ ],
+ "heart_full": [
+  11,
+  10
+ ],
+ "heart_empty": [
+  11,
+  10
+ ],
+ "shard": [
+  7,
+  7
+ ],
+ "gauge": [
+  81,
+  13
+ ],
+ "_slice": {
+  "gauge": {
+   "left": 9,
+   "right": 3,
+   "inner": [
+    8,
+    3,
+    79,
+    11
+   ]
+  },
+  "boss_bar": {
+   "left": 2,
+   "right": 2,
+   "inner": [
+    1,
+    1,
+    118,
+    6
+   ]
+  },
+  "panel": {
+   "corner": 5
+  },
+  "info": {
+   "corner": 2
+  },
+  "slot": {
+   "corner": 6
+  },
+  "tab_on": {
+   "corner": 1
+  },
+  "tab_off": {
+   "corner": 1
+  },
+  "row": {
+   "corner": 1
+  }
+ }
+}

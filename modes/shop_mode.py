@@ -14,7 +14,7 @@ import items
 import progress
 from objects import sprite_sheet
 from objects.player import SHEET
-from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, line_rect
+from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
 TABS = ['강화', '스킬', '장비']
@@ -118,8 +118,7 @@ def render():
     clear_canvas()
     game_world.render()
     fill_rect(0, 0, W, H, (0, 0, 0), 150)
-    fill_rect(X1, Y1, X2, Y2, (45, 35, 70), 245)
-    line_rect(X1, Y1, X2, Y2, (200, 180, 240))
+    nine('panel', X1, Y1, X2, Y2)
     draw_text('꿈 조각 교환소', X1 + 30, Y2 - 34, 28, (255, 240, 255))
     draw_shard_icon(X2 - 190, Y2 - 34, 8)
     draw_text(f'보유 조각 {progress.shards}', X2 - 172, Y2 - 34, 20, (200, 230, 255))
@@ -128,7 +127,7 @@ def render():
     for i, name in enumerate(TABS):
         tx1 = X1 + 30 + i * 130
         on = i == tab
-        fill_rect(tx1, Y2 - 92, tx1 + 118, Y2 - 60, (130, 105, 190) if on else (70, 58, 100), 240)
+        nine('tab_on' if on else 'tab_off', tx1, Y2 - 92, tx1 + 118, Y2 - 60)
         draw_text(name, tx1 + 59, Y2 - 76, 18, (255, 255, 255) if on else (190, 180, 210), 'center')
     [draw_upgrades, draw_skills, draw_equipment][tab]()
 
@@ -143,7 +142,7 @@ def render():
 def row_box(i, y, h=56, x2=None):
     selected = i == cursor
     if selected:
-        fill_rect(X1 + 24, y - h / 2, (x2 or X2) - 24, y + h / 2, (110, 90, 160), 220)
+        nine('row', X1 + 24, y - h / 2, (x2 or X2) - 24, y + h / 2)
     return (255, 255, 255) if selected else (190, 180, 210)
 
 
@@ -199,7 +198,7 @@ def draw_equipment():
     outfit = dict(progress.equipped)
     outfit[it['slot']] = sel
     px = (list_x2 + X2) / 2
-    fill_rect(list_x2 + 16, Y1 + 90, X2 - 24, Y2 - 110, (30, 24, 50), 220)
+    nine('info', list_x2 + 16, Y1 + 90, X2 - 24, Y2 - 110)
     sheet = sprite_sheet.load_outfit(SHEET, tuple(outfit[s] for s in items.SLOTS))
     draw_icon(items.icon(sel), px, Y2 - 146)
     draw_text(it['name'], px, Y2 - 186, 20, items.RARITY_COLORS[it['rarity']], 'center')

@@ -1,0 +1,6 @@
+Design a pixel art GAME UI KIT sheet for the cozy dreamy 2D platformer shown in the attached screenshots (a sleepy child in pajamas fights in a night-time dream world; the shop is a purple "dream shard exchange" window). Match its pixel art style exactly: chunky 2-pixel dots, hard square pixels, colored outlines (dark plum / deep indigo, never pure black), lo-fi soft pastel night palette of lavender, indigo, soft cream and moonlight blue, small touches of pink. Cozy and simple, NOT flashy, no gold, no yellow ornaments.
+Lay out these separate UI pieces with empty space between them on a flat dark navy background, no text, no letters, no numbers anywhere:
+1. a heart icon (full, soft pink-red) and the same heart empty (dark outline only), 2. a small glowing dream-shard crystal icon (pale blue),
+3. a long horizontal gauge frame (empty inside) with soft rounded pixel ends and a small moon at the left end, 4. a thin long boss health bar frame,
+5. a square skill slot frame with a small corner badge for a key letter, 6. a large rectangular window panel (dark purple inside, lighter lavender bevel border with tiny star studs at the corners) that can be stretched,
+7. a tab button in normal and selected states, 8. a list row highlight bar, 9. a small rounded info box with a translucent-looking dark inside.
