@@ -179,6 +179,46 @@ def clean_pillow(m, o):
     return m
 
 
+STEADY = ('idle',)       # 베개를 프레임마다 새로 그리면 제자리에서 들썩인다: 첫 프레임 베개를 몸이 오르내린 만큼만 옮겨 쓴다
+
+
+def clear_cell(sheet, st, k):
+    x, y, w, h = LAY['states'][st]['cells'][k]
+    y0, x0 = y + PH[0] + CROP[0] * 2, x + PH[1] + CROP[1] * 2
+    sheet[y0:y0 + N * 2, x0:x0 + N * 2] = 0
+
+
+def body_top(b):
+    return int(np.nonzero((b[..., 3] > 0).any(1))[0][0])
+
+
+def steady_pillow(layer, front, body, st):
+    """st 동작의 베개를 첫 프레임 베개 하나로 통일 (2026-12-02, 사용자: '베개가 idle 일 때 위아래로 들썩거린다').
+    깃털 베개가 대기 4 프레임에서 3 도트씩 들쭉날쭉했다. 몸이 오르내린 만큼(머리 꼭대기 높이 차)만 옮기고,
+    몸과 겹치는 부분(앞)과 나머지(뒤)는 프레임마다 다시 나눈다"""
+    n = len(LAY['states'][st]['cells'])
+    b0 = sheet_cell(body, st, 0)
+    full = sheet_cell(layer, st, 0)
+    f0 = sheet_cell(front, st, 0)
+    full[f0[..., 3] > 0] = f0[f0[..., 3] > 0]
+    for k in range(1, n):
+        bk = sheet_cell(body, st, k)
+        dy = body_top(bk) - body_top(b0)
+        moved = np.zeros_like(full)
+        if dy >= 0:
+            moved[dy:] = full[:N - dy]
+        else:
+            moved[:N + dy] = full[-dy:]
+        on_body = (moved[..., 3] > 0) & (bk[..., 3] > 0)
+        back_d, front_d = moved.copy(), moved.copy()
+        back_d[on_body] = 0
+        front_d[~on_body] = 0
+        clear_cell(layer, st, k)
+        clear_cell(front, st, k)
+        put_cell(layer, back_d, st, k)
+        put_cell(front, front_d, st, k)
+
+
 def build(item):
     d = WORK / item
     bs = json.loads((d / 'batches.json').read_text(encoding='utf-8'))
@@ -230,6 +270,9 @@ def build(item):
                 cut_d[cm] = 255
                 put_cell(cutl, cut_d, st, k)
             report.append((st, k, int(m.sum())))
+    if pillow:
+        for st in STEADY:
+            steady_pillow(layer, front, body, st)
     GEN.mkdir(parents=True, exist_ok=True)
     Image.fromarray(layer).save(GEN / f'{item}.png')
     if pillow:
