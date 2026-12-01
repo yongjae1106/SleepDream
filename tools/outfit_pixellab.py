@@ -179,7 +179,7 @@ def clean_pillow(m, o):
     return m
 
 
-STEADY = ('idle',)       # 베개를 프레임마다 새로 그리면 제자리에서 들썩인다: 첫 프레임 베개를 몸이 오르내린 만큼만 옮겨 쓴다
+STEADY = ('idle', 'waking')     # 베개를 프레임마다 새로 그리면 제자리에서 들썩인다: 첫 프레임 베개를 몸이 오르내린 만큼만 옮겨 쓴다
 
 
 def clear_cell(sheet, st, k):
