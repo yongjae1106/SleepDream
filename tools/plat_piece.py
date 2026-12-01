@@ -23,7 +23,7 @@ import ui_kit2 as k2  # noqa: E402
 
 ROOT, SG, CONCEPT, TILES = pk.ROOT, pk.SG, pk.CONCEPT, pk.TILES
 AREAS, THEMES, PERIOD, TILE_D, DOT = pk.AREAS, pk.THEMES, pk.PERIOD, pk.TILE_D, pk.DOT
-FRAMED = {'plat', 'crumble'}    # 흰 선 틀로 그린 조각 (나머지는 선 없이: 선을 꽉 채워 그려 액자 지울 때 윤곽까지 지워졌다)
+FRAMED = {'plat', 'crumble', 'island'}    # 흰 선 틀로 그린 조각 (나머지는 선 없이: 선을 꽉 채워 그려 액자 지울 때 윤곽까지 지워졌다)
 FIT_MIN = 0.0                   # 격자 맞음은 기록만 (질감 그림은 Codex 가 격자를 못 지켜 수치로 가려지지 않는다)
 
 
@@ -67,7 +67,7 @@ def prompt(theme, name):
     gw, gh, b, (ox, oy) = piece_grid(name)
     desc = THEMES[theme][name]
     extra = ''
-    if name in ('plat', 'mover', 'crumble', 'strip'):
+    if name in ('plat', 'mover', 'crumble', 'strip', 'island'):
         extra = (f' Its middle part repeats exactly every {PERIOD} grid pixels so it can be stretched; both ends are '
                  'rounded caps.')
     if name == 'ground':
@@ -208,7 +208,7 @@ def cut(theme):
         info = {'w': im.width, 'h': im.height}
         cover = (np.asarray(im)[..., 3] > 0).mean(1)
         info['top'] = int(np.argmax(cover >= 0.6)) if (cover >= 0.6).any() else 0
-        if name not in ('bounce', 'ground'):
+        if name not in ('bounce', 'ground'):  # 발판류: 양 끝 + 반복할 가운데 한 주기
             mid = im.width // 2 - PERIOD // 2
             info.update({'cap_l': mid, 'mid': PERIOD, 'cap_r': im.width - mid - PERIOD})
         meta[name] = info

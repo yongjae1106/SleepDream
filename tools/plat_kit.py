@@ -32,6 +32,7 @@ AREAS = {
     'mover':   (72, 34, 60, 22),
     'crumble': (72, 62, 60, 18),
     'bounce':  (72, 84, 40, 16),
+    'island':  (0, 0, 76, 40),      # 두 칸 두께로 떠 있는 땅 (단단함): 가운데가 반복되는 떠 있는 섬 덩어리 (tools/plat_piece.py 만)
 }
 TILE_D = 20                     # 땅 타일 한 칸 (도트)
 
@@ -50,6 +51,11 @@ THEMES = {
                 'colours for the earth, no tiny flowers, no small details',
         'mover': 'a small floating island chunk: flat grassy top, a rocky rounded underside',
         'crumble': 'a fluffy white cotton-candy cloud puff, flat soft top, looks fragile',
+        'island': 'a thick floating sky-island chunk with BIG CHUNKY shapes sized for a game character about 60 pixels '
+                  'tall: flat bright green grass top band 5 pixels deep with a few big tufts, plain warm lavender-brown '
+                  'earth with one or two big rounded grey-lilac stones, the bottom is a rounded lumpy rocky underside '
+                  'that narrows downward like the floating islands in the background (NOT a rectangle), dark plum '
+                  'outline, at most 4 colours for the earth, no small details',
         'bounce': 'a plump bouncy pastel pink-and-white cloud pillow, puffy top',
     },
     'star': {

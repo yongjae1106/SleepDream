@@ -342,9 +342,26 @@ class Room:
         o, oy = camera.offset, camera.offset_y
         i1, i2 = int(camera.x // T) - 1, int((camera.x + W) // T) + 1
         j1, j2 = int(camera.y // T) - 1, int((camera.y + H) // T) + 1
+        # 아래가 비어 있는 두 칸 두께 땅 덩어리: 사각 타일 대신 떠 있는 섬 그림 (아래가 둥글게 매달린 모양)
+        skip = set()
+        if 'island' in self.kit():
+            for x1, y1, x2, y2 in self.terrain.solids:
+                if y1 < T or y2 - y1 > 2 * T:
+                    continue
+                a, b, jb, jt = int(x1 // T), int(x2 // T), int(y1 // T), int(y2 // T)
+                if any(self.is_ground(k, jb - 1) or self.is_ground(k, jt) for k in range(a, b)):
+                    continue                               # 아래에 땅이 붙어 있거나 위에 땅이 얹힌 건 그대로
+                if self.is_ground(a - 1, jb) or self.is_ground(b, jb):
+                    continue                               # 옆에 땅이 이어진 것도 그대로
+                skip.update((k, jj) for k in range(a, b) for jj in range(jb, jt))
+                if camera.visible(x1, x2, bottom=y1, top=y2):
+                    self.draw_piece('island', x1, x2, y2)
         for j in range(j1, j2 + 1):
             i = i1
             while i <= i2:
+                if (i, j) in skip:
+                    i += 1
+                    continue
                 ch = self.tile_at(i, j)
                 x, y = i * T, j * T
                 if ch == '#':
