@@ -117,7 +117,7 @@
  },
  {
   "name": "attack0",
-  "text": "Only add the big dark purple monster pillow with red monster-face marks from the reference. In these attack frames the pillow is swung forward in the attacking hand like a weapon, gripped by the visible hand. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "text": "Only add the big dark purple monster pillow with red monster-face marks from the reference. In these attack frames the pillow is swung forward in the attacking hand like a weapon, gripped by the visible hand. The whole pillow stays inside the picture, never cut off at the edge. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
   "frames": [
    [
     "attack",
@@ -139,7 +139,7 @@
  },
  {
   "name": "dead0",
-  "text": "Only add the big dark purple monster pillow with red monster-face marks from the reference. The character is falling asleep: in the first frames he drops the pillow in front of him, and in the lying frames his head rests on the pillow, which lies flat on the ground under and in front of his face like sleeping on it. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "text": "Only add the big dark purple monster pillow with red monster-face marks from the reference. The character is falling asleep: in the first frames he drops the pillow in front of him, and in the lying frames his head rests on the pillow, which lies flat on the ground under and in front of his face like sleeping on it. The pillow stays close to the body and fully inside the picture, never cut off at the edge, and appears only once. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
   "frames": [
    [
     "dead",

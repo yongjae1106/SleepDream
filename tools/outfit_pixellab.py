@@ -35,10 +35,11 @@ HOLD = ('Only add the {desc} from the reference. In every frame the pillow is tu
         "the character's back and hip exactly like the reference: it always touches the body, never floats away from it "
         'and never trails behind the legs. It moves together with the torso.')
 ATTACK = ('Only add the {desc} from the reference. In these attack frames the pillow is swung forward in the attacking hand '
-          'like a weapon, gripped by the visible hand.')
+          'like a weapon, gripped by the visible hand. The whole pillow stays inside the picture, never cut off at the edge.')
 DEAD = ('Only add the {desc} from the reference. The character is falling asleep: in the first frames he drops the pillow '
         'in front of him, and in the lying frames his head rests on the pillow, which lies flat on the ground under and in '
-        'front of his face like sleeping on it.')
+        'front of his face like sleeping on it. The pillow stays close to the body and fully inside the picture, never cut off '
+        'at the edge, and appears only once.')
 WEAR = 'Only add the {desc} from the reference, following the pose in every frame (including lying down).'
 KEEP = (' Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as '
         'in each frame, same pixel positions and colors.')
@@ -137,6 +138,47 @@ def prep(item):
     print(item, '묶음', [(bt['name'], len(bt['frames'])) for bt in bs])
 
 
+def components(m):
+    """8방향으로 이어진 덩어리 번호 (작은 칸이라 단순 채우기)"""
+    lab = np.zeros(m.shape, np.int32)
+    n = 0
+    for y, x in zip(*np.nonzero(m)):
+        if lab[y, x]:
+            continue
+        n += 1
+        stack = [(y, x)]
+        lab[y, x] = n
+        while stack:
+            cy, cx = stack.pop()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < m.shape[0] and 0 <= nx < m.shape[1] and m[ny, nx] and not lab[ny, nx]:
+                        lab[ny, nx] = n
+                        stack.append((ny, nx))
+    return lab, n
+
+
+def clean_pillow(m, o):
+    """베개 레이어 정리: 베개 테두리 색이 몸 윤곽선 색과 비슷해, PixelLab 이 살짝 옮겨 그린 팔다리 윤곽선이 섞인다
+    (2026-12-02 괴물 베개 공격 1). 밝은(테두리가 아닌) 베개 도트 옆이 아닌 어두운 도트를 버리고,
+    작은 덩어리(25 도트 미만, 떨어진 조각)도 버린다"""
+    lum = o[..., :3].sum(-1)
+    body = m & (lum >= 200)
+    near = body.copy()
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            near |= np.roll(np.roll(body, dy, 0), dx, 1)
+    m = m & (near | (lum >= 200))
+    lab, n = components(m)
+    for k in range(1, n + 1):
+        part = lab == k
+        # 작은 조각, 또는 프레임 왼쪽 끝에 붙은 조각: PixelLab 은 프레임을 나란히 그려 앞 프레임에서 넘친 베개가 들어온다
+        if part.sum() < 25 or part[:, :2].any():
+            m[part] = False
+    return m
+
+
 def build(item):
     d = WORK / item
     bs = json.loads((d / 'batches.json').read_text(encoding='utf-8'))
@@ -164,6 +206,8 @@ def build(item):
             if len(idx[0]):
                 dist[idx] = np.abs(o[idx][:, :3][:, None, :] - pal[None]).sum(-1).min(1)
             m = cand & (dist <= PAL_DIST)
+            if pillow:
+                m = clean_pillow(m, o)
             o8 = o.astype(np.uint8)
             if pillow:                                       # 몸 밖은 몸 뒤, 몸과 겹치는 부분은 앞(잠옷 위)
                 back_d = np.zeros_like(o8)
