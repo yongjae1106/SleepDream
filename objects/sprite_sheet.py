@@ -223,9 +223,15 @@ def compose_gen_outfit(name, outfit):
             cut = os.path.join(gen_dir, i + '_cut.png')
             if os.path.exists(cut):
                 base[np.asarray(Image.open(cut).convert('RGBA'))[..., 3] > 0] = 0
-        im = Image.fromarray(base)
-        for p in paths:
-            im.alpha_composite(Image.open(p).convert('RGBA'))
+        # 베개는 몸 뒤에 (팔·손·잠옷 소매가 늘 베개 앞), 잠옷·모자는 몸 위에
+        im = Image.new('RGBA', (base.shape[1], base.shape[0]))
+        for i, p in zip(items, paths):
+            if i.startswith('pillow_'):
+                im.alpha_composite(Image.open(p).convert('RGBA'))
+        im.alpha_composite(Image.fromarray(base))
+        for i, p in zip(items, paths):
+            if not i.startswith('pillow_'):
+                im.alpha_composite(Image.open(p).convert('RGBA'))
         os.makedirs(out_dir, exist_ok=True)
         im.save(out)
     return out
