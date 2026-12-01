@@ -158,6 +158,10 @@ def load_outfit(name, outfit):
     """name: 기본 시트(json 칸 정보), outfit: 장착한 장비 id 들. 같은 조합은 한 번만 만든다."""
     key = (name, outfit)
     if key not in _cache:
+        composed = compose_gen_outfit(name, outfit)
+        if composed is not None:                   # 새 장비 그림(맨몸 위에 Codex 로 그린 것)이 다 있으면 그걸로
+            _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), [composed])
+            return _cache[key]
         base_dir = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'parts')
         names = list(outfit) + ['body'] + (['hands'] if os.path.exists(os.path.join(base_dir, 'hands.png')) else [])
         ordered = sorted(names, key=lambda i: -1 if i in OUTFIT_BEHIND else
@@ -189,3 +193,39 @@ def load_outfit(name, outfit):
                     aura = json.load(f)
         _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), paths, sparkle, aura)
     return _cache[key]
+
+
+# ---------- 새 장비 그림 (tools/body_gen.py: 맨몸 도트 그림 위에 Codex 로 장비를 그린 것) ----------
+GEN_ORDER = ('pj_', 'pillow_', 'hat_')      # 맨몸 위에 겹치는 순서
+
+
+def compose_gen_outfit(name, outfit):
+    """장착한 장비가 모두 resource/player/parts_gen/<id>.png 를 가지고 있으면, 맨몸(parts_sg/body.png)에서
+    장비에 가려지는 도트(<id>_cut.png)를 지우고 잠옷 -> 베개 -> 모자 순서로 겹친 시트 한 장을 만든다.
+    조합마다 한 번 만들어 임시 폴더에 저장해 두고 그 경로를 돌려준다. 하나라도 없으면 None (예전 방식)"""
+    import tempfile
+    root = os.path.join(config.RESOURCE_DIR, os.path.dirname(name))
+    gen_dir = os.path.join(root, 'parts_gen')
+    body = os.path.join(root, 'parts_sg', 'body.png')
+    items = sorted(outfit, key=lambda i: [i.startswith(p) for p in GEN_ORDER].index(True)
+                   if any(i.startswith(p) for p in GEN_ORDER) else 9)
+    paths = [os.path.join(gen_dir, i + '.png') for i in items]
+    if not os.path.exists(body) or not all(os.path.exists(p) for p in paths):
+        return None
+    stamp = int(max(os.path.getmtime(p) for p in paths + [body]))
+    out_dir = os.path.join(tempfile.gettempdir(), 'sleepdream_outfit')
+    out = os.path.join(out_dir, '_'.join(items) + f'_{stamp}.png')
+    if not os.path.exists(out):
+        import numpy as np
+        from PIL import Image
+        base = np.asarray(Image.open(body).convert('RGBA')).copy()
+        for i in items:
+            cut = os.path.join(gen_dir, i + '_cut.png')
+            if os.path.exists(cut):
+                base[np.asarray(Image.open(cut).convert('RGBA'))[..., 3] > 0] = 0
+        im = Image.fromarray(base)
+        for p in paths:
+            im.alpha_composite(Image.open(p).convert('RGBA'))
+        os.makedirs(out_dir, exist_ok=True)
+        im.save(out)
+    return out

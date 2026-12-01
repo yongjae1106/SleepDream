@@ -190,6 +190,23 @@ def _drop_small(m):
     return m
 
 
+
+def _fill_holes(m):
+    """m 에 둘러싸인 빈 곳을 채운다 (칸 가장자리에서 m 밖으로 이어지지 않는 곳)"""
+    h, w = m.shape
+    outside = np.zeros_like(m)
+    stack = [(y, x) for y in range(h) for x in (0, w - 1) if not m[y, x]] +             [(y, x) for x in range(w) for y in (0, h - 1) if not m[y, x]]
+    while stack:
+        y, x = stack.pop()
+        if outside[y, x] or m[y, x]:
+            continue
+        outside[y, x] = True
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            yy, xx = y + dy, x + dx
+            if 0 <= yy < h and 0 <= xx < w and not outside[yy, xx] and not m[yy, xx]:
+                stack.append((yy, xx))
+    return m | ~outside
+
 def frame_layer(item, st, k, body=None):
     """한 프레임: (생성 도트, 맨몸 도트, 장비 레이어 도트, 지울 맨몸 자리) 85x85"""
     if body is None:
@@ -201,7 +218,10 @@ def frame_layer(item, st, k, body=None):
     changed = _drop_small(go & (~bo | diff))
     near = _grow(changed, 6)                       # 장비 근처에서 사라진 맨몸 도트는 작아도 지운다 (머리카락 끝)
     hidden = (bo & ~go & near) | _drop_small(bo & ~go)
-    region = _grow(changed | hidden, GROW)
+    # 모자는 다시 그린 머리카락 끝까지 둘레를 조금 넓혀 가져오고, 베개·잠옷은 바뀐 도트만 (맨몸 속옷이 딸려 오지 않게)
+    region = _grow(changed | hidden, GROW) if item.startswith('hat_') else (changed | hidden)
+    if not item.startswith('hat_'):
+        region = _fill_holes(region) & go             # 장비가 둘러싼 빈 곳(베개와 속옷 색이 같아 안 바뀐 도트)도 장비로
     lay_d = np.where((region & go)[..., None], g, 0).astype(np.uint8)
     return g, b, lay_d, region & hidden
 

@@ -1,0 +1,4 @@
+Edit the FIRST attached image: a pixel art game character (a sleepy boy with messy brown hair, white undershirt and shorts) on a flat pure green background, drawn on a 85x85 pixel grid where every pixel is a 16x16 square block.
+Dress him, instead of the undershirt and shorts, in EXACTLY the pajamas worn in the SECOND attached image (the design reference): the same shapes, colours, patterns and details (deep indigo-violet pajamas with small pale star patterns and a short little cape). They fit his body and limbs in this exact pose.
+Draw it ON THE SAME PIXEL GRID at the same pixel size: hard square blocks aligned with the existing pixels, colored outlines one pixel thick (a darker shade of each colour, never pure black), 2-3 soft shades per colour, the same lo-fi soft pastel palette, no anti-aliasing, no blur, no text.
+Keep EVERYTHING ELSE pixel-for-pixel identical: the body, face, pose, position, canvas size and the flat pure green background.

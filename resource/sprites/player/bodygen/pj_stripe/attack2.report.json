@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the FIRST attached image: a pixel art game character (a sleepy boy with messy brown hair, white undershirt and shorts) on a flat pure green background, drawn on a 85x85 pixel grid where every pixel is a 16x16 square block.\nDress him, instead of the undershirt and shorts, in EXACTLY the pajamas worn in the SECOND attached image (the design reference): the same shapes, colours, patterns and details (light-blue striped pajamas: a button-up shirt and long pants). They fit his body and limbs in this exact pose.\nDraw it ON THE SAME PIXEL GRID at the same pixel size: hard square blocks aligned with the existing pixels, colored outlines one pixel thick (a darker shade of each colour, never pure black), 2-3 soft shades per colour, the same lo-fi soft pastel palette, no anti-aliasing, no blur, no text.\nKeep EVERYTHING ELSE pixel-for-pixel identical: the body, face, pose, position, canvas size and the flat pure green background.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\pj_stripe\\attack2.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\pj_stripe\\attack2.png.raw.png",
+  "raw_bytes": 1244170,
+  "elapsed_seconds": 35.03,
+  "model": null,
+  "session_id": "01a2311d-039b-7840-918f-1896df8212c9",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\bodygen\\ref\\attack2.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\pj_stripe.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
