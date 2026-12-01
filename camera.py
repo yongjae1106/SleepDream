@@ -20,7 +20,8 @@ _shake_total = 0.0
 FOLLOW_SPEED = 8.0  # 클수록 빨리 따라감
 LOOK_AHEAD = 120    # 바라보는 방향으로 조금 더 보여줌
 FOLLOW_SPEED_Y = 5.0
-FEET_ON_SCREEN = 200   # 주인공 발이 화면 아래에서 이만큼 위에 오게 (위쪽을 더 보여 준다)
+FEET_ON_SCREEN = 150   # 주인공 발이 화면 아래에서 이만큼 위에 오게
+BELOW_FLOOR = 120      # 맨 아래 바닥 밑 땅도 이만큼 보이게 (카메라가 0 아래로 내려간다)
 
 
 def reset(width=config.SCREEN_W, height=config.SCREEN_H):
@@ -55,7 +56,7 @@ def _target(px, face_dir):
 
 
 def _target_y(py):
-    return max(0.0, min(world_h - config.SCREEN_H, py - FEET_ON_SCREEN))
+    return max(-BELOW_FLOOR, min(world_h - config.SCREEN_H, py - FEET_ON_SCREEN))
 
 
 def snap(px, face_dir=1, py=None):

@@ -20,45 +20,61 @@ import ui_kit2 as k2  # noqa: E402
 ROOT, SG = k1.ROOT, k1.SG
 CONCEPT = ROOT / 'resource/concept/tiles'
 TILES = ROOT / 'resource/tiles'
-GW, GH, B = 128, 85, 12
+GW, GH, B = 153, 102, 10
 DOT = 2
 PERIOD = 20                     # 발판 가운데 무늬가 반복되는 길이 (도트) = 한 칸 40px
 
 # 조각 자리 (x, y, w, h) 도트
 AREAS = {
-    'plat':    (4, 6, 80, 14),
-    'mover':   (4, 30, 60, 14),
-    'crumble': (4, 54, 60, 12),
-    'bounce':  (80, 50, 40, 20),
+    'ground':  (4, 4, 60, 60),      # 땅 덩어리: 20도트(=40px 한 칸) 타일 3x3 -> 모서리·변·안쪽 9칸
+    'strip':   (4, 72, 60, 20),     # 한 칸 두께 땅 (위층 바닥 등): 가운데가 반복되는 띠
+    'plat':    (72, 4, 76, 24),     # 발판 (두툼하게)
+    'mover':   (72, 34, 60, 22),
+    'crumble': (72, 62, 60, 18),
+    'bounce':  (72, 84, 40, 16),
 }
+TILE_D = 20                     # 땅 타일 한 칸 (도트)
 
 THEMES = {
     'cloud': {
         'room': 'a dreamy sky garden of floating islands above a sea of clouds',
-        'plat': 'a long thin floating sky-island ledge: soft green grass with a few tiny flowers on a flat walkable top, '
-                'lumpy lavender-brown earth hanging underneath like the floating islands in the background',
+        'ground': 'a big solid chunk of floating sky island seen from the side: grassy top edge with tiny flowers, '
+                  'lavender-brown earth and grey-lilac rock inside, rounded rocky bottom edge, like the islands in the '
+                  'background',
+        'strip': 'a thin floating grassy island ledge exactly one tile thick: grass on top, a little earth below',
+        'plat': 'a chunky floating sky-island ledge like the floating islands in the background: soft green grass with a '
+                'few tiny flowers on a flat walkable top, lumpy lavender-brown earth and rock hanging underneath',
         'mover': 'a small floating island chunk: flat grassy top, a rocky rounded underside',
         'crumble': 'a fluffy white cotton-candy cloud puff, flat soft top, looks fragile',
         'bounce': 'a plump bouncy pastel pink-and-white cloud pillow, puffy top',
     },
     'star': {
         'room': 'a starlit floating library at night with old books and lanterns',
-        'plat': 'a row of old hardcover books lying flat, stacked two high, spines in muted plum, teal and maroon with '
-                'thin gold-free cream lettering lines, flat walkable top',
+        'ground': 'a big solid block of dark wooden bookshelf packed with old books (spines in muted plum, teal and '
+                  'maroon), a carved wooden board along the top edge and wooden side panels',
+        'strip': 'a single wooden shelf board one tile thick with small books lying on it',
+        'plat': 'a chunky stack of old hardcover books lying flat, three high, spines in muted plum, teal and maroon with '
+                'thin cream lines, flat walkable top',
         'mover': 'a large flying open book, pages fanned, flat walkable top',
         'crumble': 'a messy stack of loose cream paper sheets, slightly curled, flat top',
         'bounce': 'a plump deep-purple velvet armchair cushion with one button in the middle',
     },
     'clock': {
         'room': 'a dusky clockwork tower corridor with gears, clock faces and spires',
-        'plat': 'a dark bronze clockwork beam with a row of small gear teeth and rivets along its side, flat walkable top',
+        'ground': 'a big solid block of grey-lilac stone bricks with a dark bronze trim with rivets along the top edge',
+        'strip': 'a stone ledge one tile thick with a bronze trim on top',
+        'plat': 'a chunky dark bronze clockwork beam with a row of gear teeth and rivets along its side and a small '
+                'hanging gear underneath, flat walkable top',
         'mover': 'a bronze pendulum weight platform: a flat-topped disc hanging from a short rod',
         'crumble': 'an old cracked grey-lilac stone ledge with crumbling chipped edges, flat top',
         'bounce': 'a soft lavender pillow sitting on a coiled bronze wind-up spring',
     },
     'water': {
         'room': 'a moonlit sea with little beds and lamps floating on calm water',
-        'plat': 'a wooden pier walkway of weathered planks with short posts going down into the water, flat walkable top',
+        'ground': 'a big solid block of wooden dock: weathered planks on top, thick dark wooden posts and cross beams below',
+        'strip': 'a wooden plank walkway one tile thick',
+        'plat': 'a chunky wooden pier section: weathered planks on a flat walkable top with short thick posts and a '
+                'beam underneath',
         'mover': 'a small floating bed with a blue quilt and a white pillow, flat walkable top',
         'crumble': 'a big round green lily pad floating on the water',
         'bounce': 'a thick striped blue-and-white mattress',
@@ -83,9 +99,13 @@ def prompt(theme):
     lines = []
     for name, (x, y, w, h) in AREAS.items():
         extra = ''
-        if name in ('plat', 'mover', 'crumble'):
+        if name in ('plat', 'mover', 'crumble', 'strip'):
             extra = (f' Its middle part is a pattern that repeats exactly every {PERIOD} grid pixels so it can be stretched '
                      'to any length; both ends are rounded caps.')
+        if name == 'ground':
+            extra = (f' It is a tile set made of 3x3 tiles of {TILE_D}x{TILE_D} grid pixels: the middle tile is a texture '
+                     'that repeats seamlessly in both directions, the top/bottom middle tiles repeat sideways, the left/'
+                     'right middle tiles repeat up and down, the four corner tiles are the corners of the block.')
         lines.append(f'- light area at grid column {x}, row {y}, {w}x{h} grid pixels: {t[name]}.{extra}')
     return ('Edit the FIRST attached image: a layout grid on a green checkerboard background. It is a '
             f'{GW}x{GH} pixel grid; every checkerboard square is ONE grid pixel ({B}x{B} px). Each lighter green '

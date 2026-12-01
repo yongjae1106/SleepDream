@@ -209,7 +209,35 @@ class Room:
 
     # ---------- 지형 (1단계: 임시 그림. 3단계에서 방 테마 사물 그림으로 바꾼다) ----------
     def draw_solid(self, x1, y1, x2, y2):
-        """땅 칸: 지면 타일의 윗부분(윗면 포함)을 칸 높이만큼 잘라 가로로 반복"""
+        kit = self.kit()
+        if kit is not None and 'ground' in kit:
+            if y2 - y1 <= level.TILE:                         # 한 칸 두께 땅 (위층 바닥 등): 두툼한 발판 그림
+                self.draw_piece('plat', x1, x2, y2)
+            else:
+                self.draw_ground_tiles(x1, y1, x2, y2)
+            return
+        self.draw_solid_old(x1, y1, x2, y2)
+
+    def draw_ground_tiles(self, x1, y1, x2, y2):
+        """땅 덩어리: 3x3 타일(한 칸 40px)로. 모서리는 모서리 타일, 변은 변 타일, 안쪽은 가운데 타일을 반복"""
+        img = bg_image('ground', os.path.join(TILE_DIR, self.data['bg'] + '_kit'))
+        T = level.TILE
+        tw, th = img.w // 3, img.h // 3
+        o, oy = camera.offset, camera.offset_y
+        nx, ny = int(round((x2 - x1) / T)), int(round((y2 - y1) / T))
+        for j in range(ny):                       # j = 0 이 맨 위 줄
+            if not camera.visible(x1, x2, bottom=y2 - (j + 1) * T, top=y2 - j * T, margin=40):
+                continue
+            row = 0 if j == 0 else 2 if j == ny - 1 else 1
+            for i in range(nx):
+                col = 0 if i == 0 else 2 if i == nx - 1 else 1
+                if nx == 1:
+                    col = 1
+                img.clip_draw_to_origin(col * tw, (2 - row) * th, tw, th,
+                                        int(x1 + i * T - o), int(y2 - (j + 1) * T - oy), T, T)
+
+    def draw_solid_old(self, x1, y1, x2, y2):
+        """땅 칸 (예전 타일): 지면 타일의 윗부분(윗면 포함)을 칸 높이만큼 잘라 가로로 반복"""
         img = tile_image(self.data['bg'] + '_ground')
         tw, th = img.w, img.h
         o, oy = camera.offset, camera.offset_y

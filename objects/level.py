@@ -17,6 +17,7 @@ from objects.terrain import Crumble, Mover, Terrain
 TILE = 40
 CW, CH = 16, 18                       # 조각 크기 (칸)
 CHUNK_W, CHUNK_H = CW * TILE, CH * TILE
+FLOOR_DEPTH = 240                     # 맨 아래 바닥 밑 땅 두께 (px)
 HOLE = range(6, 10)                   # 위로 이어지는 바닥 구멍 열 (좌우 뒤집어도 같은 자리)
 
 # (이름, 성질, 줄들). 성질: 'U' = 위 칸으로 오르는 길이 있음, 'D' = 바닥 구멍을 뚫어도 됨 (구멍 위 3칸에 땅이 없음)
@@ -346,7 +347,8 @@ def build(grid, cols, rows):
             merged[-1][3] = s[3]
         else:
             merged.append(s)
-    t.solids = [tuple(s) for s in merged]
+    # 맨 아래 바닥은 아래로 두껍게 (카메라가 바닥 밑까지 보여 준다)
+    t.solids = [(s[0], -FLOOR_DEPTH if s[1] == 0 else s[1], s[2], s[3]) for s in merged]
     return t
 
 

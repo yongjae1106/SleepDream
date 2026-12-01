@@ -70,9 +70,15 @@ def gen():
     print('ok' if (CONCEPT / 'grid2_gen.png').exists() else r.stderr[-800:])
 
 
+BG_KEYS = np.array([k1.GREEN, k1.GREEN2, AREA, AREA2], int)
+
+
 def is_bg(a):
-    r, g, b = (a[..., i].astype(int) for i in range(3))
-    return (g > 150) & (g - r > 60) & (g - b > 60)          # 초록·연초록 체크무늬 모두 배경
+    """틀에 쓴 초록 네 가지(체크무늬·조각 자리)와 거의 같은 색만 배경. 풀처럼 초록이 섞인 그림 색은 배경이 아니다"""
+    a = a[..., :3].astype(int)
+    d = np.abs(a[..., None, :] - BG_KEYS).sum(-1).min(-1)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (d < 70) | ((g > 190) & (r < 60) & (b < 60))      # 순수 초록 쪽으로 번진 것도 배경
 
 
 def cut():
