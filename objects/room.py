@@ -21,7 +21,7 @@ from objects.ui import draw_shard_icon, draw_text, fill_rect, nine
 W, H = config.SCREEN_W, config.SCREEN_H
 
 ROOMS = [
-    {'name': '구름 정원', 'width': 3200, 'bg': 'cloud', 'sky': (131, 155, 243), 'floor': (235, 240, 255),
+    {'name': '구름 정원', 'map': 'cloud_b', 'width': 3200, 'bg': 'cloud', 'sky': (131, 155, 243), 'floor': (235, 240, 255),
      'edge': (200, 210, 240), 'floor_y': 120, 'deco': 'cloud',
      'block': (205, 215, 245), 'plat': (255, 255, 255)},
     {'name': '별빛 도서관', 'width': 3800, 'bg': 'star', 'sky': (32, 45, 93), 'floor': (95, 65, 55),
@@ -97,7 +97,12 @@ class Room:
         self.index = index
         self.data = ROOMS[index]
         self.exit_open = False
-        self.level = level.arena(random.random()) if arena else level.generate(random.random())
+        if arena:
+            self.level = level.arena(random.random())
+        elif self.data.get('map'):                      # 고정 방 (Codex 참고 그림을 따라 만든 칸 지도)
+            self.level = level.load_map(self.data['map'])
+        else:
+            self.level = level.generate(random.random())
         self.terrain = self.level.terrain
         far = bg_image(self.data['bg'] + '_far')
         self.ambient = ambient.Ambient(self.data['bg'], int(far.w * FAR_SCALE), int(far.h * FAR_SCALE))
@@ -324,14 +329,27 @@ class Room:
     # ---------- 칸 단위 자동 타일 (땅·비탈) ----------
     BASE_ROWS = level.FLOOR_DEPTH // level.TILE          # 맨 아래 바닥 밑으로 이어지는 땅 줄 수
 
+    GROUND = '#escESC'                                     # 땅 칸 글자 ('#' = 무작위 방의 흙, 고정 방은 재질별)
+    SLOPES = '/' + chr(92)
+
     def tile_at(self, i, j):
         tiles = self.level.tiles
         if j < 0:                                          # 맨 아래 바닥 밑: 바닥 칸 아래로 땅이 이어진다
-            return '#' if j >= -self.BASE_ROWS and tiles.get((i, 0)) == '#' else '.'
+            ch = tiles.get((i, 0), '.')
+            return ch if j >= -self.BASE_ROWS and ch in self.GROUND else '.'
         return tiles.get((i, j), '.')
 
     def is_ground(self, i, j):
-        return self.tile_at(i, j) in '#/\\'
+        return self.tile_at(i, j) in self.GROUND + self.SLOPES
+
+    def ground_image(self, ch):
+        """재질별 땅 타일 (흙 e = ground.png, 돌 s = ground_s.png, 구름 c = ground_c.png). 없으면 흙"""
+        m = 'e' if ch == '#' else ch.lower()
+        d = os.path.join(TILE_DIR, self.data['bg'] + '_kit')
+        name = 'ground' if m == 'e' else 'ground_' + m
+        if not os.path.exists(os.path.join(d, name + '.png')):
+            name = 'ground'
+        return bg_image(name, d)
 
     def draw_tiles(self):
         """땅 칸: 위·아래·옆에 땅이 있는지 보고 3x3 타일(모서리·변·안쪽) 중 하나. 비탈: 대각선을 따라 윗면을 2px 기둥씩.
@@ -355,26 +373,32 @@ class Room:
                     continue
                 ch = self.tile_at(i, j)
                 x, y = i * T, j * T
-                if ch == '#':
+                if ch in self.GROUND:
                     up, down = self.is_ground(i, j + 1), self.is_ground(i, j - 1)
                     if not up and not down:                # 한 칸 두께: 같은 줄로 이어진 만큼 발판 그림 한 번에
                         k = i
-                        while self.tile_at(k + 1, j) == '#' and not self.is_ground(k + 1, j + 1) \
+                        while self.tile_at(k + 1, j) == ch and not self.is_ground(k + 1, j + 1) \
                                 and not self.is_ground(k + 1, j - 1):
                             k += 1
-                        while self.tile_at(i - 1, j) == '#' and not self.is_ground(i - 1, j + 1) \
+                        while self.tile_at(i - 1, j) == ch and not self.is_ground(i - 1, j + 1) \
                                 and not self.is_ground(i - 1, j - 1) and i - 1 >= i1 - 40:
                             i -= 1
-                        self.draw_piece('plat', i * T, (k + 1) * T, y + T)
+                        # 구름 재질은 솜구름 그림, 나머지는 두툼한 발판 그림
+                        self.draw_piece('crumble' if ch in 'cC' else 'plat', i * T, (k + 1) * T, y + T)
                         i = k + 1
                         continue
+                    img = self.ground_image(ch)
+                    tw, th = img.w // 3, img.h // 3
                     row = 1 if up and down else 0 if not up else 2
                     left, right = self.is_ground(i - 1, j), self.is_ground(i + 1, j)
                     col = 1 if left and right else 0 if not left else 2
                     if not left and not right:
                         col = 1
                     img.clip_draw_to_origin(col * tw, (2 - row) * th, tw, th, int(x - o), int(y - oy), T, T)
-                elif ch in '/\\':
+                elif ch in self.SLOPES:
+                    below = self.tile_at(i, j - 1)          # 비탈 재질 = 바로 아래 칸
+                    img = self.ground_image(below if below in self.GROUND else '#')
+                    tw, th = img.w // 3, img.h // 3
                     for c in range(0, T, 2):               # 대각선 아래를 윗면 타일로 (기둥마다 높이만 다르게)
                         h = (c + 2) if ch == '/' else (T - c)
                         img.clip_draw_to_origin(tw + c * tw // T, img.h - h * th // T, 2, h * th // T,
@@ -390,6 +414,8 @@ class Room:
                 if camera.visible(x1, x2, bottom=y1, top=y2):
                     self.draw_solid(x1, y1, x2, y2)
         for x1, x2, y in t.platforms:
+            if (x1, x2, y) in t.tile_tops:              # 떠 있는 땅 덩어리 윗면: 칸 그림으로 이미 그렸다
+                continue
             if camera.visible(x1, x2, bottom=y - 40, top=y):
                 self.draw_platform(x1, x2, y)
         for c in t.crumbles:

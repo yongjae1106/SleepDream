@@ -51,7 +51,7 @@ def template(name):
     if name in FRAMED:                               # 조각 테두리 자리: 한 칸 두께 흰 선 (Codex 는 둘레 액자로 그린다)
         img[oy, ox:ox + w] = img[oy + h - 1, ox:ox + w] = 255
         img[oy:oy + h, ox] = img[oy:oy + h, ox + w - 1] = 255
-    elif name == 'ground':                           # 땅 타일: 바깥 테두리 + 3x3 칸 경계선
+    elif name.startswith('ground'):                  # 땅 타일: 바깥 테두리 + 3x3 칸 경계선
         for k in range(4):
             yy0 = min(oy + k * TILE_D, oy + h - 1)
             xx0 = min(ox + k * TILE_D, ox + w - 1)
@@ -70,14 +70,14 @@ def prompt(theme, name):
     if name in ('plat', 'mover', 'crumble', 'strip', 'island'):
         extra = (f' Its middle part repeats exactly every {PERIOD} grid pixels so it can be stretched; both ends are '
                  'rounded caps.')
-    if name == 'ground':
+    if name.startswith('ground'):
         extra = (f' It is a 3x3 tile set of {TILE_D}x{TILE_D} grid-pixel tiles: the middle tile repeats seamlessly in '
                  'both directions, the top and bottom middle tiles repeat sideways, the left and right middle tiles '
                  'repeat up and down, the corner tiles are the block corners.')
-    if name not in FRAMED and name != 'ground':
+    if name not in FRAMED and not name.startswith('ground'):
         guide = (f'There is no line: the piece fills the lighter area, exactly {w} squares wide and {h} squares tall, '
                  'with its own dark outline one square thick just inside the area edge.')
-    elif name != 'ground':
+    elif not name.startswith('ground'):
         guide = ('The white line marks the piece outline: recolour it as the piece\'s dark outline, keeping EXACTLY '
                  'its position and thickness (one square).')
     else:
@@ -114,6 +114,13 @@ def grid_score(src, gw, gh, win=0.15):
     return min(out), grid
 
 
+def design_ref(theme, name):
+    """디자인 참고 그림: 돌·구름 땅은 바닥 후보 그림(세 가지 나란히), 나머지는 한 장에 그린 조각 그림"""
+    if name in ('ground_s', 'ground_c'):
+        return CONCEPT / theme / 'ground_options' / 'options.png'
+    return CONCEPT / theme / 'plat_gen.png'
+
+
 def gen(theme, name, tries=3):
     d = CONCEPT / theme
     tpl = template(name)
@@ -123,7 +130,7 @@ def gen(theme, name, tries=3):
     for k in range(tries):
         out = d / f'piece_{name}.png'
         r = subprocess.run([str(SG), 'gen', '--provider', 'codex', '--prompt-file', str(pf), '--ref', str(tpl),
-                            '--ref', str(d / 'plat_gen.png'), '--out', str(out),
+                            '--ref', str(design_ref(theme, name)), '--out', str(out),
                             '--report', str(d / f'piece_{name}.report.json')],
                            capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=ROOT)
         if r.returncode == 75 or 'usage limit' in (r.stdout + r.stderr):
@@ -197,7 +204,7 @@ def cut(theme):
             remove_frame(dots, ox, oy, w, h, reach=3)
         remove_specks(dots)
         Image.fromarray(dots).save(d / f'piece_{name}_dots.png')
-        if name == 'ground':                        # 땅 타일: 조각 자리 그대로 (3x3 칸 경계가 맞게)
+        if name.startswith('ground'):               # 땅 타일: 조각 자리 그대로 (3x3 칸 경계가 맞게)
             im = Image.fromarray(ground_tiles(dots[oy:oy + h, ox:ox + w]))
         else:
             m = 3
@@ -208,7 +215,7 @@ def cut(theme):
         info = {'w': im.width, 'h': im.height}
         cover = (np.asarray(im)[..., 3] > 0).mean(1)
         info['top'] = int(np.argmax(cover >= 0.6)) if (cover >= 0.6).any() else 0
-        if name not in ('bounce', 'ground'):  # 발판류: 양 끝 + 반복할 가운데 한 주기
+        if name != 'bounce' and not name.startswith('ground'):  # 발판류: 양 끝 + 반복할 가운데 한 주기
             mid = im.width // 2 - PERIOD // 2
             info.update({'cap_l': mid, 'mid': PERIOD, 'cap_r': im.width - mid - PERIOD})
         meta[name] = info

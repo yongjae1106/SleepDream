@@ -186,6 +186,17 @@ def enter_room(index, arena=False):
 
 
 def spawn_enemies():
+    marks = getattr(room.level, 'spawns', None)
+    if marks:                                     # 고정 방: 지도에 표시한 자리
+        surfs = room.terrain.surfaces(0)
+        for x, y, kind in marks:
+            if kind == 'shadow' and nightmare.stage < 2:
+                kind = 'sheep'
+            cls = Shadow if kind == 'shadow' else Sheep
+            near = [s for s in surfs if abs(s[2] - y) < 1 and s[0] <= x <= s[1]]
+            surface = near[0] if near else (x - 60, x + 60, y)
+            add_enemy(cls(x, surface, room.terrain, nightmare, player))
+        return
     count = random.randint(*config.ROOM_ENEMY_COUNT)
     for _ in range(count):
         kind = Sheep

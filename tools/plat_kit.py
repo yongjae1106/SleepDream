@@ -32,7 +32,9 @@ AREAS = {
     'mover':   (72, 34, 60, 22),
     'crumble': (72, 62, 60, 18),
     'bounce':  (72, 84, 40, 16),
-    'island':  (0, 0, 76, 40),      # 두 칸 두께로 떠 있는 땅 (단단함): 가운데가 반복되는 떠 있는 섬 덩어리 (tools/plat_piece.py 만)
+    'island':  (0, 0, 76, 40),
+    'ground_s': (4, 4, 60, 60),     # 돌 땅 3x3 타일 (고정 방의 돌 재질)
+    'ground_c': (4, 4, 60, 60),     # 구름 땅 3x3 타일      # 두 칸 두께로 떠 있는 땅 (단단함): 가운데가 반복되는 떠 있는 섬 덩어리 (tools/plat_piece.py 만)
 }
 TILE_D = 20                     # 땅 타일 한 칸 (도트)
 
@@ -51,6 +53,14 @@ THEMES = {
                 'colours for the earth, no tiny flowers, no small details',
         'mover': 'a small floating island chunk: flat grassy top, a rocky rounded underside',
         'crumble': 'a fluffy white cotton-candy cloud puff, flat soft top, looks fragile',
+        'ground_s': 'a ground tile set of pale cream-white stone ruins blocks with BIG CHUNKY shapes sized for a game '
+                    'character about 60 pixels tall: big smooth stone bricks (each about 10x6 pixels) with soft green moss '
+                    'draped along the top edge, dark plum outline, at most 4 colours for the stone, like the RIGHT option '
+                    'of the design reference',
+        'ground_c': 'a ground tile set of soft fluffy cloud with BIG CHUNKY shapes sized for a game character about 60 '
+                    'pixels tall: white and pale lavender cloud cotton with big round puffs along the top edge, plain '
+                    'soft inside, dark plum-lavender outline, at most 4 colours, like the LEFT option of the design '
+                    'reference',
         'island': 'a thick floating sky-island chunk with BIG CHUNKY shapes sized for a game character about 60 pixels '
                   'tall: flat bright green grass top band 5 pixels deep with a few big tufts, plain warm lavender-brown '
                   'earth with one or two big rounded grey-lilac stones, the bottom is a rounded lumpy rocky underside '

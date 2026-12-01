@@ -301,3 +301,73 @@ def arena(seed, cols=3):
     terrain = build(grid, cols, 1)
     return Level(terrain, (cols * CHUNK_W / 2 - 200, TILE), (cols * CHUNK_W - 90, TILE),
                  {(c, 0): '싸움터' for c in range(cols)}, [(c, 0) for c in range(cols)], grid)
+
+
+# ---------------- 고정 방: Codex 참고 그림을 따라 만든 칸 지도 (resource/levels/<이름>.txt, tools/maps/) ----------------
+SOLID_CH = 'esc'              # 흙·돌·구름 땅 (사방이 막힘)
+ONEWAY_CH = 'ESC'             # 흙·돌·구름 떠 있는 땅 (위에만 선다)
+SLOPE_CH = '/' + chr(92)      # 비탈 두 가지
+
+
+def load_map(name):
+    import os
+    import config
+    path = os.path.join(config.RESOURCE_DIR, 'levels', name + '.txt')
+    with open(path, encoding='utf-8') as f:
+        lines = [ln.rstrip('\n') for ln in f if ln.strip('\n')]
+    rows, cols = len(lines), max(len(ln) for ln in lines)
+    grid, spawns, start, door = {}, [], (90, TILE), None
+    for r, ln in enumerate(lines):
+        j = rows - 1 - r
+        for i, ch in enumerate(ln):
+            x, y = i * TILE, j * TILE
+            if ch == '@':
+                start = (x + TILE / 2, y)
+            elif ch == 'D':
+                door = (x + TILE / 2, y)
+            elif ch in 'wg':
+                spawns.append((x + TILE / 2, y, 'sheep' if ch == 'w' else 'shadow'))
+            elif ch != '.':
+                grid[(i, j)] = ch
+    width, height = cols * TILE, rows * TILE
+    t = Terrain(width, TILE, height=height)
+
+    def at(i, j):
+        return grid.get((i, j), '.')
+    solids = []
+    for j in range(rows):
+        row = ''.join(at(i, j) for i in range(cols))
+        y = j * TILE
+        for a, b in _runs(row, SOLID_CH):
+            solids.append([a * TILE, y, b * TILE, y + TILE])
+        # 떠 있는 땅·꺼지는 구름·튕김: 위 칸이 비어 있는 곳만 윗면
+        top_row = ''.join(ch if ch in ONEWAY_CH and at(i, j + 1) not in ONEWAY_CH + SOLID_CH + SLOPE_CH else '.'
+                          for i, ch in enumerate(row))
+        for a, b in _runs(top_row, ONEWAY_CH):
+            t.platforms.append((a * TILE, b * TILE, y + TILE))
+            t.tile_tops.add((a * TILE, b * TILE, y + TILE))
+        for k, ch in enumerate(row):
+            if ch in SLOPE_CH:
+                t.slopes.append((k * TILE, (k + 1) * TILE, y, 1 if ch == '/' else -1))
+        for a, b in _runs(row, 'P'):
+            t.bouncers.append((a * TILE, b * TILE, y + TILE))
+        for a, b in _runs(row, '~'):
+            t.crumbles.append(Crumble(a * TILE, b * TILE, y + TILE))
+        for a, b in _runs(row, 'Hh'):
+            hs = [k for k in range(a, b) if row[k] == 'H']
+            if hs:
+                w = (hs[-1] + 1 - hs[0]) * TILE
+                t.movers.append(Mover(hs[0] * TILE, hs[0] * TILE + w, y + TILE, 'h', a * TILE, b * TILE - w))
+    solids.sort(key=lambda s: (s[0], s[2], s[1]))
+    merged = []
+    for s in solids:
+        if merged and merged[-1][0] == s[0] and merged[-1][2] == s[2] and merged[-1][3] == s[1]:
+            merged[-1][3] = s[3]
+        else:
+            merged.append(s)
+    t.solids = [(s[0], -FLOOR_DEPTH if s[1] == 0 else s[1], s[2], s[3]) for s in merged]
+    door = door or (width - 90, TILE)
+    lv = Level(t, start, door, {}, [], grid)
+    lv.spawns = spawns
+    lv.fixed = name
+    return lv
