@@ -20,6 +20,7 @@ def surfaces(t):
     out = [(x1, x2, y, False) for x1, x2, y in t.surfaces(0)]
     out += [(x1, x2, y, True) for x1, x2, y in t.bouncers]
     out += [(c.x1, c.x2, c.y, False) for c in t.crumbles]
+    out += [(x1, x2, yb + 20, False) for x1, x2, yb, d in t.slopes]      # 비탈 한 칸: 가운데 높이로
     for m in t.movers:
         if m.axis == 'h':
             out.append((m.lo, m.hi + m.w, m.y, False))

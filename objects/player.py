@@ -334,7 +334,9 @@ class Player:
     # ---------- 루프 ----------
     def move(self, dx):
         if self.terrain is not None:
-            nx = self.terrain.move_x(self.x, dx, config.PLAYER_W / 2, self.y, config.PLAYER_H)
+            from objects.terrain import STEP_UP
+            step = STEP_UP if self.on_ground else 0.0       # 서서 걸을 땐 낮은 턱·비탈 끝을 막지 않는다
+            nx = self.terrain.move_x(self.x, dx, config.PLAYER_W / 2, self.y, config.PLAYER_H, step)
         else:
             nx = self.x + dx
         self.x = max(self.min_x, min(self.max_x, nx))
@@ -381,6 +383,7 @@ class Player:
         if self.sm.cur is Dash:             # 대시 중에는 공중에 뜬 채로 수평 이동
             self.vy = 0.0
             return
+        walking = self.on_ground and self.vy <= 0
         self.vy = max(-config.MAX_FALL_SPEED, self.vy - config.GRAVITY * dt)
         new_y = self.y + self.vy * dt
         top = None
@@ -388,7 +391,9 @@ class Player:
             ceil = t.ceiling(self.x - hw + 4, self.x + hw - 4, self.y + config.PLAYER_H, new_y + config.PLAYER_H)
             if ceil is not None:
                 new_y, self.vy = ceil - config.PLAYER_H, 0.0
-        if t is not None:
+        if t is not None and walking and self.riding is None:     # 서서 걷는 중: 비탈·낮은 턱을 따라 붙는다
+            top = t.snap(self.x - hw, self.x + hw, self.y, platforms=self.drop_timer <= 0)
+        if t is not None and top is None:
             top = t.land(self.x - hw, self.x + hw, self.y, new_y, platforms=self.drop_timer <= 0)
         if top is not None:
             kind = t.last

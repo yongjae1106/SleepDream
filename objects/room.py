@@ -321,11 +321,66 @@ class Room:
         fill_rect(x1 + 6, y - 2 - squish, x2 - 6, y + 4 - squish, (255, 215, 235))
         fill_rect(x1 + 2, y - 28, x2 - 2, y - 26, (120, 60, 100))
 
+    # ---------- 칸 단위 자동 타일 (땅·비탈) ----------
+    BASE_ROWS = level.FLOOR_DEPTH // level.TILE          # 맨 아래 바닥 밑으로 이어지는 땅 줄 수
+
+    def tile_at(self, i, j):
+        tiles = self.level.tiles
+        if j < 0:                                          # 맨 아래 바닥 밑: 바닥 칸 아래로 땅이 이어진다
+            return '#' if j >= -self.BASE_ROWS and tiles.get((i, 0)) == '#' else '.'
+        return tiles.get((i, j), '.')
+
+    def is_ground(self, i, j):
+        return self.tile_at(i, j) in '#/\\'
+
+    def draw_tiles(self):
+        """땅 칸: 위·아래·옆에 땅이 있는지 보고 3x3 타일(모서리·변·안쪽) 중 하나. 비탈: 대각선을 따라 윗면을 2px 기둥씩.
+        위아래가 모두 트인 한 칸 두께 땅(위층 바닥 등)은 두툼한 발판 그림으로 이어 그린다"""
+        img = bg_image('ground', os.path.join(TILE_DIR, self.data['bg'] + '_kit'))
+        T = level.TILE
+        tw, th = img.w // 3, img.h // 3
+        o, oy = camera.offset, camera.offset_y
+        i1, i2 = int(camera.x // T) - 1, int((camera.x + W) // T) + 1
+        j1, j2 = int(camera.y // T) - 1, int((camera.y + H) // T) + 1
+        for j in range(j1, j2 + 1):
+            i = i1
+            while i <= i2:
+                ch = self.tile_at(i, j)
+                x, y = i * T, j * T
+                if ch == '#':
+                    up, down = self.is_ground(i, j + 1), self.is_ground(i, j - 1)
+                    if not up and not down:                # 한 칸 두께: 같은 줄로 이어진 만큼 발판 그림 한 번에
+                        k = i
+                        while self.tile_at(k + 1, j) == '#' and not self.is_ground(k + 1, j + 1) \
+                                and not self.is_ground(k + 1, j - 1):
+                            k += 1
+                        while self.tile_at(i - 1, j) == '#' and not self.is_ground(i - 1, j + 1) \
+                                and not self.is_ground(i - 1, j - 1) and i - 1 >= i1 - 40:
+                            i -= 1
+                        self.draw_piece('plat', i * T, (k + 1) * T, y + T)
+                        i = k + 1
+                        continue
+                    row = 1 if up and down else 0 if not up else 2
+                    left, right = self.is_ground(i - 1, j), self.is_ground(i + 1, j)
+                    col = 1 if left and right else 0 if not left else 2
+                    if not left and not right:
+                        col = 1
+                    img.clip_draw_to_origin(col * tw, (2 - row) * th, tw, th, int(x - o), int(y - oy), T, T)
+                elif ch in '/\\':
+                    for c in range(0, T, 2):               # 대각선 아래를 윗면 타일로 (기둥마다 높이만 다르게)
+                        h = (c + 2) if ch == '/' else (T - c)
+                        img.clip_draw_to_origin(tw + c * tw // T, img.h - h * th // T, 2, h * th // T,
+                                                int(x + c - o), int(y - oy), 2, h)
+                i += 1
+
     def draw_terrain(self):
         t = self.terrain
-        for x1, y1, x2, y2 in t.solids:
-            if camera.visible(x1, x2, bottom=y1, top=y2):
-                self.draw_solid(x1, y1, x2, y2)
+        if self.level is not None and self.level.tiles and self.kit() is not None and 'ground' in self.kit():
+            self.draw_tiles()
+        else:
+            for x1, y1, x2, y2 in t.solids:
+                if camera.visible(x1, x2, bottom=y1, top=y2):
+                    self.draw_solid(x1, y1, x2, y2)
         for x1, x2, y in t.platforms:
             if camera.visible(x1, x2, bottom=y - 40, top=y):
                 self.draw_platform(x1, x2, y)
