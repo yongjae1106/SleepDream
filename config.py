@@ -96,6 +96,7 @@ SHADOW_RATIO = 0.4                         # 악몽 이상: 그림자 비율
 
 # ---------- 방 ----------
 ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
+ONLY_ROOM = None                    # 시험용: 이 번호의 방(ROOMS, 0 = 구름 정원)으로만 들어간다. None 이면 무작위
 DEATH_KEEP_RATIO = 0.5
 
 # ---------- 적: 졸린 양 ----------

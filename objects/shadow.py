@@ -47,9 +47,25 @@ class Shadow(Enemy):
         # 플레이어에게서 400~700 떨어진 곳(갈 수 있는 쪽)의 지면 위에 재등장
         sides = [s for s in (-1, 1) if self.min_x <= self.target.x + s * 400 <= self.max_x]
         side = random.choice(sides) if sides else (1 if self.target.x < self.max_x / 2 else -1)
-        x = self.target.x + side * random.uniform(400, 700)
-        self.x = max(self.min_x, min(self.max_x, x))
-        self.y = self.terrain.ground_top(self.x - self.W / 2, self.x + self.W / 2, below=self.target.y + 200)
+        # 후보 자리를 여러 개 뽑아, 그 아래 면(떠 있는 발판 포함)이 플레이어 높이에 가장 가까운 곳으로.
+        # 위층이 발판뿐인 방에서 1층 바닥으로만 다시 나타나지 않게
+        hw = self.W / 2
+        surfs = [s for s in self.terrain.surfaces(0) if s[2] <= self.target.y + 200]
+        best = None
+        for _ in range(12):
+            s_side = random.choice(sides) if sides else side
+            x = max(self.min_x, min(self.max_x, self.target.x + s_side * random.uniform(400, 700)))
+            for x1, x2, y in surfs:
+                if x1 <= x - hw and x + hw <= x2:
+                    gap = abs(y - self.target.y)
+                    if best is None or gap < best[0]:
+                        best = (gap, x, y)
+        if best is not None:
+            self.x, self.y = best[1], best[2]
+        else:
+            x = self.target.x + side * random.uniform(400, 700)
+            self.x = max(self.min_x, min(self.max_x, x))
+            self.y = self.terrain.ground_top(self.x - hw, self.x + hw, below=self.target.y + 200)
 
     def hittable(self):
         return self.state == 'CHASE'

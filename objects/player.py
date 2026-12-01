@@ -101,6 +101,7 @@ class Dash:
         p.timer = 0.0
         p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
         p.trail = []
+        p.dash_ground = p.on_ground         # 땅에서 시작한 대시는 비탈을 따라 오르내린다
 
     @staticmethod
     def exit(p, e):
@@ -109,17 +110,19 @@ class Dash:
     @staticmethod
     def do(p):
         p.timer += ft()
-        p.trail.append(p.x)
+        p.trail.append((p.x, p.y))
         p.trail = p.trail[-6:]
-        p.move(p.face_dir * config.RUN_SPEED_PPS * config.DASH_SPEED_MULT * ft())
+        if not p.dash_step(p.face_dir * config.RUN_SPEED_PPS * config.DASH_SPEED_MULT * ft()):
+            p.sm.handle_event(('DONE', 0))  # 공중 대시가 비탈에 부딪힘: 멈춘다
+            return
         if p.timer >= config.DASH_DURATION:
             p.sm.handle_event(('DONE', 0))
 
     @staticmethod
     def draw(p):
         idx = p.progress_frame('dash', p.timer / config.DASH_DURATION)
-        for i, tx in enumerate(p.trail[:-1:2]):          # 잔상
-            p.sheet.draw('dash', idx, tx, p.y, p.face_dir, opacity=0.15 + i * 0.1)
+        for i, (tx, ty) in enumerate(p.trail[:-1:2]):    # 잔상 (비탈을 따라가면 높이도 따라)
+            p.sheet.draw('dash', idx, tx, ty, p.face_dir, opacity=0.15 + i * 0.1)
         p.draw_sprite('dash', idx)
 
 
@@ -217,6 +220,7 @@ class Player:
         self.dash_cd = 0.0
         self.knock_dir = 1
         self.trail = []
+        self.dash_ground = False        # 이번 대시를 땅에서 시작했나 (비탈을 따라 대시)
         self.attack_hits = set()
         self.combo_step = 0                 # 지금(마지막) 공격의 콤보 단계 0..2
         self.combo_window = 0.0             # 남은 콤보 이어가기 시간
@@ -235,7 +239,7 @@ class Player:
         self.sm = StateMachine(self, Idle, {
             Idle:   {move_start: Run, z_down: Attack, x_down: Dash, space_down: Waking, **common},
             Run:    {move_stop: Idle, reset: Idle, z_down: Attack, x_down: Dash, **common},
-            Attack: {done: Idle, **common},
+            Attack: {done: Idle, x_down: Dash, **common},       # 공격 중 대시: 공격을 끊고 바로 대시
             Dash:   {done: Idle},
             Waking: {space_up: Idle, reset: Idle, **common},
             Hit:    {done: Idle, hp_zero: Dead},
@@ -340,6 +344,30 @@ class Player:
         else:
             nx = self.x + dx
         self.x = max(self.min_x, min(self.max_x, nx))
+
+    def dash_step(self, dx):
+        """대시 한 걸음. 땅에서 시작했으면 비탈·턱을 따라 오르내리고(발이 땅에서 떨어지면 그 높이로 계속),
+        공중이면 수평으로 가다가 비탈에 부딪히면 그 자리에서 멈춘다 (False). 비탈을 뚫고 지나가지 않게"""
+        t = self.terrain
+        if t is None:
+            self.move(dx)
+            return True
+        from objects.terrain import STEP_DOWN, STEP_UP
+        hw = config.PLAYER_W / 2
+        old_x = self.x
+        self.move(dx)
+        if self.dash_ground:
+            reach = abs(self.x - old_x)
+            top = t.snap(self.x - hw, self.x + hw, self.y, up=STEP_UP + reach, down=STEP_DOWN + reach)
+            if top is not None:
+                self.y = top
+                return True
+            self.dash_ground = False             # 땅 끝을 지나 공중으로
+            self.on_ground = False
+        if any(top > self.y + 0.5 for top in t._slope_tops(self.x)):
+            self.x = old_x                       # 비탈 면이 발보다 높다: 파고들기 전 자리에서 멈춤
+            return False
+        return True
 
     def in_attack_recovery(self):
         return self.sm.cur is Attack and self.timer >= config.ATTACK_ACTIVE[1]

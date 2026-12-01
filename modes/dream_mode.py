@@ -82,8 +82,15 @@ def init():
     game_world.add_collision_pair('player:shard', player, None)
     game_world.add_collision_pair('player:item', player, None)
 
-    enter_room(random.randrange(len(ROOMS)))
+    enter_room(next_room())
     hud.show('꿈속으로...', 1.5)
+
+
+def next_room(current=None):
+    """다음 방 번호: config.ONLY_ROOM 이 있으면 늘 그 방, 아니면 지금 방이 아닌 무작위 방"""
+    if config.ONLY_ROOM is not None:
+        return config.ONLY_ROOM
+    return random.choice([i for i in range(len(ROOMS)) if i != current])
 
 
 def finish():
@@ -141,7 +148,7 @@ def update():
         hud.show('출구가 열렸다 →', 1.2)
     if room.exit_open and not locked and room.at_exit(player.x, player.y):
         rooms_cleared += 1
-        enter_room(random.choice([i for i in range(len(ROOMS)) if i != room.index]))
+        enter_room(next_room(room.index))
 
     hud.shards = run_shards
     hud.room_name = room.name
@@ -193,9 +200,17 @@ def spawn_enemies():
             if kind == 'shadow' and nightmare.stage < 2:
                 kind = 'sheep'
             cls = Shadow if kind == 'shadow' else Sheep
-            near = [s for s in surfs if abs(s[2] - y) < 1 and s[0] <= x <= s[1]]
-            surface = near[0] if near else (x - 60, x + 60, y)
-            add_enemy(cls(x, surface, room.terrain, nightmare, player))
+            # 표시한 자리 바로 아래(같은 높이 포함)의 가장 높은 면: 공중의 그림자 자리가 양으로 바뀌어도 허공에 뜨지 않게
+            below = [s for s in surfs if s[0] <= x <= s[1] and s[2] <= y + 1]
+            if below:
+                surface = max(below, key=lambda s: s[2])
+                if cls is Sheep:
+                    y = surface[2]
+            else:
+                surface = (x - 60, x + 60, y)
+            e = cls(x, surface, room.terrain, nightmare, player)
+            e.y = y                                   # 그림자는 표시한 높이(공중)에 그대로
+            add_enemy(e)
         return
     count = random.randint(*config.ROOM_ENEMY_COUNT)
     for _ in range(count):
