@@ -1,0 +1,151 @@
+"""방 테마 발판 그림: Codex 가 초록 체크무늬 격자(1칸 = 1도트) 위에 그 방 먼 배경을 참고로 그린다 (2026-12-01 맵 개편 3단계).
+    python tools/plat_kit.py template              # 격자 틀 (모든 방 공통) -> resource/concept/tiles/plat_template.png
+    python tools/plat_kit.py gen <방: cloud|star|clock|water>
+    python tools/plat_kit.py cut <방>               # 격자대로 읽어 조각별 PNG (1도트 = 2px) -> resource/tiles/<방>_kit/
+조각: plat(발판, 가운데가 반복되는 무늬), mover(움직이는 발판), crumble(꺼지는 발판), bounce(튕김 발판).
+발판·움직이는·꺼지는 발판은 양 끝을 그대로 두고 가운데를 반복해 길이를 맞춘다 (objects/room.py).
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ui_kit as k1  # noqa: E402
+import ui_kit2 as k2  # noqa: E402
+
+ROOT, SG = k1.ROOT, k1.SG
+CONCEPT = ROOT / 'resource/concept/tiles'
+TILES = ROOT / 'resource/tiles'
+GW, GH, B = 128, 85, 12
+DOT = 2
+PERIOD = 20                     # 발판 가운데 무늬가 반복되는 길이 (도트) = 한 칸 40px
+
+# 조각 자리 (x, y, w, h) 도트
+AREAS = {
+    'plat':    (4, 6, 80, 14),
+    'mover':   (4, 30, 60, 14),
+    'crumble': (4, 54, 60, 12),
+    'bounce':  (80, 50, 40, 20),
+}
+
+THEMES = {
+    'cloud': {
+        'room': 'a dreamy sky garden of floating islands above a sea of clouds',
+        'plat': 'a long thin floating sky-island ledge: soft green grass with a few tiny flowers on a flat walkable top, '
+                'lumpy lavender-brown earth hanging underneath like the floating islands in the background',
+        'mover': 'a small floating island chunk: flat grassy top, a rocky rounded underside',
+        'crumble': 'a fluffy white cotton-candy cloud puff, flat soft top, looks fragile',
+        'bounce': 'a plump bouncy pastel pink-and-white cloud pillow, puffy top',
+    },
+    'star': {
+        'room': 'a starlit floating library at night with old books and lanterns',
+        'plat': 'a row of old hardcover books lying flat, stacked two high, spines in muted plum, teal and maroon with '
+                'thin gold-free cream lettering lines, flat walkable top',
+        'mover': 'a large flying open book, pages fanned, flat walkable top',
+        'crumble': 'a messy stack of loose cream paper sheets, slightly curled, flat top',
+        'bounce': 'a plump deep-purple velvet armchair cushion with one button in the middle',
+    },
+    'clock': {
+        'room': 'a dusky clockwork tower corridor with gears, clock faces and spires',
+        'plat': 'a dark bronze clockwork beam with a row of small gear teeth and rivets along its side, flat walkable top',
+        'mover': 'a bronze pendulum weight platform: a flat-topped disc hanging from a short rod',
+        'crumble': 'an old cracked grey-lilac stone ledge with crumbling chipped edges, flat top',
+        'bounce': 'a soft lavender pillow sitting on a coiled bronze wind-up spring',
+    },
+    'water': {
+        'room': 'a moonlit sea with little beds and lamps floating on calm water',
+        'plat': 'a wooden pier walkway of weathered planks with short posts going down into the water, flat walkable top',
+        'mover': 'a small floating bed with a blue quilt and a white pillow, flat walkable top',
+        'crumble': 'a big round green lily pad floating on the water',
+        'bounce': 'a thick striped blue-and-white mattress',
+    },
+}
+
+
+def template():
+    yy, xx = np.mgrid[0:GH, 0:GW]
+    even = ((yy + xx) % 2 == 0)[..., None]
+    img = np.where(even, np.array(k1.GREEN, np.uint8), np.array(k1.GREEN2, np.uint8))
+    for x, y, w, h in AREAS.values():
+        img[y:y + h, x:x + w] = np.where(even[y:y + h, x:x + w], np.array(k2.AREA, np.uint8),
+                                         np.array(k2.AREA2, np.uint8))
+    CONCEPT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(img.astype(np.uint8)).resize((GW * B, GH * B), Image.NEAREST).save(CONCEPT / 'plat_template.png')
+    print(CONCEPT / 'plat_template.png')
+
+
+def prompt(theme):
+    t = THEMES[theme]
+    lines = []
+    for name, (x, y, w, h) in AREAS.items():
+        extra = ''
+        if name in ('plat', 'mover', 'crumble'):
+            extra = (f' Its middle part is a pattern that repeats exactly every {PERIOD} grid pixels so it can be stretched '
+                     'to any length; both ends are rounded caps.')
+        lines.append(f'- light area at grid column {x}, row {y}, {w}x{h} grid pixels: {t[name]}.{extra}')
+    return ('Edit the FIRST attached image: a layout grid on a green checkerboard background. It is a '
+            f'{GW}x{GH} pixel grid; every checkerboard square is ONE grid pixel ({B}x{B} px). Each lighter green '
+            'checkerboard area marks where one game platform piece goes and its exact size.\n'
+            f'These are side-view platforms for a cozy 2D platformer set in {t["room"]}; the SECOND attached image is '
+            'that room\'s background. Draw each platform so it belongs in that background: same pixel art style, same '
+            'lo-fi soft palette and lighting, colored outlines (darker shades, never pure black), 2-3 shades per colour.\n'
+            'Each piece fills the width of its area; its top edge is a flat walkable surface along the top of the area:\n'
+            + '\n'.join(lines) + '\n'
+            'NOT flashy, no gold, no text. TRUE pixel art on that exact grid: every coloured pixel covers exactly one '
+            'whole checkerboard square, outlines exactly one square thick, no half squares, no anti-aliasing, no blur, '
+            'no gradients. Everything outside the pieces stays the green checkerboard.\n')
+
+
+def gen(theme):
+    d = CONCEPT / theme
+    d.mkdir(parents=True, exist_ok=True)
+    pf = d / 'plat_prompt.txt'
+    pf.write_text(prompt(theme), encoding='utf-8')
+    r = subprocess.run([str(SG), 'gen', '--provider', 'codex', '--prompt-file', str(pf),
+                        '--ref', str(CONCEPT / 'plat_template.png'),
+                        '--ref', str(ROOT / 'resource/backgrounds' / f'{theme}_far.png'),
+                        '--out', str(d / 'plat_gen.png'), '--report', str(d / 'plat_gen.report.json')],
+                       capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=ROOT)
+    if r.returncode == 75 or 'usage limit' in (r.stdout + r.stderr):
+        print('CODEX UNAVAILABLE', [ln for ln in (r.stdout + r.stderr).splitlines() if 'limit' in ln][-1:])
+        raise SystemExit(75)
+    print('ok' if (d / 'plat_gen.png').exists() else r.stderr[-800:])
+
+
+def cut(theme):
+    d = CONCEPT / theme
+    src = np.asarray(Image.open(d / 'plat_gen.png').convert('RGB'))
+    grid = k1.checker_grid(src, GW, GH, k2.is_bg)
+    dots = k1.read_cells(src, GW, GH, k2.is_bg, grid)
+    Image.fromarray(dots).save(d / 'plat_dots.png')
+    out = TILES / f'{theme}_kit'
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {}
+    for name, (x, y, w, h) in AREAS.items():
+        m = 3
+        im = Image.fromarray(dots[max(y - m, 0):y + h + m, max(x - m, 0):x + w + m])
+        bb = im.getbbox()
+        im = im.crop(bb) if bb else im
+        im.resize((im.width * DOT, im.height * DOT), Image.NEAREST).save(out / f'{name}.png')
+        info = {'w': im.width, 'h': im.height}
+        # 밟는 윗면: 위에서부터 처음으로 폭의 60% 이상이 칠해진 줄 (꽃·풀처럼 튀어나온 장식은 그 위)
+        cover = (np.asarray(im)[..., 3] > 0).mean(1)
+        info['top'] = int(np.argmax(cover >= 0.6)) if (cover >= 0.6).any() else 0
+        if name != 'bounce':                        # 양 끝(가운데 무늬 한 주기 밖)과 반복할 가운데 한 주기
+            mid = im.width // 2 - PERIOD // 2
+            info.update({'cap_l': mid, 'mid': PERIOD, 'cap_r': im.width - mid - PERIOD})
+        meta[name] = info
+    (out / 'kit.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
+    print('1도트 =', round(grid[1], 2), round(grid[3], 2), 'px', meta)
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1]
+    if cmd == 'template':
+        template()
+    else:
+        {'gen': gen, 'cut': cut}[cmd](sys.argv[2])

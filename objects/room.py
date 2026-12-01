@@ -62,6 +62,7 @@ SPAWN_GAP = 160         # 적 사이 최소 간격
 BG_DIR = os.path.join(config.RESOURCE_DIR, 'backgrounds')
 TILE_DIR = os.path.join(config.RESOURCE_DIR, 'tiles')
 _images = {}
+_kits = {}
 
 
 def bg_image(name, folder=BG_DIR):
@@ -222,7 +223,46 @@ class Room:
         if y2 - y1 > th:                                  # 타일보다 긴 벽: 아래는 어둡게 채움
             fill_rect(x1, y1, x2, y2 - th, d_color(self.data['block'], 0.6))
 
-    def draw_platform(self, x1, x2, y, alpha=1.0, dx=0):
+    def kit(self):
+        """방 테마 발판 그림 (resource/tiles/<방>_kit, tools/plat_kit.py). 없으면 None (예전 발판 타일)"""
+        bg = self.data['bg']
+        if bg not in _kits:
+            path = os.path.join(TILE_DIR, bg + '_kit', 'kit.json')
+            if os.path.exists(path):
+                import json
+                with open(path, encoding='utf-8') as f:
+                    _kits[bg] = json.load(f)
+            else:
+                _kits[bg] = None
+        return _kits[bg]
+
+    def draw_piece(self, name, x1, x2, y, alpha=1.0, dx=0):
+        """테마 발판 그림을 [x1, x2] 길이로: 양 끝은 그대로, 가운데 무늬(한 주기)를 반복. 밟는 윗면 = y"""
+        meta = self.kit()[name]
+        img = bg_image(name, os.path.join(TILE_DIR, self.data['bg'] + '_kit'))
+        D = 2
+        o, oy = camera.offset - dx, camera.offset_y
+        bottom = int(y + meta['top'] * D - img.h - oy)
+        width = int(x2 - x1)
+        L = min(meta['cap_l'] * D, width // 2 // D * D)
+        R = min(meta['cap_r'] * D, width - L)
+        M = meta['mid'] * D
+        if alpha < 1.0:
+            img.opacify(alpha)
+        img.clip_draw_to_origin(0, 0, L, img.h, int(x1 - o), bottom)
+        img.clip_draw_to_origin(img.w - R, 0, R, img.h, int(x2 - R - o), bottom)
+        x, end = x1 + L, x2 - R
+        while x < end:
+            w = int(min(M, end - x))
+            img.clip_draw_to_origin(meta['cap_l'] * D, 0, w, img.h, int(x - o), bottom)
+            x += M
+        if alpha < 1.0:
+            img.opacify(1.0)
+
+    def draw_platform(self, x1, x2, y, alpha=1.0, dx=0, name='plat'):
+        if self.kit() is not None:
+            self.draw_piece(name, x1, x2, y, alpha, dx)
+            return
         bg = self.data['bg']
         l, m, r = tile_image(bg + '_plat_l'), tile_image(bg + '_plat_m'), tile_image(bg + '_plat_r')
         o, oy = camera.offset - dx, camera.offset_y
@@ -240,7 +280,14 @@ class Room:
             img.opacify(1.0)
 
     def draw_bouncer(self, x1, x2, y):
-        """튕김 발판 (임시 그림): 통통한 베개 모양"""
+        kit = self.kit()
+        if kit is not None:                            # 테마 튕김 발판: 가운데 맞춰, 숨 쉬듯 살짝 눌림
+            meta = kit['bounce']
+            img = bg_image('bounce', os.path.join(TILE_DIR, self.data['bg'] + '_kit'))
+            squish = 2 if int(get_time() * 3) % 2 else 0
+            cx = int((x1 + x2) / 2 - img.w / 2 - camera.offset) // 2 * 2
+            img.draw_to_origin(cx, int(y + meta['top'] * 2 - img.h - squish - camera.offset_y))
+            return
         squish = 2 if int(get_time() * 3) % 2 else 0
         fill_rect(x1 + 2, y - 26, x2 - 2, y - 2 - squish, (255, 170, 205))
         fill_rect(x1 + 6, y - 2 - squish, x2 - 6, y + 4 - squish, (255, 215, 235))
@@ -259,12 +306,12 @@ class Room:
                 continue
             if c.solid:
                 shake = (2 if int(c.timer * 40) % 2 else -2) if c.shaking else 0
-                self.draw_platform(c.x1, c.x2, c.y, 0.75, shake)
+                self.draw_platform(c.x1, c.x2, c.y, 1.0 if self.kit() else 0.75, shake, 'crumble')
             else:                                           # 사라진 동안: 다시 생길 자리만 희미하게
-                self.draw_platform(c.x1, c.x2, c.y, 0.15)
+                self.draw_platform(c.x1, c.x2, c.y, 0.15, 0, 'crumble')
         for m in t.movers:
             if camera.visible(m.x1, m.x2, bottom=m.y - 40, top=m.y):
-                self.draw_platform(m.x1, m.x2, m.y)
+                self.draw_platform(m.x1, m.x2, m.y, name='mover')
         for x1, x2, y in t.bouncers:
             if camera.visible(x1, x2, bottom=y - 40, top=y):
                 self.draw_bouncer(x1, x2, y)
