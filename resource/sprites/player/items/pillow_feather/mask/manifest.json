@@ -1,0 +1,388 @@
+{
+  "characterId": "pillow_feather_mask",
+  "engine": "component-row",
+  "game_input": "sprite-sheet-alpha.png",
+  "degraded_static_fallback": false,
+  "curation_applied": false,
+  "frame_variant": "pixel",
+  "sprite_sheet_alpha": "sprite-sheet-alpha.png",
+  "sprite_sheet_alpha_report": "sprite-sheet-alpha.report.json",
+  "base_image": "base-source.png",
+  "cell": {
+    "shape": "square",
+    "width": 170,
+    "height": 170,
+    "safe_margin_x": 15,
+    "safe_margin_y": 15,
+    "size": 170,
+    "safe_margin": 15
+  },
+  "chroma_key": {
+    "name": "green",
+    "hex": "#00FF00",
+    "rgb": [
+      0,
+      255,
+      0
+    ],
+    "selection": "auto",
+    "score": 338.58,
+    "min_subject_distance": 314.39,
+    "background": {
+      "mode": "transparent",
+      "opaque_border_fraction": 0.0,
+      "subject_pixels": 5433
+    },
+    "candidates": [
+      {
+        "name": "magenta",
+        "hex": "#FF00FF",
+        "score": 5.39,
+        "min_subject_distance": 3.32,
+        "clears_erase_radius": false
+      },
+      {
+        "name": "green",
+        "hex": "#00FF00",
+        "score": 338.58,
+        "min_subject_distance": 314.39,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "cyan",
+        "hex": "#00FFFF",
+        "score": 249.46,
+        "min_subject_distance": 225.04,
+        "clears_erase_radius": true
+      },
+      {
+        "name": "blue",
+        "hex": "#004DFF",
+        "score": 256.36,
+        "min_subject_distance": 229.24,
+        "clears_erase_radius": true
+      }
+    ],
+    "selection_reason": "highest 1st-percentile subject distance among the 3 candidate(s) clearing the 96 erase radius"
+  },
+  "animation": {
+    "cellWidth": 170,
+    "cellHeight": 170,
+    "columns": 6,
+    "rows": {
+      "idle": {
+        "row": 0,
+        "frames": 4,
+        "fps": 4,
+        "durations_ms": [
+          250,
+          250,
+          250,
+          250
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      },
+      "run": {
+        "row": 1,
+        "frames": 6,
+        "fps": 10,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      },
+      "attack": {
+        "row": 2,
+        "frames": 4,
+        "fps": 10,
+        "durations_ms": [
+          100,
+          100,
+          100,
+          100
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "dash": {
+        "row": 3,
+        "frames": 3,
+        "fps": 12,
+        "durations_ms": [
+          83,
+          83,
+          83
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "jump": {
+        "row": 4,
+        "frames": 4,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "waking": {
+        "row": 5,
+        "frames": 4,
+        "fps": 6,
+        "durations_ms": [
+          167,
+          167,
+          167,
+          167
+        ],
+        "loop": true,
+        "frame_variant": "pixel"
+      },
+      "hit": {
+        "row": 6,
+        "frames": 2,
+        "fps": 8,
+        "durations_ms": [
+          125,
+          125
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      },
+      "dead": {
+        "row": 7,
+        "frames": 4,
+        "fps": 6,
+        "durations_ms": [
+          167,
+          167,
+          167,
+          167
+        ],
+        "loop": false,
+        "frame_variant": "pixel"
+      }
+    }
+  },
+  "frame_layout": {
+    "sheetWidth": 1020,
+    "sheetHeight": 1360,
+    "cellWidth": 170,
+    "cellHeight": 170,
+    "rows": {
+      "idle": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 0,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 0,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 0,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "run": [
+        {
+          "x": 0,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 680,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 850,
+          "y": 170,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "attack": [
+        {
+          "x": 0,
+          "y": 340,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 340,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 340,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 340,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "dash": [
+        {
+          "x": 0,
+          "y": 510,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 510,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 510,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "jump": [
+        {
+          "x": 0,
+          "y": 680,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 680,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 680,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 680,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "waking": [
+        {
+          "x": 0,
+          "y": 850,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 850,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 850,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 850,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "hit": [
+        {
+          "x": 0,
+          "y": 1020,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 1020,
+          "w": 170,
+          "h": 170
+        }
+      ],
+      "dead": [
+        {
+          "x": 0,
+          "y": 1190,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 170,
+          "y": 1190,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 340,
+          "y": 1190,
+          "w": 170,
+          "h": 170
+        },
+        {
+          "x": 510,
+          "y": 1190,
+          "w": 170,
+          "h": 170
+        }
+      ]
+    }
+  }
+}

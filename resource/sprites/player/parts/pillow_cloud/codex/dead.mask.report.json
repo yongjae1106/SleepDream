@@ -1,0 +1,47 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the attached image, a horizontal pixel art sprite strip of one game character with an item, in several animation frames. The item is a fluffy pastel sky-blue cloud-shaped pillow with soft white highlights and round puffy bumps.\nKeep that item EXACTLY as drawn, pixel for pixel: same shape, position, colors and outline.\nPaint EVERYTHING ELSE of the character as solid flat pure magenta #FF00FF with no outlines and no shading: the head, face, hair, nightcap and pom-pom, the pajamas, the arms, sleeves, hands and feet. Where a hand or arm is in front of the item, that hand or arm is painted magenta too (it is not part of the item).\nThe transparent background stays transparent. Keep the number of frames and every frame's position and spacing pixel-for-pixel identical.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_cloud\\raw_gen\\dead.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_cloud\\raw_gen\\dead.png.raw.png",
+  "raw_bytes": 575862,
+  "elapsed_seconds": 41.772,
+  "model": null,
+  "session_id": "01a21bab-7f46-75e2-8c3f-c27a0d9a5348",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_cloud\\full_gen\\dead.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "refs-attached-raw-alpha",
+    "key_background": {
+      "injected": false,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGBA",
+      "has_alpha_band": true,
+      "verdict": "real-alpha",
+      "alpha_zero_pct": 69.63,
+      "border_alpha_zero_pct": 100.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_cloud\\raw_gen\\dead.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "2172x724",
+    "alpha_zero_pct": 69.63,
+    "partial_alpha_pct": 30.15,
+    "opaque_pct": 0.22,
+    "cleaned_transparent_rgb_pixels": 288,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": true
+  },
+  "provider_resolved_from": "explicit"
+}

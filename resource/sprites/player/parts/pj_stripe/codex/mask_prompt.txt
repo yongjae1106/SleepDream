@@ -1,0 +1,4 @@
+Edit the attached image, a horizontal pixel art sprite strip of one game character in several animation frames.
+Keep his PAJAMAS (shirt, sleeves, collar, pants, cape if any) EXACTLY as drawn, pixel for pixel.
+Paint EVERYTHING ELSE as solid flat pure magenta #FF00FF with no outlines and no shading: the head, face, hair, hat, neck, hands, feet and the pillow. Where the pillow or a hand covers the pajamas, paint it magenta.
+The transparent background stays transparent. Keep the number of frames and every frame's position and spacing pixel-for-pixel identical.

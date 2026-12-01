@@ -170,6 +170,8 @@ def load_outfit(name, outfit):
             if free and (i in ('body', 'hands') or i.startswith('pj_')) and os.path.exists(os.path.join(free_dir, i + ext)):
                 return os.path.join(free_dir, i + ext)
             return os.path.join(base_dir, i + ext)
+        # 외형 그림이 아직 없는 장비(새로 만드는 중)는 건너뛴다: 없는 파일을 불러오다 게임이 멈추지 않게
+        ordered = [i for i in ordered if os.path.exists(path_of(i))]
         paths = [path_of(i) for i in ordered]
         # 반짝이는 무늬가 있는 장비(별밤 잠옷): parts/<id>_stars.json 이 있으면 그 레이어 다음에 반짝임을 겹친다
         sparkle = None

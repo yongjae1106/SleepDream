@@ -1,0 +1,60 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the first attached image, a horizontal pixel art sprite strip of one game character (a sleepy child in light-blue striped pajamas and a yellow nightcap) in several animation frames.\nThe new item is a soft plain white feather pillow, plump and clean. Replace ONLY the white pillow he holds or swings with this pillow: same position, angle and grip as the white pillow in each frame; his hand and arm stay IN FRONT of the pillow, gripping it, exactly as in the first image. Every frame shows the same item design.\nKeep EVERYTHING ELSE pixel-for-pixel identical to the first image: the number of frames, every frame's position and spacing, every pose, the face, hair, nightcap, pajamas, hands, feet, outline colors, pixel size and the transparent background. Same pixel art style: the same chunky pixel size, hard square pixels, colored outlines, lo-fi soft pastel palette, no anti-aliasing, no blur, no text.\n\nThe entire background is one perfectly flat, uniform pure magenta chroma-key fill (#FF00FF) with no gradient, no texture, no shadow and no ground line.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_feather\\full_gen\\jump.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_feather\\full_gen\\jump.png.raw.png",
+  "raw_bytes": 1539653,
+  "elapsed_seconds": 39.845,
+  "model": null,
+  "session_id": "01a21b8e-37ce-7672-87b1-e9a4c8e9958a",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\run\\raw_gen\\jump.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\ui\\icons\\pillow_feather.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "chroma",
+    "strategy_source": "refs-attached",
+    "key_background": {
+      "injected": true,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGB",
+      "has_alpha_band": false,
+      "verdict": "no-alpha",
+      "alpha_zero_pct": 0.0,
+      "border_alpha_zero_pct": 0.0
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_feather\\full_gen\\jump.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "2172x724",
+    "key": "magenta",
+    "keyed_pixels": 1114859,
+    "fringe_pixels": 32,
+    "cleaned_transparent_rgb_pixels": 8037,
+    "alpha_zero_pct": 70.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": {
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pillow_feather\\full_gen\\jump.png",
+    "mode": "RGBA",
+    "method": "ycbcr",
+    "size": "2172x724",
+    "key": "magenta",
+    "keyed_pixels": 1114859,
+    "fringe_pixels": 32,
+    "cleaned_transparent_rgb_pixels": 8037,
+    "alpha_zero_pct": 70.9,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

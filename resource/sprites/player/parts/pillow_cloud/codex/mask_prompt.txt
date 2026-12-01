@@ -1,0 +1,4 @@
+Edit the attached image, a horizontal pixel art sprite strip of one game character with an item, in several animation frames. The item is a fluffy pastel sky-blue cloud-shaped pillow with soft white highlights and round puffy bumps.
+Keep that item EXACTLY as drawn, pixel for pixel: same shape, position, colors and outline.
+Paint EVERYTHING ELSE of the character as solid flat pure magenta #FF00FF with no outlines and no shading: the head, face, hair, nightcap and pom-pom, the pajamas, the arms, sleeves, hands and feet. Where a hand or arm is in front of the item, that hand or arm is painted magenta too (it is not part of the item).
+The transparent background stays transparent. Keep the number of frames and every frame's position and spacing pixel-for-pixel identical.

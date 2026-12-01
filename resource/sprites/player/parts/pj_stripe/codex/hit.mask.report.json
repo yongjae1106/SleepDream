@@ -1,0 +1,47 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit the attached image, a horizontal pixel art sprite strip of one game character in several animation frames.\nKeep his PAJAMAS (shirt, sleeves, collar, pants, cape if any) EXACTLY as drawn, pixel for pixel.\nPaint EVERYTHING ELSE as solid flat pure magenta #FF00FF with no outlines and no shading: the head, face, hair, hat, neck, hands, feet and the pillow. Where the pillow or a hand covers the pajamas, paint it magenta.\nThe transparent background stays transparent. Keep the number of frames and every frame's position and spacing pixel-for-pixel identical.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pj_stripe\\raw_gen\\hit.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pj_stripe\\raw_gen\\hit.png.raw.png",
+  "raw_bytes": 659277,
+  "elapsed_seconds": 54.896,
+  "model": null,
+  "session_id": "01a21bb6-08bd-70e2-a939-8664ca92b014",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pj_stripe\\full_gen\\hit.png"
+  ],
+  "transparent": true,
+  "alpha": {
+    "strategy": "native",
+    "strategy_source": "refs-attached-raw-alpha",
+    "key_background": {
+      "injected": false,
+      "key": "magenta"
+    },
+    "raw_alpha": {
+      "mode": "RGBA",
+      "has_alpha_band": true,
+      "verdict": "real-alpha",
+      "alpha_zero_pct": 67.84,
+      "border_alpha_zero_pct": 99.66
+    },
+    "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\parts\\pj_stripe\\raw_gen\\hit.png",
+    "mode": "RGBA",
+    "method": "native",
+    "size": "1774x887",
+    "alpha_zero_pct": 67.84,
+    "partial_alpha_pct": 32.13,
+    "opaque_pct": 0.04,
+    "cleaned_transparent_rgb_pixels": 299,
+    "stale_transparent_rgb_pixels": 0
+  },
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": true
+  },
+  "provider_resolved_from": "explicit"
+}

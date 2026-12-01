@@ -102,6 +102,37 @@ def atlas(rd):
     return out
 
 
+def _shift_or(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1, 2):
+        for dx in range(-r, r + 1, 2):
+            out |= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+def _shift_and(m, r):
+    out = m.copy()
+    for dy in range(-r, r + 1, 2):
+        for dx in range(-r, r + 1, 2):
+            out &= np.roll(np.roll(m, dy, 0), dx, 1)
+    return out
+
+
+MIN_PIECE = 40          # 이보다 작은 조각(px)은 버린다 (잠옷 줄무늬 조각 등)
+
+
+def clean_keep(keep):
+    """Codex 마스크가 마젠타로 다 칠하지 않고 남긴 가는 선(모자 윤곽선 등)과 작은 조각을 걸러낸다.
+    1도트(2px) 두께 선은 열림(깎았다 되살림)으로 없애고, 장비 몸통에 붙은 테두리는 남긴다."""
+    from scipy_free import components
+    solid = _shift_or(_shift_and(keep, 2), 2)          # 1도트 두께 선은 사라지고 두꺼운 몸통만
+    keep = keep & _shift_or(solid, 2)                  # 몸통에 붙은 테두리(1도트)는 되살린다
+    for comp in components(keep):
+        if len(comp) < MIN_PIECE:
+            keep[comp[:, 0], comp[:, 1]] = False
+    return keep
+
+
 def main(item):
     d = op.PARTS / item
     full = atlas(run(item, 'full', d / 'full_gen'))
@@ -113,6 +144,7 @@ def main(item):
         r, g, b = (mask[..., c].astype(int) for c in range(3))
         magenta = (np.abs(r - 255) + g + np.abs(b - 255)) < MAGENTA_DIST
         keep = (mask[..., 3] > 0) & ~magenta & (full[..., 3] > 0)
+        keep = clean_keep(keep)
         layer = np.zeros_like(full)
         layer[keep] = full[keep]
     Image.fromarray(layer).save(OUT / f'{item}.png')

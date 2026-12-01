@@ -1,0 +1,540 @@
+{
+ "kind": "sprite-gen-pixel-draw-report",
+ "status": "ok",
+ "out_dir": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\sprites\\player\\maple\\hat_berry",
+ "source": "model",
+ "model": "claude-opus-5-5",
+ "auth_source": "claude-login",
+ "request": {
+  "subject": "A soft strawberry beret-style sleeping hat for a chibi pixel-art game character, shown ALONE (no head, no hair, no face), side view facing right, as it sits on a head. A rounded pastel-red strawberry-shaped cap, wider at the back-left where it droops a little, with tiny pale cream seed dots scattered on the red, and a small green leaf crown (3-4 short leaves) on top. Its bottom edge is an open curved brim that wraps a round head about 30 pixels wide. Hat about 34 pixels wide and 22 pixels tall.",
+  "size": 40,
+  "kind": "sprite",
+  "frames": [
+   "side"
+  ],
+  "walk_cycle": false,
+  "palette": {
+   "name": "free:12",
+   "limit": 12,
+   "colors": []
+  },
+  "candidates": 2,
+  "effort": "high",
+  "answer_format": "chargrid",
+  "batch": false,
+  "max_tokens": 32000,
+  "pick": "vision",
+  "style": "cozy lo-fi pixel art: colored outlines (a darker shade of each fill, dark red around the red, dark green around the leaves, never pure black), 2-3 soft shades per colour, light from the top-left, hard square pixels, no anti-aliasing",
+  "motion": null,
+  "poses": {
+   "side": "worn on the head, side view facing right"
+  },
+  "duration_ms": 150
+ },
+ "chosen": "c2",
+ "files": {
+  "grid": "grid.txt",
+  "palette": "palette.json",
+  "preview": "preview-x6.png",
+  "frames": {
+   "side": "frame-side.png"
+  }
+ },
+ "pick": {
+  "by": "vision",
+  "call": "pick",
+  "sheet": "pick-sheet.png",
+  "labels": {
+   "A": "c1",
+   "B": "c2"
+  },
+  "best": "c2",
+  "verdict": {
+   "candidates": [
+    {
+     "label": "A",
+     "subject_read": 3,
+     "craft": 3,
+     "consistency": 0,
+     "verdict": "touch_up",
+     "note": "Clean dark-red outlines and seeds, but the boxy slab shape with a near-flat bottom reads more like a strawberry wedge than a cap with a curved brim."
+    },
+    {
+     "label": "B",
+     "subject_read": 4,
+     "craft": 3,
+     "consistency": 0,
+     "verdict": "touch_up",
+     "note": "Rounded strawberry cap with a back-left droop and a leaf crown reads well; the brim curve is shallow and the shading is a bit flat."
+    }
+   ],
+   "best": "B",
+   "any_shippable": true
+  }
+ },
+ "candidates": [
+  {
+   "id": "c1",
+   "status": "passed",
+   "reason": null,
+   "effort": "high",
+   "generations": [
+    "c1-gen1"
+   ],
+   "redraws": [],
+   "repairs": [],
+   "G1": {
+    "ok": true,
+    "issues": [],
+    "recovered": []
+   },
+   "gates": {
+    "ok": true,
+    "failed": [],
+    "warnings": [
+     "G8 the feet are not on the floor row (the safe area's bottom row): side 2 px above it"
+    ],
+    "info": [],
+    "G2": {
+     "ok": true,
+     "colors_used": 9,
+     "limit": 12,
+     "palette": "free:12",
+     "off_palette": []
+    },
+    "G3": {
+     "ok": true,
+     "kind": "sprite",
+     "frames": {
+      "side": {
+       "opaque_pixels": 600,
+       "opaque_fraction": 0.375,
+       "corners_transparent": true,
+       "verdict": "real-alpha",
+       "alpha_zero_pct": 62.5,
+       "border_alpha_zero_pct": 100.0
+      }
+     }
+    },
+    "G5": {
+     "warn": false,
+     "isolated_pixels": 0,
+     "frames": {
+      "side": 0
+     }
+    },
+    "G8": {
+     "warn": true,
+     "margin": [
+      3,
+      3
+     ],
+     "safe_area": [
+      34,
+      34
+     ],
+     "physical_cap": [
+      40,
+      37
+     ],
+     "safe_box": [
+      3,
+      3,
+      36,
+      36
+     ],
+     "floor_row": 36,
+     "over_cap": [],
+     "past_safe_area": [],
+     "off_floor": {
+      "side": -2
+     },
+     "frames": {
+      "side": {
+       "bbox": [
+        3,
+        11,
+        36,
+        36
+       ],
+       "size": [
+        34,
+        26
+       ],
+       "body_box": [
+        3,
+        14,
+        36,
+        34
+       ]
+      }
+     }
+    }
+   },
+   "warnings": [
+    "G8 the feet are not on the floor row (the safe area's bottom row): side 2 px above it"
+   ],
+   "info": [],
+   "files": {
+    "grid": "candidates/c1/grid.txt",
+    "palette": "candidates/c1/palette.json",
+    "preview": "candidates/c1/preview-x6.png",
+    "frames": {
+     "side": "candidates/c1/frame-side.png"
+    }
+   }
+  },
+  {
+   "id": "c2",
+   "status": "passed",
+   "reason": null,
+   "effort": "high",
+   "generations": [
+    "c2-gen1"
+   ],
+   "redraws": [],
+   "repairs": [
+    {
+     "call": "c2-gen1-fix1",
+     "rows_asked": [
+      "side 36"
+     ],
+     "rows_answered": [
+      "side 36"
+     ],
+     "ignored": [],
+     "rows_still_broken": []
+    }
+   ],
+   "G1": {
+    "ok": true,
+    "issues": [],
+    "recovered": [
+     {
+      "code": "no_end"
+     }
+    ]
+   },
+   "gates": {
+    "ok": true,
+    "failed": [],
+    "warnings": [],
+    "info": [],
+    "G2": {
+     "ok": true,
+     "colors_used": 9,
+     "limit": 12,
+     "palette": "free:12",
+     "off_palette": []
+    },
+    "G3": {
+     "ok": true,
+     "kind": "sprite",
+     "frames": {
+      "side": {
+       "opaque_pixels": 522,
+       "opaque_fraction": 0.3262,
+       "corners_transparent": true,
+       "verdict": "real-alpha",
+       "alpha_zero_pct": 67.38,
+       "border_alpha_zero_pct": 100.0
+      }
+     }
+    },
+    "G5": {
+     "warn": false,
+     "isolated_pixels": 0,
+     "frames": {
+      "side": 0
+     }
+    },
+    "G8": {
+     "warn": false,
+     "margin": [
+      3,
+      3
+     ],
+     "safe_area": [
+      34,
+      34
+     ],
+     "physical_cap": [
+      40,
+      37
+     ],
+     "safe_box": [
+      3,
+      3,
+      36,
+      36
+     ],
+     "floor_row": 36,
+     "over_cap": [],
+     "past_safe_area": [],
+     "off_floor": {},
+     "frames": {
+      "side": {
+       "bbox": [
+        3,
+        15,
+        36,
+        37
+       ],
+       "size": [
+        34,
+        23
+       ],
+       "body_box": [
+        3,
+        16,
+        35,
+        36
+       ]
+      }
+     }
+    }
+   },
+   "warnings": [],
+   "info": [],
+   "files": {
+    "grid": "candidates/c2/grid.txt",
+    "palette": "candidates/c2/palette.json",
+    "preview": "candidates/c2/preview-x6.png",
+    "frames": {
+     "side": "candidates/c2/frame-side.png"
+    }
+   }
+  }
+ ],
+ "warnings": [],
+ "info": [],
+ "calls": [
+  {
+   "id": "c1-gen1",
+   "purpose": "generate",
+   "candidate": "c1",
+   "outcome": "reply",
+   "mode": "subscription",
+   "auth_source": "claude-login",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "max_tokens": 32000,
+   "request_id": null,
+   "message_id": "msg_011ChSz6gt3wThrpBxnHmLxX",
+   "batch_id": null,
+   "stop_reason": "end_turn",
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1480,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16166,
+    "output_tokens_details": {
+     "thinking_tokens": 15351
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1480,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 16166,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 1480,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1480
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "thinking_tokens": 15351,
+   "cost_usd": 0.0,
+   "seconds": 149.7,
+   "finished_at": "2026-11-27T06:50:26+00:00"
+  },
+  {
+   "id": "c2-gen1",
+   "purpose": "generate",
+   "candidate": "c2",
+   "outcome": "reply",
+   "mode": "subscription",
+   "auth_source": "claude-login",
+   "model": "claude-opus-5-5",
+   "effort": "high",
+   "max_tokens": 32000,
+   "request_id": null,
+   "message_id": "msg_011ChSz6gUjGV1JbPmiuxAZ5",
+   "batch_id": null,
+   "stop_reason": "end_turn",
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1479,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11058,
+    "output_tokens_details": {
+     "thinking_tokens": 10341
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1479,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 11058,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 1479,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1479
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "thinking_tokens": 10341,
+   "cost_usd": 0.0,
+   "seconds": 103.28,
+   "finished_at": "2026-11-27T06:49:40+00:00"
+  },
+  {
+   "id": "c2-gen1-fix1",
+   "purpose": "repair",
+   "candidate": "c2",
+   "outcome": "reply",
+   "mode": "subscription",
+   "auth_source": "claude-login",
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "max_tokens": 16000,
+   "request_id": null,
+   "message_id": "msg_011ChSzEGpB8hDBizVpfjFnb",
+   "batch_id": null,
+   "stop_reason": "end_turn",
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1246,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 101,
+    "output_tokens_details": {
+     "thinking_tokens": 76
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 1246,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 101,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 1246,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 1246
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "thinking_tokens": 76,
+   "cost_usd": 0.0,
+   "seconds": 6.088,
+   "finished_at": "2026-11-27T06:49:46+00:00"
+  },
+  {
+   "id": "pick",
+   "purpose": "pick",
+   "candidate": null,
+   "outcome": "reply",
+   "mode": "subscription",
+   "auth_source": "claude-login",
+   "model": "claude-opus-5-5",
+   "effort": "low",
+   "max_tokens": 16000,
+   "request_id": null,
+   "message_id": "msg_011ChSzHhkhDsM496SjrLU4E",
+   "batch_id": null,
+   "stop_reason": "tool_use",
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 2276,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 397,
+    "output_tokens_details": {
+     "thinking_tokens": 108
+    },
+    "server_tool_use": {
+     "web_search_requests": 0,
+     "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 2276,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+     {
+      "input_tokens": 2,
+      "output_tokens": 397,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 2276,
+      "cache_creation": {
+       "ephemeral_5m_input_tokens": 0,
+       "ephemeral_1h_input_tokens": 2276
+      },
+      "type": "message"
+     }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+   },
+   "thinking_tokens": 108,
+   "cost_usd": 0.0,
+   "seconds": 6.258,
+   "finished_at": "2026-11-27T06:50:33+00:00",
+   "image": "pick-sheet.png"
+  }
+ ],
+ "batches": [],
+ "usage": {
+  "input_tokens": 8,
+  "output_tokens": 27722,
+  "thinking_tokens": 25876,
+  "cache_creation_input_tokens": 6481,
+  "cache_read_input_tokens": 0
+ },
+ "cost_usd": 0.0,
+ "seconds": 156.005
+}

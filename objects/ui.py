@@ -309,7 +309,9 @@ def icon_image(name):
 
 
 def draw_icon(name, x, y, opacity=1.0):
-    """화면 좌표 (x, y) 를 가운데로 아이콘(56px)을 그린다"""
+    """화면 좌표 (x, y) 를 가운데로 아이콘(56px)을 그린다. 아이콘 그림이 아직 없으면 건너뛴다"""
+    if not os.path.exists(os.path.join(config.RESOURCE_DIR, name + '.png')):
+        return
     img = icon_image(name)
     if opacity < 1.0:
         img.opacify(opacity)

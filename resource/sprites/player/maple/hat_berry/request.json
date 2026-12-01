@@ -1,0 +1,26 @@
+{
+ "subject": "A soft strawberry beret-style sleeping hat for a chibi pixel-art game character, shown ALONE (no head, no hair, no face), side view facing right, as it sits on a head. A rounded pastel-red strawberry-shaped cap, wider at the back-left where it droops a little, with tiny pale cream seed dots scattered on the red, and a small green leaf crown (3-4 short leaves) on top. Its bottom edge is an open curved brim that wraps a round head about 30 pixels wide. Hat about 34 pixels wide and 22 pixels tall.",
+ "size": 40,
+ "kind": "sprite",
+ "frames": [
+  "side"
+ ],
+ "walk_cycle": false,
+ "palette": {
+  "name": "free:12",
+  "limit": 12,
+  "colors": []
+ },
+ "candidates": 2,
+ "effort": "high",
+ "answer_format": "chargrid",
+ "batch": false,
+ "max_tokens": 32000,
+ "pick": "vision",
+ "style": "cozy lo-fi pixel art: colored outlines (a darker shade of each fill, dark red around the red, dark green around the leaves, never pure black), 2-3 soft shades per colour, light from the top-left, hard square pixels, no anti-aliasing",
+ "motion": null,
+ "poses": {
+  "side": "worn on the head, side view facing right"
+ },
+ "duration_ms": 150
+}
