@@ -223,8 +223,27 @@ def build(grid, cols, rows):
             merged[-1][3] = s[3]
         else:
             merged.append(s)
+    # 따로 떠 있는 땅(두께 두 칸 이하, 아래·위·옆에 다른 땅이 붙어 있지 않음)은 한 방향 발판으로:
+    # 아래·옆으로는 통과하고 위에 설 수만 있다 (사용자: "발판은 좌우·밑은 충돌할 필요 없고 올라가 서 있을 수만")
+    def ground(i, j):
+        return grid.get((i, j), '.') in '#/\\'
+    keep = []
+    for x1, y1, x2, y2 in merged:
+        a, b, jb, jt = x1 // TILE, x2 // TILE, y1 // TILE, y2 // TILE
+        floating = (y1 >= TILE and y2 - y1 <= 2 * TILE
+                    and not any(ground(k, jb - 1) or ground(k, jt) for k in range(a, b))
+                    and not ground(a - 1, jb) and not ground(b, jb)
+                    and not (jt - jb == 2 and (ground(a - 1, jb + 1) or ground(b, jb + 1))))
+        if floating:
+            t.islands.append((x1, x2, y2, y2 - y1))
+            t.platforms.append((x1, x2, y2))
+            for k in range(a, b):                          # 그리기: 자동 타일 땅이 아니라 떠 있는 발판 그림
+                for jj in range(jb, jt):
+                    grid[(k, jj)] = 'I'
+        else:
+            keep.append([x1, y1, x2, y2])
     # 맨 아래 바닥은 아래로 두껍게 (카메라가 바닥 밑까지 보여 준다)
-    t.solids = [(s[0], -FLOOR_DEPTH if s[1] == 0 else s[1], s[2], s[3]) for s in merged]
+    t.solids = [(s[0], -FLOOR_DEPTH if s[1] == 0 else s[1], s[2], s[3]) for s in keep]
     return t
 
 

@@ -81,6 +81,7 @@ class Terrain:
         self.bouncers = []                   # (x1, x2, y) 튕김 발판 (윗면)
         self.crumbles = []                   # Crumble
         self.movers = []                     # Mover
+        self.islands = []                    # (x1, x2, 윗면 y, 두께) 따로 떠 있는 땅 -> 한 방향 발판 (그리기용)
         self.slopes = []                     # (x1, x2, 아래 y, 방향) 45도 비탈 한 칸: 방향 1 = 오른쪽으로 오름 '/', -1 = '\'
         self.last = None                     # 마지막으로 착지한 면의 종류: None / 'bounce' / Crumble / Mover
 
