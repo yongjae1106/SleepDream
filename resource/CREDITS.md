@@ -52,3 +52,9 @@ estimate_pixel_grid_runlen) 1:1 로 복원한 뒤 정확한 8px 격자로 다시
 
 `tools/pixel_tools.py`: 64색으로 정리한 뒤 논리 칸마다 가장 많이 쓰인 색을 고르고 2배로 키운다(kCentroid 와 같은 원리).
 결과 크기와 무관하게 게임 화면 도트는 2px 로 통일된다.
+
+## 글씨체
+
+| 리소스 | 원본 | 라이선스 |
+|---|---|---|
+| 도트 글씨체 `fonts/Galmuri7.ttf`, `Galmuri9.ttf`, `Galmuri11.ttf`, `Galmuri11-Bold.ttf`, `Galmuri14.ttf` | 갈무리 v2.40.4, Lee Minseo (https://github.com/quiple/galmuri) | SIL Open Font License 1.1 (`fonts/Galmuri-OFL.txt`) |

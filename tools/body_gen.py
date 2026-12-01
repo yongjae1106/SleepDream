@@ -89,7 +89,10 @@ def frame_ref(state, k):
     return p
 
 
-def prompt(item):
+BACK = {('pillow_nightmare', 'idle'), ('pillow_nightmare', 'run')}   # 등에 매는 동작
+
+
+def prompt(item, back=False):
     from outfit_codex import DESIGN
     part, desc, _ = DESIGN[item]
     desc = desc.replace(' (as worn in the second attached image)', '')
@@ -106,7 +109,12 @@ def prompt(item):
                 f'(the design reference): the same shapes, colours, patterns and details ({desc}). They fit his body and limbs in '
                 'this exact pose.\n')
     else:
-        what = f'Give him EXACTLY the pillow from the SECOND attached image (the design reference): {desc}.\n'
+        what = (f'Give him EXACTLY the pillow from the SECOND attached image (the design reference): {desc}. '
+                + ('He carries it strapped on his BACK like a backpack, behind his body; his hands stay empty and his pose '
+                   'does not change. ' if back else
+                   'He holds it with his hands in this exact pose, gripping it naturally (his hand in front of the pillow); '
+                   'if his arm is swinging or thrust forward, he swings the pillow with it. ')
+                + 'The pillow is about as tall as his head.\n')
     return (head + what +
             'Draw it ON THE SAME PIXEL GRID at the same pixel size: hard square blocks aligned with the existing pixels, '
             'colored outlines one pixel thick (a darker shade of each colour, never pure black), 2-3 soft shades per colour, '
@@ -119,9 +127,9 @@ def gen(item, states):
     import subprocess
     d = WORK / item
     d.mkdir(parents=True, exist_ok=True)
-    pf = d / 'prompt.txt'
-    pf.write_text(prompt(item), encoding='utf-8')
     for st in states:
+        pf = d / ('prompt_back.txt' if (item, st) in BACK else 'prompt.txt')
+        pf.write_text(prompt(item, (item, st) in BACK), encoding='utf-8')
         for k in range(len(LAY['states'][st]['cells'])):
             out = d / f'{st}{k}.png'
             if out.exists():

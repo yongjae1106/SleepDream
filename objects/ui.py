@@ -1,4 +1,4 @@
-# 도형/텍스트 그리기 헬퍼 + 꿈속 HUD (이미지 리소스 없이 도형만 사용)
+# 도형/텍스트 그리기 헬퍼 + 꿈속 HUD (글씨는 도트 글씨체 갈무리)
 import ctypes
 import math
 import os
@@ -14,8 +14,10 @@ _fonts = {}
 
 
 def get_font(size):
+    """도트 글씨체: 요청 크기에 가장 가까운 '또렷한 크기'의 갈무리 (config.PIXEL_FONTS)"""
     if size not in _fonts:
-        _fonts[size] = load_font(config.FONT_PATH, size)
+        name, real = next((n, r) for upto, n, r in config.PIXEL_FONTS if size <= upto)
+        _fonts[size] = load_font(os.path.join(config.FONT_DIR, name), real)
     return _fonts[size]
 
 
@@ -25,15 +27,23 @@ def text_width(text, size):
     return w.value
 
 
-def draw_text(text, x, y, size=20, color=(255, 255, 255), align='left'):
-    """y는 글자 세로 중앙. align: left / center / right"""
+TEXT_SHADOW = (20, 14, 36)      # 글씨 아래 2px 그림자 (도트 1칸): 밤하늘·무늬 위에서도 읽히게
+
+
+def draw_text(text, x, y, size=20, color=(255, 255, 255), align='left', shadow=True):
+    """y는 글자 세로 중앙. align: left / center / right. shadow: 오른쪽 아래로 도트 1칸 그림자"""
     if not text:
         return
     if align == 'center':
         x -= text_width(text, size) / 2
     elif align == 'right':
         x -= text_width(text, size)
-    get_font(size).draw(x - camera.offset, y - camera.offset_y, text, color)
+    # 도트가 반 칸씩 어긋나지 않게 정수 좌표로
+    x, y = int(round(x - camera.offset)), int(round(y - camera.offset_y))
+    font = get_font(size)
+    if shadow and sum(color) > 200:           # 어두운 글씨(밝은 바탕 위)에는 그림자를 넣지 않는다
+        font.draw(x + 2, y - 2, text, TEXT_SHADOW)
+    font.draw(x, y, text, color)
 
 
 # ---------- 도형: 모두 camera.offset / offset_y 를 빼서 그린다 ----------

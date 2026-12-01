@@ -7,7 +7,10 @@ RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resourc
 # ---------- 화면 ----------
 SCREEN_W, SCREEN_H = 1280, 720
 WINDOW_TITLE = 'SleepDream - 꿈속 던전 (prototype)'
-FONT_PATH = 'C:/Windows/Fonts/malgun.ttf'  # 리소스 없이 시스템 폰트 사용
+FONT_DIR = os.path.join(RESOURCE_DIR, 'fonts')   # 도트 글씨체: 갈무리 (SIL OFL, resource/fonts/Galmuri-OFL.txt)
+# 요청한 글씨 크기 -> (글꼴, 실제 크기). 모두 도트 1칸 = 2px 이 되는 크기만 써서 주인공 도트와 같은 굵기로 또렷하게.
+PIXEL_FONTS = [(16, 'Galmuri7.ttf', 16), (20, 'Galmuri9.ttf', 20), (26, 'Galmuri11.ttf', 24),
+               (40, 'Galmuri14.ttf', 30), (999, 'Galmuri11.ttf', 48)]
 MAX_FRAME_TIME = 0.05                      # 창 드래그 등으로 프레임이 튈 때 상한
 
 # ---------- 단위 변환 (LEC16 방식) ----------
