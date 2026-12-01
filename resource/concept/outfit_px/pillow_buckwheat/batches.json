@@ -1,0 +1,162 @@
+[
+ {
+  "name": "hold0",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. In every frame the pillow is tucked under the back arm, pressed against the character's back and hip exactly like the reference: it always touches the body, never floats away from it and never trails behind the legs. It moves together with the torso. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "idle",
+    0
+   ],
+   [
+    "idle",
+    1
+   ],
+   [
+    "idle",
+    2
+   ],
+   [
+    "idle",
+    3
+   ],
+   [
+    "run",
+    0
+   ],
+   [
+    "run",
+    1
+   ],
+   [
+    "run",
+    2
+   ]
+  ]
+ },
+ {
+  "name": "hold1",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. In every frame the pillow is tucked under the back arm, pressed against the character's back and hip exactly like the reference: it always touches the body, never floats away from it and never trails behind the legs. It moves together with the torso. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "run",
+    3
+   ],
+   [
+    "run",
+    4
+   ],
+   [
+    "run",
+    5
+   ],
+   [
+    "dash",
+    0
+   ],
+   [
+    "dash",
+    1
+   ],
+   [
+    "dash",
+    2
+   ],
+   [
+    "jump",
+    0
+   ]
+  ]
+ },
+ {
+  "name": "hold2",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. In every frame the pillow is tucked under the back arm, pressed against the character's back and hip exactly like the reference: it always touches the body, never floats away from it and never trails behind the legs. It moves together with the torso. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "jump",
+    1
+   ],
+   [
+    "jump",
+    2
+   ],
+   [
+    "jump",
+    3
+   ],
+   [
+    "waking",
+    0
+   ],
+   [
+    "waking",
+    1
+   ],
+   [
+    "waking",
+    2
+   ],
+   [
+    "waking",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "hold3",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. In every frame the pillow is tucked under the back arm, pressed against the character's back and hip exactly like the reference: it always touches the body, never floats away from it and never trails behind the legs. It moves together with the torso. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "hit",
+    0
+   ],
+   [
+    "hit",
+    1
+   ]
+  ]
+ },
+ {
+  "name": "attack0",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. In these attack frames the pillow is swung forward in the attacking hand like a weapon, gripped by the visible hand. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "attack",
+    0
+   ],
+   [
+    "attack",
+    1
+   ],
+   [
+    "attack",
+    2
+   ],
+   [
+    "attack",
+    3
+   ]
+  ]
+ },
+ {
+  "name": "dead0",
+  "text": "Only add the tan buckwheat-husk pillow from the reference. The character is falling asleep: in the first frames he drops the pillow in front of him, and in the lying frames his head rests on the pillow, which lies flat on the ground under and in front of his face like sleeping on it. Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as in each frame, same pixel positions and colors.",
+  "frames": [
+   [
+    "dead",
+    0
+   ],
+   [
+    "dead",
+    1
+   ],
+   [
+    "dead",
+    2
+   ],
+   [
+    "dead",
+    3
+   ]
+  ]
+ }
+]

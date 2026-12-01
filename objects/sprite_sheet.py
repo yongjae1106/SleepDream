@@ -212,7 +212,8 @@ def compose_gen_outfit(name, outfit):
     paths = [os.path.join(gen_dir, i + '.png') for i in items]
     if not os.path.exists(body) or not all(os.path.exists(p) for p in paths):
         return None
-    stamp = int(max(os.path.getmtime(p) for p in paths + [body]))
+    fronts = [os.path.join(gen_dir, i + '_front.png') for i in items if i.startswith('pillow_')]
+    stamp = int(max(os.path.getmtime(p) for p in paths + [body] + [f for f in fronts if os.path.exists(f)]))
     out_dir = os.path.join(tempfile.gettempdir(), 'sleepdream_outfit')
     out = os.path.join(out_dir, '_'.join(items) + f'_{stamp}.png')
     if not os.path.exists(out):
@@ -230,7 +231,15 @@ def compose_gen_outfit(name, outfit):
                 im.alpha_composite(Image.open(p).convert('RGBA'))
         im.alpha_composite(Image.fromarray(base))
         for i, p in zip(items, paths):
-            if not i.startswith('pillow_'):
+            if i.startswith('pj_'):
+                im.alpha_composite(Image.open(p).convert('RGBA'))
+        # 베개 중 몸과 겹치는 부분(<id>_front.png, tools/outfit_pixellab.py): 잠옷 위·모자 아래 (등에 끼운 베개가 잠옷에 가려지지 않게)
+        for i in items:
+            front = os.path.join(gen_dir, i + '_front.png')
+            if i.startswith('pillow_') and os.path.exists(front):
+                im.alpha_composite(Image.open(front).convert('RGBA'))
+        for i, p in zip(items, paths):
+            if i.startswith('hat_'):
                 im.alpha_composite(Image.open(p).convert('RGBA'))
         os.makedirs(out_dir, exist_ok=True)
         im.save(out)

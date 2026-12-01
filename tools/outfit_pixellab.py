@@ -54,8 +54,9 @@ DESC = {
     'hat_mint': 'mint green knitted beanie with a small sprout on top',
     'hat_moon': 'navy blue nightcap with a yellow crescent moon and a drooping tip with a pompom',
     'hat_wool': 'fluffy cream sheep-wool hood with two little ears, framing the face',
-    'pillow_feather': 'small white feather pillow', 'pillow_buckwheat': 'buckwheat pillow', 'pillow_cloud': 'cloud pillow',
-    'pillow_monster': 'monster pillow', 'pillow_nightmare': 'nightmare pillow',
+    'pillow_feather': 'small white feather pillow', 'pillow_buckwheat': 'tan buckwheat-husk pillow',
+    'pillow_cloud': 'pale blue puffy cloud-shaped pillow', 'pillow_monster': 'big dark purple monster pillow with red monster-face marks',
+    'pillow_nightmare': 'nightmare pillow',
 }
 
 
@@ -119,7 +120,7 @@ def prep(item):
         src, dst = GEN / f'{item}{suf}.png', d / f'orig{suf}.png'
         if src.exists() and not dst.exists():
             shutil.copy(src, dst)
-    it = Image.fromarray(sheet_cell(load(d / 'orig.png'), 'idle', 0))
+    it = Image.fromarray(sheet_cell(load(d / 'orig.png'), 'idle', 0))   # 베개 중 parts_gen 에 없는 것은 parts 에서 orig 로 복사해 둔다
     it.save(d / 'ref_item.png')                          # 장비 팔레트 (build 가 장비 색을 가려낼 때)
     if item.startswith('pillow_'):
         ref = it.copy()
