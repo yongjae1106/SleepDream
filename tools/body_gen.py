@@ -138,8 +138,10 @@ def gen(item, states):
             r = subprocess.run([str(SG), 'gen', '--provider', 'codex', '--prompt-file', str(pf), '--ref',
                                 str(frame_ref(st, k)), '--ref', str(DESIGN[item][2]), '--out', str(out), '--report', str(d / f'{st}{k}.report.json')],
                                capture_output=True, text=True, encoding='utf-8', errors='replace', cwd=ROOT)
-            if r.returncode == 75:
-                print('CODEX UNAVAILABLE', r.stderr.strip().splitlines()[-1], flush=True)
+            # Codex 를 쓸 수 없음: 75 로 오거나, 사용량 한도인데 일반 실패(1)로 오는 경우도 있다 -> 멈추고 사용자에게 묻는다
+            if r.returncode == 75 or 'usage limit' in (r.stdout + r.stderr):
+                print('CODEX UNAVAILABLE', [ln for ln in (r.stdout + r.stderr).splitlines() if 'limit' in ln][-1:],
+                      flush=True)
                 raise SystemExit(75)
             print('ok' if out.exists() else 'fail', item, st, k, flush=True)
 
