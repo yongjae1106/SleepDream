@@ -41,23 +41,23 @@ class Ambient:
                 self.sprites.append((sheet, even(rnd.uniform(0, far_w)), even(rnd.uniform(y0, min(y1, far_h - 20))),
                                      rnd.uniform(0, 10), rnd.uniform(0.8, 1.25)))
 
-    def draw_tile(self, img, x, w, h):
-        """먼 배경 타일 하나를 x 에 그린다 (물결이 있으면 물 영역을 줄마다 흔들어서)"""
+    def draw_tile(self, img, x, w, h, dy=0):
+        """먼 배경 타일 하나를 x 에 그린다 (물결이 있으면 물 영역을 줄마다 흔들어서). dy: 세로로 민 만큼"""
         wave = self.cfg.get('wave')
         if not wave:
-            img.draw_to_origin(x, 0, w, h)
+            img.draw_to_origin(x, dy, w, h)
             return
         top = wave['top']
-        img.clip_draw_to_origin(0, top, img.w, img.h - top, x, top)          # 수평선 위는 그대로
+        img.clip_draw_to_origin(0, top, img.w, img.h - top, x, top + dy)     # 수평선 위는 그대로
         t = get_time()
         a0, a1 = wave['amp']
         for y in range(0, top, 2):
             depth = 1 - y / top                                               # 0 수평선 .. 1 화면 아래
             amp = a0 + (a1 - a0) * depth
             dx = even(amp * math.sin(t * wave['speed'] * math.tau + y * wave['freq'])) if amp >= 1 else 0
-            img.clip_draw_to_origin(0, y, img.w, 2, x + dx, y)
+            img.clip_draw_to_origin(0, y, img.w, 2, x + dx, y + dy)
 
-    def draw_sprites(self, tile_x):
+    def draw_sprites(self, tile_x, dy=0):
         t = get_time()
         for sheet, sx, sy, phase, rate in self.sprites:
             i = int(((t * rate + phase) % sheet.duration) * sheet.fps) % len(sheet.frames)
@@ -66,5 +66,5 @@ class Ambient:
             k = FX_SCALE
             # pivot 이 (tile_x + sx, sy) 에 오도록 왼쪽 아래 기준으로 그린다
             ox = tile_x + sx - sheet.pivot[0] * k
-            oy = sy - (sheet.h - sheet.pivot[1]) * k
+            oy = sy + dy - (sheet.h - sheet.pivot[1]) * k
             sheet.image.clip_draw_to_origin(left, bottom, sheet.w, sheet.h, ox, oy, sheet.w * k, sheet.h * k)

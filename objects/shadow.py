@@ -49,7 +49,7 @@ class Shadow(Enemy):
         side = random.choice(sides) if sides else (1 if self.target.x < self.max_x / 2 else -1)
         x = self.target.x + side * random.uniform(400, 700)
         self.x = max(self.min_x, min(self.max_x, x))
-        self.y = self.terrain.ground_top(self.x - self.W / 2, self.x + self.W / 2)
+        self.y = self.terrain.ground_top(self.x - self.W / 2, self.x + self.W / 2, below=self.target.y + 200)
 
     def hittable(self):
         return self.state == 'CHASE'

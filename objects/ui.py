@@ -201,6 +201,7 @@ class HUD:
         self.boss = None
         self.enemies = []
         self.world_w = config.SCREEN_W
+        self.room = None
         self.exit_open = False
         self.message = ''
         self.message_time = 0.0
@@ -243,8 +244,8 @@ class HUD:
         n = len(self.enemies)
         draw_text(f'남은 적 {n}' if n else '적 없음', W - 30, H - 86, 16,
                   (255, 190, 190) if n else (200, 255, 200), 'right')
-        fill_rect(0, 0, W, 60, (15, 12, 30), 150)          # 하단 띠: 무늬 있는 바닥 위에서도 미니맵·안내가 읽히게
-        self.draw_minimap(W / 2 - 300, 44, 600)
+        fill_rect(0, 0, W, 34, (15, 12, 30), 150)          # 하단 띠: 무늬 있는 바닥 위에서도 안내가 읽히게
+        self.draw_minimap()
 
         # 보스 체력
         if self.boss is not None:
@@ -282,19 +283,30 @@ class HUD:
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
 
-    def draw_minimap(self, x, y, w):
-        """방 전체 위치: 플레이어(하늘색), 적(빨강), 보스(크게), 출구(오른쪽 끝)"""
-        k = w / self.world_w
-        fill_rect(x - 4, y - 7, x + w + 4, y + 7, (20, 20, 35), 160)
-        # 지금 보이는 화면 범위
-        fill_rect(x + camera.x * k, y - 5, x + (camera.x + config.SCREEN_W) * k, y + 5, (255, 255, 255), 50)
-        line(x, y, x + w, y, (150, 150, 170))
-        exit_color = (255, 240, 160) if self.exit_open else (110, 100, 130)
-        fill_rect(x + w - 3, y - 6, x + w + 3, y + 6, exit_color)
+    def draw_minimap(self, *_):
+        """방 전체 지도 (오른쪽 아래): 땅, 출구 문, 적(빨강), 보스(크게), 주인공(하늘색), 지금 보이는 화면"""
+        room = getattr(self, 'room', None)
+        if room is None or room.level is None:
+            return
+        t = room.terrain
+        k = min(230 / t.width, 120 / t.height)
+        w, h = t.width * k, t.height * k
+        x1, y1 = config.SCREEN_W - 28 - w, 72
+        nine('info', x1 - 8, y1 - 8, x1 + w + 8, y1 + h + 8, 0.85)
+        for sx1, sy1, sx2, sy2 in t.solids:
+            fill_rect(x1 + sx1 * k, y1 + sy1 * k, x1 + max(sx2 * k, sx1 * k + 1), y1 + max(sy2 * k, sy1 * k + 1),
+                      (120, 105, 160))
+        for px1, px2, py in t.platforms:
+            fill_rect(x1 + px1 * k, y1 + py * k - 1, x1 + px2 * k, y1 + py * k, (170, 155, 205))
+        cx, cy = x1 + camera.x * k, y1 + camera.y * k            # 지금 보이는 화면
+        line_rect(cx, cy, cx + config.SCREEN_W * k, cy + config.SCREEN_H * k, (255, 255, 255), 90)
+        door = (255, 240, 160) if self.exit_open else (110, 100, 130)
+        fill_rect(x1 + room.door_x * k - 2, y1 + room.door_y * k, x1 + room.door_x * k + 2, y1 + room.door_y * k + 6, door)
         for e in self.enemies:
-            r = 5 if e is self.boss else 3
-            fill_circle(x + e.x * k, y, r, (255, 80, 90))
-        fill_circle(x + self.player.x * k, y, 4, (140, 210, 255))
+            r = 4 if e is self.boss else 2
+            fill_rect(x1 + e.x * k - r, y1 + e.y * k, x1 + e.x * k + r, y1 + e.y * k + 2 * r, (255, 80, 90))
+        px, py = x1 + self.player.x * k, y1 + self.player.y * k
+        fill_rect(px - 2, py, px + 2, py + 6, (140, 210, 255))
 
 
 # ---------- 장비·스킬 아이콘 (resource/ui/icons, tools/build_icons.py) ----------

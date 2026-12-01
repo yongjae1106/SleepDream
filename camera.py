@@ -1,4 +1,4 @@
-# 가로 스크롤 카메라 + 화면 흔들림
+# 스크롤 카메라 (가로 + 세로, 2026-12-01 맵 개편) + 화면 흔들림
 # world 레이어(배경/오브젝트/효과)는 offset(+흔들림) 만큼 밀려서 그려지고, UI 레이어는 offset 0
 import random
 from contextlib import contextmanager
@@ -6,7 +6,9 @@ from contextlib import contextmanager
 import config
 
 x = 0.0             # 카메라 왼쪽 끝의 월드 좌표
+y = 0.0             # 카메라 아래 끝의 월드 좌표
 world_w = config.SCREEN_W
+world_h = config.SCREEN_H
 offset = 0.0        # 지금 그리는 중인 레이어에 적용되는 가로 오프셋 (ui 헬퍼가 사용)
 offset_y = 0.0      # 세로 오프셋 (흔들림 전용)
 
@@ -17,12 +19,14 @@ _shake_total = 0.0
 
 FOLLOW_SPEED = 8.0  # 클수록 빨리 따라감
 LOOK_AHEAD = 120    # 바라보는 방향으로 조금 더 보여줌
+FOLLOW_SPEED_Y = 5.0
+FEET_ON_SCREEN = 200   # 주인공 발이 화면 아래에서 이만큼 위에 오게 (위쪽을 더 보여 준다)
 
 
-def reset(width=config.SCREEN_W):
-    global x, world_w, offset, offset_y, shake_x, shake_y, _shake_time
-    world_w = width
-    x = offset = offset_y = shake_x = shake_y = 0.0
+def reset(width=config.SCREEN_W, height=config.SCREEN_H):
+    global x, y, world_w, world_h, offset, offset_y, shake_x, shake_y, _shake_time
+    world_w, world_h = width, height
+    x = y = offset = offset_y = shake_x = shake_y = 0.0
     _shake_time = 0.0
 
 
@@ -50,17 +54,27 @@ def _target(px, face_dir):
     return max(0.0, min(world_w - config.SCREEN_W, t))
 
 
-def snap(px, face_dir=1):
-    global x
+def _target_y(py):
+    return max(0.0, min(world_h - config.SCREEN_H, py - FEET_ON_SCREEN))
+
+
+def snap(px, face_dir=1, py=None):
+    global x, y
     x = _target(px, face_dir)
+    if py is not None:
+        y = _target_y(py)
 
 
-def follow(px, face_dir, dt):
-    global x
+def follow(px, face_dir, dt, py=None):
+    global x, y
     x += (_target(px, face_dir) - x) * min(1.0, FOLLOW_SPEED * dt)
+    if py is not None:
+        y += (_target_y(py) - y) * min(1.0, FOLLOW_SPEED_Y * dt)
 
 
-def visible(left, right, margin=100):
+def visible(left, right, margin=100, bottom=None, top=None):
+    if bottom is not None and (top < y - margin or bottom > y + config.SCREEN_H + margin):
+        return False
     return right >= x - margin and left <= x + config.SCREEN_W + margin
 
 

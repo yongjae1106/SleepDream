@@ -139,7 +139,7 @@ def update():
     if not locked and not room.exit_open and not enemies:
         room.exit_open = True
         hud.show('출구가 열렸다 →', 1.2)
-    if room.exit_open and not locked and player.x >= room.exit_trigger_x:
+    if room.exit_open and not locked and room.at_exit(player.x, player.y):
         rooms_cleared += 1
         enter_room(random.choice([i for i in range(len(ROOMS)) if i != room.index]))
 
@@ -149,9 +149,10 @@ def update():
     hud.boss = boss
     hud.enemies = enemies
     hud.world_w = room.width
+    hud.room = room
     hud.exit_open = room.exit_open
 
-    camera.follow(player.x, player.face_dir, dt)
+    camera.follow(player.x, player.face_dir, dt, player.y)
 
     if end_reason is not None:
         end_timer -= dt
@@ -166,29 +167,32 @@ def render():
 
 
 # ---------- 방 ----------
-def enter_room(index):
+def enter_room(index, arena=False):
     for o in game_world.world[game_world.OBJECT][:]:
         if o is not player:
             game_world.remove_object(o)
     enemies.clear()
 
-    room.load(index)
-    camera.reset(room.width)
+    room.load(index, arena)
+    camera.reset(room.width, room.height)
     player.terrain = room.terrain
-    player.x, player.y, player.vy = 90, room.floor_y, 0.0
+    player.x, player.y = room.start
+    player.vy = 0.0
+    player.riding = None
     player.min_x, player.max_x = 30, room.width - 30
-    camera.snap(player.x, player.face_dir)
-    spawn_enemies()
+    camera.snap(player.x, player.face_dir, player.y)
+    if not arena:
+        spawn_enemies()
 
 
 def spawn_enemies():
     count = random.randint(*config.ROOM_ENEMY_COUNT)
-    for x in room.spawn_points(count):
+    for _ in range(count):
         kind = Sheep
         if nightmare.stage >= 2 and random.random() < config.SHADOW_RATIO:
             kind = Shadow
-        surface = room.spawn_surface(x, kind.W)
-        add_enemy(kind(x, surface, room.terrain, nightmare, player))
+        for x, surface in room.pick_spawns(1, kind.W):
+            add_enemy(kind(x, surface, room.terrain, nightmare, player))
 
 
 def add_enemy(e):
@@ -267,13 +271,14 @@ def collect_shard(shard):
 def start_sleep_paralysis():
     global locked, boss_timer
     locked = True
-    room.sealed = True
-    room.exit_open = False
     player.cancel_waking()
     for e in enemies[:]:
         game_world.add_object(Ring(e.x, e.y + e.H / 2, (120, 0, 0), 50, 0.4), game_world.EFFECT)
         game_world.remove_object(e)
     enemies.clear()
+    enter_room(room.index, arena=True)           # 꿈이 일그러지며 같은 테마의 넓은 싸움터로
+    room.sealed = True
+    room.exit_open = False
     boss_timer = config.NURUMI['spawn_delay']
     hud.show('가위눌림! 몸이 움직이지 않는다...', 2.0)
 

@@ -35,7 +35,7 @@ def render():
             camera.offset = camera.offset_y = 0.0
         else:
             camera.offset = camera.x + camera.shake_x
-            camera.offset_y = camera.shake_y
+            camera.offset_y = camera.y + camera.shake_y
         for o in layer:
             o.draw()
     camera.offset = camera.offset_y = 0.0

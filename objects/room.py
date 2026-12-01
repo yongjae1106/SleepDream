@@ -14,7 +14,8 @@ import camera
 import config
 import progress
 from objects import ambient
-from objects.terrain import Terrain, generate
+from objects import level
+from objects.terrain import Terrain
 from objects.ui import draw_shard_icon, draw_text, fill_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
@@ -36,6 +37,8 @@ ROOMS = [
 
 FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
 MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
+FAR_PARALLAX_Y = 0.06   # 위아래로는 먼 배경이 아주 조금만 움직인다 (배경 그림이 화면 한 장 높이라)
+MID_PARALLAX_Y = 0.15
 MID_SCALE = 1.0         # 중간 장식은 빌드 단계에서 먼 배경 속 오브젝트와 같은 크기·도트(2px)로 맞춤
 MID_OPACITY = 0.85      # 먼 배경에 살짝 섞여 뒤로 물러나 보이게
 MID_GAP = (120, 360)    # 중간 장식 사이 간격 (떠 있는 오브젝트라 듬성듬성)
@@ -86,12 +89,15 @@ class Room:
         self.ambient = None
         self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x, 아래쪽 y)
         self.terrain = Terrain(W, 120)
+        self.level = None
 
-    def load(self, index):
+    def load(self, index, arena=False):
+        """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층)"""
         self.index = index
         self.data = ROOMS[index]
         self.exit_open = False
-        self.terrain = generate(self.width, self.floor_y, random.random())
+        self.level = level.arena(random.random()) if arena else level.generate(random.random())
+        self.terrain = self.level.terrain
         far = bg_image(self.data['bg'] + '_far')
         self.ambient = ambient.Ambient(self.data['bg'], int(far.w * FAR_SCALE), int(far.h * FAR_SCALE))
         # 중간 장식: 이 레이어가 실제로 스크롤되는 길이만큼 소품을 섞어서 늘어놓는다
@@ -109,7 +115,7 @@ class Room:
                     bag[0], bag[-1] = bag[-1], bag[0]
             name = 'props/' + bag.pop()
             w = int(bg_image(name).w * MID_SCALE)
-            y0, y1 = PROP_Y.get(name[len('props/'):], (self.floor_y - 2, self.floor_y - 2))
+            y0, y1 = PROP_Y.get(name[len('props/'):], (120, 120))
             self.mids.append((name, x + w / 2, ambient.even(rnd.uniform(y0, y1))))
             x += w + rnd.uniform(*MID_GAP)
 
@@ -119,39 +125,51 @@ class Room:
 
     @property
     def width(self):
-        return self.data['width']
+        return self.terrain.width
+
+    @property
+    def height(self):
+        return self.terrain.height
 
     @property
     def floor_y(self):
-        return self.data['floor_y']
+        return self.terrain.floor_y
+
+    @property
+    def start(self):
+        return self.level.start
 
     @property
     def door_x(self):
-        return self.width - 90
+        return self.level.door[0]
 
     @property
-    def exit_trigger_x(self):
-        return self.width - 110
+    def door_y(self):
+        return self.level.door[1]
 
-    def spawn_points(self, count):
-        """입구에서 떨어진 곳부터 방 끝까지 고르게 흩어진 스폰 위치"""
-        lo, hi = SAFE_START, self.width - 250
-        section = (hi - lo) / count
-        return [lo + section * i + random.uniform(0, max(0.0, section - SPAWN_GAP)) for i in range(count)]
+    def at_exit(self, x, y):
+        return abs(x - self.door_x) < 50 and abs(y - self.door_y) < 10
 
-    def spawn_surface(self, x, enemy_w):
-        """x 위치에서 적을 세울 면. 높은 곳(블록/발판)이 있으면 절반 확률로 거기에"""
-        cands = [s for s in self.terrain.surfaces(enemy_w + 40) if s[0] + enemy_w / 2 <= x <= s[1] - enemy_w / 2]
-        if not cands:                     # x 근처에 넓은 면이 없으면 가장 가까운 면
-            cands = [min(self.terrain.surfaces(enemy_w + 40), key=lambda s: min(abs(s[0] - x), abs(s[1] - x)))]
-        high = [s for s in cands if s[2] > self.floor_y]
-        if high and random.random() < 0.5:
-            return random.choice(high)
-        low = [s for s in cands if s[2] == min(c[2] for c in cands)]
-        return random.choice(low)
+    def pick_spawns(self, count, enemy_w):
+        """적을 세울 (x, 면) 을 count 개: 고정된 면(땅·발판) 중 입구 칸을 빼고 길이에 비례해 고른다"""
+        safe_x, safe_y = level.CHUNK_W, level.CHUNK_H
+        surfs = []
+        for x1, x2, y in self.terrain.surfaces(enemy_w + 40):
+            if y < safe_y and x1 < safe_x:              # 입구 칸 (왼쪽 아래)
+                x1 = max(x1, safe_x)
+            if x2 - x1 >= enemy_w + 40:
+                surfs.append((x1, x2, y))
+        out = []
+        for _ in range(count):
+            if not surfs:
+                break
+            s = random.choices(surfs, weights=[b - a for a, b, _ in surfs])[0]
+            out.append((random.uniform(s[0] + enemy_w / 2, s[1] - enemy_w / 2), s))
+        return out
 
     def update(self):
-        pass
+        import game_framework
+        self.terrain.update(game_framework.frame_time)
 
     def draw(self):
         d = self.data
@@ -159,7 +177,6 @@ class Room:
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
             self.draw_mid()
-        self.draw_ground(camera.x - 20, camera.x + W + 20, self.floor_y, origin=0)   # 바닥 (보이는 부분만)
         self.draw_terrain()
         self.draw_door()
 
@@ -168,45 +185,50 @@ class Room:
         w, h = int(img.w * FAR_SCALE), int(img.h * FAR_SCALE)
         amb = self.ambient
         shift = ambient.even(camera.x * FAR_PARALLAX)     # 짝수 px 로 맞춰 2px 도트 격자 유지
+        lift = ambient.even(camera.y * FAR_PARALLAX_Y)    # 위로 올라가면 배경은 아주 조금만 내려간다
         x = -(shift % w)
         while x < W:
-            amb.draw_tile(img, x, w, h)             # 아래쪽을 화면 바닥에 맞춤 (아랫부분은 바닥이 덮음)
-            amb.draw_sprites(x)                     # 반짝이는 별, 반딧불 (먼 배경에 붙어서 함께 흘러감)
+            amb.draw_tile(img, x, w, h, -lift)
+            amb.draw_sprites(x, -lift)              # 반짝이는 별, 반딧불 (먼 배경에 붙어서 함께 흘러감)
             x += w
 
     def draw_mid(self):
         shift = camera.x * MID_PARALLAX
+        lift = camera.y * MID_PARALLAX_Y
         for name, mx, my in self.mids:
             img = bg_image(name)
             w, h = int(img.w * MID_SCALE), int(img.h * MID_SCALE)
             sx = ambient.even(mx - shift - w / 2)
-            if sx + w < 0 or sx > W:
+            sy = ambient.even(my - lift)
+            if sx + w < 0 or sx > W or sy > H or sy + h < 0:
                 continue
             img.opacify(MID_OPACITY)
-            img.draw_to_origin(sx, my, w, h)
+            img.draw_to_origin(sx, sy, w, h)
             img.opacify(1.0)
 
-    # ---------- 지형 타일 ----------
-    def draw_ground(self, x1, x2, top, origin):
-        """[x1, x2) 구간을 바닥(0)부터 top 까지 지면 타일로 채운다.
-        지면 기둥 이미지의 위쪽(윗면 포함)부터 top 높이만큼 잘라 그리고, 가로로 반복한다.
-        origin: 무늬가 시작하는 x (바닥은 0, 블록은 블록 왼쪽 끝)"""
+    # ---------- 지형 (1단계: 임시 그림. 3단계에서 방 테마 사물 그림으로 바꾼다) ----------
+    def draw_solid(self, x1, y1, x2, y2):
+        """땅 칸: 지면 타일의 윗부분(윗면 포함)을 칸 높이만큼 잘라 가로로 반복"""
         img = tile_image(self.data['bg'] + '_ground')
         tw, th = img.w, img.h
-        h = int(min(top, th))
         o, oy = camera.offset, camera.offset_y
-        x = origin + ((x1 - origin) // tw) * tw
+        h = int(min(y2 - y1, th))
+        x = x1 - (x1 % tw)
         while x < x2:
             a, b = max(x, x1), min(x + tw, x2)
             if b > a:
-                img.clip_draw_to_origin(int(a - x), th - h, int(b - a), h, int(a - o), int(top - h - oy))
+                img.clip_draw_to_origin(int(a - x), th - h, int(b - a), h, int(a - o), int(y2 - h - oy))
             x += tw
+        if y2 - y1 > th:                                  # 타일보다 긴 벽: 아래는 어둡게 채움
+            fill_rect(x1, y1, x2, y2 - th, d_color(self.data['block'], 0.6))
 
-    def draw_platform(self, x1, x2, y):
+    def draw_platform(self, x1, x2, y, alpha=1.0, dx=0):
         bg = self.data['bg']
         l, m, r = tile_image(bg + '_plat_l'), tile_image(bg + '_plat_m'), tile_image(bg + '_plat_r')
-        o, oy = camera.offset, camera.offset_y
+        o, oy = camera.offset - dx, camera.offset_y
         top = int(y - l.h - oy)                       # 이미지 윗면 = 발판 윗면(y)
+        for img in (l, m, r):
+            img.opacify(alpha)
         l.draw_to_origin(int(x1 - o), top)
         r.draw_to_origin(int(x2 - r.w - o), top)
         x, end = x1 + l.w, x2 - r.w
@@ -214,26 +236,51 @@ class Room:
             w = int(min(m.w, end - x))
             m.clip_draw_to_origin(0, 0, w, m.h, int(x - o), top)
             x += m.w
+        for img in (l, m, r):
+            img.opacify(1.0)
+
+    def draw_bouncer(self, x1, x2, y):
+        """튕김 발판 (임시 그림): 통통한 베개 모양"""
+        squish = 2 if int(get_time() * 3) % 2 else 0
+        fill_rect(x1 + 2, y - 26, x2 - 2, y - 2 - squish, (255, 170, 205))
+        fill_rect(x1 + 6, y - 2 - squish, x2 - 6, y + 4 - squish, (255, 215, 235))
+        fill_rect(x1 + 2, y - 28, x2 - 2, y - 26, (120, 60, 100))
 
     def draw_terrain(self):
-        for x1, x2, top in self.terrain.blocks:
-            if not camera.visible(x1, x2):
-                continue
-            self.draw_ground(x1, x2, top, origin=x1)
-            fill_rect(x1, 0, x1 + 2, top, (20, 15, 30), 140)       # 옆면 테두리로 바닥과 구분
-            fill_rect(x2 - 2, 0, x2, top, (20, 15, 30), 140)
-        for x1, x2, y in self.terrain.platforms:
-            if camera.visible(x1, x2):
+        t = self.terrain
+        for x1, y1, x2, y2 in t.solids:
+            if camera.visible(x1, x2, bottom=y1, top=y2):
+                self.draw_solid(x1, y1, x2, y2)
+        for x1, x2, y in t.platforms:
+            if camera.visible(x1, x2, bottom=y - 40, top=y):
                 self.draw_platform(x1, x2, y)
+        for c in t.crumbles:
+            if not camera.visible(c.x1, c.x2, bottom=c.y - 40, top=c.y):
+                continue
+            if c.solid:
+                shake = (2 if int(c.timer * 40) % 2 else -2) if c.shaking else 0
+                self.draw_platform(c.x1, c.x2, c.y, 0.75, shake)
+            else:                                           # 사라진 동안: 다시 생길 자리만 희미하게
+                self.draw_platform(c.x1, c.x2, c.y, 0.15)
+        for m in t.movers:
+            if camera.visible(m.x1, m.x2, bottom=m.y - 40, top=m.y):
+                self.draw_platform(m.x1, m.x2, m.y)
+        for x1, x2, y in t.bouncers:
+            if camera.visible(x1, x2, bottom=y - 40, top=y):
+                self.draw_bouncer(x1, x2, y)
 
     def draw_door(self):
-        fy = self.floor_y
+        fy = self.door_y
         state = 'sealed' if self.sealed else 'open' if self.exit_open else 'closed'
         img = tile_image('door_' + state)
         img.draw_to_origin(int(self.door_x - img.w / 2 - camera.offset), int(fy - 2 - camera.offset_y))
         if self.exit_open:
             bob = math.sin(get_time() * 5) * 4
             draw_text('→', self.door_x, fy + img.h + 24 + bob, 28, (255, 250, 210), 'center')
+
+
+def d_color(c, k):
+    return tuple(int(v * k) for v in c)
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------

@@ -1,127 +1,177 @@
-# 지형: 바닥 + 블록(옆이 막힘, 위에 설 수 있음) + 한 방향 발판(아래에서 통과, ↓+점프로 내려감)
-# 모든 y 는 '윗면' 높이. 오브젝트의 y 는 발 위치.
-import random
+# 지형: 바닥 + 단단한 칸(벽·천장·땅, 사방이 막힘) + 한 방향 발판(아래에서 통과, ↓+점프로 내려감)
+#       + 장치: 튕겨 올리는 발판, 밟으면 꺼지는 발판, 움직이는 발판 (2026-12-01 맵 개편)
+# 모든 y 는 아래가 0 인 월드 좌표. 오브젝트의 y 는 발 위치. 발판의 y 는 윗면.
+import config
 
 PLATFORM_THICK = 14
+BOUNCE_SPEED = 1560          # 튕김 발판: 최고 높이 = v²/(2g) ≈ 470px (보통 점프의 약 2배)
+CRUMBLE_DELAY = 0.5          # 밟고 이만큼 뒤 사라짐 (그동안 흔들림)
+CRUMBLE_RESPAWN = 3.0        # 사라지고 이만큼 뒤 다시 생김
+
+
+class Crumble:
+    """밟으면 꺼지는 발판"""
+    def __init__(self, x1, x2, y):
+        self.x1, self.x2, self.y = x1, x2, y
+        self.timer = 0.0             # 밟힌 뒤 지난 시간 (0 = 안 밟힘)
+        self.gone = 0.0              # 사라진 뒤 남은 시간
+
+    @property
+    def solid(self):
+        return self.gone <= 0
+
+    @property
+    def shaking(self):
+        return self.timer > 0
+
+    def step_on(self):
+        if self.solid and self.timer <= 0:
+            self.timer = 1e-6
+
+    def update(self, dt):
+        if self.gone > 0:
+            self.gone = max(0.0, self.gone - dt)
+        elif self.timer > 0:
+            self.timer += dt
+            if self.timer >= CRUMBLE_DELAY:
+                self.timer, self.gone = 0.0, CRUMBLE_RESPAWN
+
+
+class Mover:
+    """움직이는 발판: a 에서 b 까지 (가로 또는 세로) 왕복. 위에 탄 것은 같이 움직인다"""
+    SPEED = 90
+
+    def __init__(self, x1, x2, y, axis, lo, hi):
+        self.w = x2 - x1
+        self.x1, self.y = x1, y
+        self.axis, self.lo, self.hi = axis, lo, hi      # 가로: x1 의 범위, 세로: y 의 범위
+        self.dir = 1
+        self.dx = self.dy = 0.0
+
+    @property
+    def x2(self):
+        return self.x1 + self.w
+
+    def update(self, dt):
+        step = self.SPEED * dt * self.dir
+        if self.axis == 'h':
+            nx = max(self.lo, min(self.hi, self.x1 + step))
+            self.dx, self.dy = nx - self.x1, 0.0
+            self.x1 = nx
+            if nx in (self.lo, self.hi):
+                self.dir = -self.dir
+        else:
+            ny = max(self.lo, min(self.hi, self.y + step))
+            self.dx, self.dy = 0.0, ny - self.y
+            self.y = ny
+            if ny in (self.lo, self.hi):
+                self.dir = -self.dir
 
 
 class Terrain:
-    def __init__(self, width, floor_y, blocks=(), platforms=()):
+    def __init__(self, width, floor_y, blocks=(), platforms=(), height=None):
         self.width = width
-        self.floor_y = floor_y
-        self.blocks = list(blocks)          # (x1, x2, top)  바닥에서 top 까지 꽉 찬 블록
-        self.platforms = list(platforms)    # (x1, x2, y)    한 방향 발판
+        self.height = height or config.SCREEN_H
+        self.floor_y = floor_y               # 맨 아래 바닥 윗면 (그 아래는 늘 땅)
+        self.solids = [(x1, 0, x2, top) for x1, x2, top in blocks]   # (x1, y1, x2, y2) 사방이 막힌 칸
+        self.platforms = list(platforms)     # (x1, x2, y) 한 방향 발판
+        self.bouncers = []                   # (x1, x2, y) 튕김 발판 (윗면)
+        self.crumbles = []                   # Crumble
+        self.movers = []                     # Mover
+        self.last = None                     # 마지막으로 착지한 면의 종류: None / 'bounce' / Crumble / Mover
+
+    # ---------- 예전 코드와의 호환: 바닥에서 솟은 블록 ----------
+    @property
+    def blocks(self):
+        return [(x1, x2, y2) for x1, y1, x2, y2 in self.solids if y1 <= self.floor_y]
+
+    # ---------- 갱신 ----------
+    def update(self, dt):
+        for c in self.crumbles:
+            c.update(dt)
+        for m in self.movers:
+            m.update(dt)
 
     # ---------- 질의 ----------
-    def ground_top(self, x1, x2):
-        """[x1, x2] 아래의 가장 높은 단단한 면 (바닥/블록, 발판 제외)"""
+    def _tops(self, platforms=True):
+        """밟을 수 있는 윗면들: (x1, x2, top, 종류)"""
+        out = [(0, self.width, self.floor_y, None)]
+        out += [(x1, x2, y2, None) for x1, y1, x2, y2 in self.solids]
+        out += [(x1, x2, y, 'bounce') for x1, x2, y in self.bouncers]
+        if platforms:
+            out += [(x1, x2, y, None) for x1, x2, y in self.platforms]
+            out += [(c.x1, c.x2, c.y, c) for c in self.crumbles if c.solid]
+            out += [(m.x1, m.x2, m.y, m) for m in self.movers]
+        return out
+
+    def ground_top(self, x1, x2, below=None):
+        """[x1, x2] 아래의 가장 높은 단단한 면 (바닥/칸 윗면, 발판 제외). below: 이 높이 이하만"""
         top = self.floor_y
-        for bx1, bx2, bt in self.blocks:
-            if x2 > bx1 and x1 < bx2:
-                top = max(top, bt)
+        for sx1, sy1, sx2, sy2 in self.solids:
+            if x2 > sx1 and x1 < sx2 and (below is None or sy2 <= below + 0.5):
+                top = max(top, sy2)
         return top
 
     def land(self, x1, x2, old_y, new_y, platforms=True):
-        """old_y -> new_y 로 내려가는 동안 밟게 되는 가장 높은 면. 없으면 None"""
+        """old_y -> new_y 로 내려가는 동안 밟게 되는 가장 높은 면. 없으면 None. 밟은 면 종류는 self.last"""
         if new_y > old_y:
             return None
+        best, kind = None, None
+        for tx1, tx2, top, k in self._tops(platforms):
+            # 움직이는 발판은 이번 프레임에 올라간 만큼(dy) 여유를 준다
+            slack = max(0.0, k.dy) if isinstance(k, Mover) else 0.0
+            if x2 > tx1 and x1 < tx2 and new_y <= top <= old_y + 0.5 + slack:
+                if best is None or top > best:
+                    best, kind = top, k
+        self.last = kind
+        return best
+
+    def ceiling(self, x1, x2, old_head, new_head):
+        """머리가 old_head -> new_head 로 올라가는 동안 부딪히는 천장(칸 아랫면). 없으면 None"""
         best = None
-        tops = [(self.floor_y, True)]
-        tops += [(bt, x2 > bx1 and x1 < bx2) for bx1, bx2, bt in self.blocks]
-        if platforms:
-            tops += [(py, x2 > px1 and x1 < px2) for px1, px2, py in self.platforms]
-        for top, overlap in tops:
-            if overlap and new_y <= top <= old_y + 0.5:
-                best = top if best is None else max(best, top)
+        for sx1, sy1, sx2, sy2 in self.solids:
+            if x2 > sx1 and x1 < sx2 and old_head - 0.5 <= sy1 <= new_head:
+                best = sy1 if best is None else min(best, sy1)
+        if new_head > self.height:
+            best = self.height if best is None else min(best, self.height)
         return best
 
     def on_platform(self, x1, x2, y):
-        return any(abs(y - py) < 0.5 and x2 > px1 and x1 < px2 for px1, px2, py in self.platforms)
+        """한 방향 발판(일반·꺼짐·움직임) 위에 서 있나 (↓+점프로 내려갈 수 있나)"""
+        for tx1, tx2, top, k in self._tops():
+            if abs(y - top) < 0.5 and x2 > tx1 and x1 < tx2:
+                if k is None and any(abs(y - sy2) < 0.5 and x2 > sx1 and x1 < sx2
+                                     for sx1, sy1, sx2, sy2 in self.solids):
+                    continue
+                if abs(y - self.floor_y) < 0.5 and k is None:
+                    continue
+                if k == 'bounce':
+                    continue
+                return True
+        return False
 
-    def move_x(self, x, dx, hw, y):
-        """블록 옆면과 맵 끝에 막히는 가로 이동"""
+    def move_x(self, x, dx, hw, y, h=None):
+        """칸 옆면(벽)과 맵 끝에 막히는 가로 이동. h: 몸 높이 (발 y ~ y+h 가 겹치는 칸만 막는다)"""
+        h = config.PLAYER_H if h is None else h
         nx = x + dx
-        for bx1, bx2, bt in self.blocks:
-            if y >= bt - 0.5:               # 블록 위(또는 더 높이)에 있으면 막히지 않음
+        for sx1, sy1, sx2, sy2 in self.solids:
+            if y >= sy2 - 0.5 or y + h <= sy1 + 0.5:        # 칸보다 위에 있거나 아래를 지나감
                 continue
-            if dx > 0 and x + hw <= bx1 + 0.5 < nx + hw:
-                nx = bx1 - hw
-            elif dx < 0 and x - hw >= bx2 - 0.5 > nx - hw:
-                nx = bx2 + hw
+            if dx > 0 and x + hw <= sx1 + 0.5 < nx + hw:
+                nx = sx1 - hw
+            elif dx < 0 and x - hw >= sx2 - 0.5 > nx - hw:
+                nx = sx2 + hw
         return max(hw, min(self.width - hw, nx))
 
     def surfaces(self, min_w=0):
-        """적을 세울 수 있는 면 목록 (x1, x2, y): 바닥 구간, 블록 윗면, 발판"""
-        segs = [(0, self.width)]
-        for bx1, bx2, _ in self.blocks:      # 바닥에서 블록 자리 빼기
-            nxt = []
-            for s1, s2 in segs:
-                if bx2 <= s1 or bx1 >= s2:
-                    nxt.append((s1, s2))
-                    continue
-                if bx1 > s1:
-                    nxt.append((s1, bx1))
-                if bx2 < s2:
-                    nxt.append((bx2, s2))
-            segs = nxt
-        out = [(s1, s2, self.floor_y) for s1, s2 in segs]
-        out +=[(bx1, bx2, bt) for bx1, bx2, bt in self.blocks]
-        out += [(px1, px2, py) for px1, px2, py in self.platforms]
+        """적을 세울 수 있는 고정된 면 목록 (x1, x2, y): 바닥 구간, 칸 윗면, 발판 (움직이거나 꺼지는 발판 제외)"""
+        out = []
+        for x1, x2, top, k in self._tops():
+            if k is not None:
+                continue
+            segs = [(x1, x2)]
+            for sx1, sy1, sx2, sy2 in self.solids:         # 바로 위가 칸으로 막힌 부분은 뺀다
+                if sy1 < top + 40 and sy2 > top + 0.5:
+                    segs = [p for a, b in segs for p in ((a, min(b, sx1)), (max(a, sx2), b)) if p[1] - p[0] > 0]
+            out += [(a, b, top) for a, b in segs]
         return [s for s in out if s[1] - s[0] >= min_w]
-
-
-HEIGHT_SCALE = 1.3          # 주인공(약 124px)·점프(약 235px)에 맞춘 지형 높이 배율. 가장 높은 발판 약 300px
-
-
-def generate(width, floor_y, seed):
-    """방 지형 생성 (seed 가 같으면 같은 모양). 점프 높이 약 170px 기준으로 오를 수 있게 배치."""
-    rnd = random.Random(seed)
-    blocks, plats = [], []
-    x = 600
-    end = width - 450                        # 출구 앞은 평지
-    while True:
-        kind = rnd.choice(['flat', 'block', 'steps', 'plats', 'plats', 'tower'])
-        if kind == 'flat':
-            x += rnd.randint(200, 380)
-        elif kind == 'block':
-            w, h = rnd.randint(220, 400), round(rnd.choice([60, 80, 100]) * HEIGHT_SCALE)
-            if x + w > end:
-                break
-            blocks.append((x, x + w, floor_y + h))
-            if rnd.random() < 0.5:           # 블록 위 발판
-                pw = rnd.randint(160, 220)
-                px = x + rnd.randint(0, max(0, w - pw))
-                plats.append((px, px + pw, floor_y + h + round(130 * HEIGHT_SCALE)))
-            x += w + rnd.randint(220, 360)
-        elif kind == 'steps':                # 계단: 70 -> 140 -> 70
-            w1, w2, w3 = 150, rnd.randint(200, 300), 150
-            if x + w1 + w2 + w3 > end:
-                break
-            lo, hi = round(70 * HEIGHT_SCALE), round(140 * HEIGHT_SCALE)
-            blocks.append((x, x + w1, floor_y + lo))
-            blocks.append((x + w1, x + w1 + w2, floor_y + hi))
-            blocks.append((x + w1 + w2, x + w1 + w2 + w3, floor_y + lo))
-            x += w1 + w2 + w3 + rnd.randint(220, 360)
-        elif kind == 'plats':                # 계단식 발판 2~3개
-            n = rnd.randint(2, 3)
-            px, total = x, 0
-            for i in range(n):
-                pw = rnd.randint(180, 260)
-                h = 120 if i % 2 == 0 else 240
-                if px + pw > end:
-                    break
-                plats.append((px, px + pw, floor_y + round(h * HEIGHT_SCALE)))
-                step = pw + rnd.randint(40, 120)
-                px += step
-                total += step
-            x += total + rnd.randint(200, 320)
-        elif kind == 'tower':                # 낮은 발판 -> 높은 발판 (보스가 떠 있는 높이보다 낮게)
-            pw = rnd.randint(200, 260)
-            if x + 150 + pw > end:
-                break
-            plats.append((x, x + pw, floor_y + round(115 * HEIGHT_SCALE)))
-            plats.append((x + 150, x + 150 + pw, floor_y + round(230 * HEIGHT_SCALE)))
-            x += pw + 450
-        if x >= end:
-            break
-    return Terrain(width, floor_y, blocks, plats)

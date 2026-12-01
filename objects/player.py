@@ -203,6 +203,8 @@ class Player:
         self.jump_buffer = 0.0
         self.drop_timer = 0.0
         self.down_held = False
+        self.bounced = False            # 튕김 발판으로 뜬 중: 점프 키를 떼도 낮아지지 않는다
+        self.riding = None              # 타고 있는 움직이는 발판 (objects.terrain.Mover)
         self.dir = 0
         self.face_dir = 1
         self.pressed = set()
@@ -259,7 +261,7 @@ class Player:
         if event.key in (SDLK_UP, SDLK_c):
             if down:
                 self.jump_buffer = config.JUMP_BUFFER
-            elif self.vy > 0:               # 일찍 떼면 낮은 점프
+            elif self.vy > 0 and not self.bounced:      # 일찍 떼면 낮은 점프
                 self.vy *= config.JUMP_CUT
             return
         if self.combat and down and event.key in (SDLK_a, SDLK_s):
@@ -332,7 +334,7 @@ class Player:
     # ---------- 루프 ----------
     def move(self, dx):
         if self.terrain is not None:
-            nx = self.terrain.move_x(self.x, dx, config.PLAYER_W / 2, self.y)
+            nx = self.terrain.move_x(self.x, dx, config.PLAYER_W / 2, self.y, config.PLAYER_H)
         else:
             nx = self.x + dx
         self.x = max(self.min_x, min(self.max_x, nx))
@@ -365,17 +367,43 @@ class Player:
         self.coyote = 0.0
 
     def physics(self, dt):
+        from objects.terrain import BOUNCE_SPEED, Crumble, Mover
+        hw = config.PLAYER_W / 2
+        t = self.terrain
+        # 움직이는 발판을 타고 있으면 발판이 움직인 만큼 같이 (가로는 벽에 막힌다)
+        if self.riding is not None and t is not None:
+            m = self.riding
+            if self.on_ground and abs(self.y - (m.y - m.dy)) < 1.0 and self.x + hw > m.x1 and self.x - hw < m.x2:
+                self.move(m.dx)
+                self.y = m.y
+            else:
+                self.riding = None
         if self.sm.cur is Dash:             # 대시 중에는 공중에 뜬 채로 수평 이동
             self.vy = 0.0
             return
         self.vy = max(-config.MAX_FALL_SPEED, self.vy - config.GRAVITY * dt)
         new_y = self.y + self.vy * dt
-        hw = config.PLAYER_W / 2
         top = None
-        if self.terrain is not None:
-            top = self.terrain.land(self.x - hw, self.x + hw, self.y, new_y, platforms=self.drop_timer <= 0)
+        if t is not None and self.vy > 0:   # 머리 위 천장(땅 칸 아랫면)에 부딪힘
+            ceil = t.ceiling(self.x - hw + 4, self.x + hw - 4, self.y + config.PLAYER_H, new_y + config.PLAYER_H)
+            if ceil is not None:
+                new_y, self.vy = ceil - config.PLAYER_H, 0.0
+        if t is not None:
+            top = t.land(self.x - hw, self.x + hw, self.y, new_y, platforms=self.drop_timer <= 0)
         if top is not None:
+            kind = t.last
             self.y, self.vy = top, 0.0
+            self.riding = kind if isinstance(kind, Mover) else None
+            if kind == 'bounce':            # 튕김 발판: 높이 튕겨 오른다
+                self.vy = BOUNCE_SPEED
+                self.y = top + 0.5
+                self.on_ground = False
+                self.bounced = True
+                self.coyote = 0.0
+                return
+            if isinstance(kind, Crumble):
+                kind.step_on()
+            self.bounced = False
             self.on_ground = True
             self.coyote = config.COYOTE_TIME
         else:
