@@ -1,0 +1,44 @@
+{
+ "ref": "upload:cd57ca77-db87-483b-b3c3-221efc0f6567",
+ "wear0": [
+  "upload:a9148fac-7b6c-4d0e-b166-0d207f9ad114",
+  "upload:771f330d-7829-40cb-8e56-b23a81b26a12",
+  "upload:8e0541cd-feb1-46c2-8a81-73f2df747a6c",
+  "upload:d375ee2c-6372-4c98-b8d4-47bb922c4816",
+  "upload:083b0c0a-6cf5-40e3-b670-73a3154294a2",
+  "upload:c46e991d-9ae4-4fee-a8b1-6160972165d4",
+  "upload:6f489517-cdb0-415f-afef-45c1edfe2081"
+ ],
+ "wear1": [
+  "upload:71f7a9e4-0b22-4de2-b3bd-53bd55857c01",
+  "upload:305c8d0c-61b8-4c74-8f65-d0fca2c8ab20",
+  "upload:dfe2aec3-39e6-402b-96e2-d7fb1cf7fa43",
+  "upload:c2e75ee4-15ad-4801-b2b3-7448bad620ba",
+  "upload:2a1aa5e5-781f-4303-897e-e1f334eaa249",
+  "upload:e39f6e03-ffbc-443c-8d4c-ee332f58ce93",
+  "upload:a506c861-d7a3-4788-8f99-1d510e642170"
+ ],
+ "wear2": [
+  "upload:fd8f0272-7c44-4419-890c-2829900e602b",
+  "upload:fa5edc9e-22ea-49c4-82cd-dd73602a2fce",
+  "upload:5a08f102-3388-4c30-8c6c-ff274d3f63bb",
+  "upload:912ad81b-00b1-4135-b48c-8cff1636f6a5",
+  "upload:83eb10e2-fc56-49b0-8b09-2f37f5ab2146",
+  "upload:bdf57fc2-6a8e-4b84-bbe4-c6001b677fef",
+  "upload:66bdfd19-0dd5-408d-a3ac-6e53efc3d256"
+ ],
+ "wear3": [
+  "upload:0fc8e4ec-9b54-48d4-9271-d04da63c7d9f",
+  "upload:7cb842f3-2f31-44eb-8af4-f308c713398a",
+  "upload:29506445-8104-43e2-b256-edd00bff65cf",
+  "upload:ecf21c9b-183b-4530-8006-4c867d28c5f2",
+  "upload:4b8f90cb-d8ab-449c-8691-8921d9417caa",
+  "upload:e80a0f51-d7f9-4cd7-a3c0-8cd72251d7bb",
+  "upload:cff4214d-bf13-4db4-bc55-6401d8029e82"
+ ],
+ "wear4": [
+  "upload:9b888e95-082d-402e-b8a4-c1ca93d6588f",
+  "upload:007d2b41-0bbd-44b8-8ec3-5850e3fa525f",
+  "upload:4ba9f477-3e30-4af6-be27-a9dacc3fc6c9"
+ ]
+}

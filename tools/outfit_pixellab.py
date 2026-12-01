@@ -1,0 +1,197 @@
+"""장비 외형을 PixelLab transfer_outfit 으로 다시 그린다 (2026-12-02, 사용자: 장비 스프라이트를 PixelLab 으로).
+
+    python tools/outfit_pixellab.py prep <장비>    # 기준 그림 + 프레임 묶음 -> resource/concept/outfit_px/<장비>/ (batches.json)
+    (묶음마다 PixelLab transfer_outfit(frame_urls=묶음 프레임, reference_image_url=ref.png, 지시=묶음 지시)
+     결과를 <장비>/out_<묶음>_<번호>.png 로 저장)
+    python tools/outfit_pixellab.py build <장비>   # 결과 -> resource/player/parts_gen/<장비>.png (+ _cut, 베개는 _front)
+
+방식 (시험 결과, 2026-12-02):
+- 맨몸 프레임(85x85 도트 칸에서 80x80 으로 잘라 1 도트 = 1 px)을 장비를 입은 기준 그림 한 장과 함께 보낸다. 80 이하라 한 번에 7 프레임.
+- PixelLab 은 장비와 상관없는 머리 도트도 3~15% 바꾼다 -> 맨몸과 달라진 도트 중 '기준 장비 팔레트에 가까운 색'만 장비 레이어로.
+  맨몸은 늘 같은 그림이라 장비끼리 어떻게 조합해도 깨지지 않는다.
+- 베개: 몸과 겹치는 부분은 _front (잠옷 위에), 나머지는 몸 뒤. 동작마다 지시가 달라 묶음을 동작별로 나눈다
+  (들고 있기 / 공격 / 쓰러짐: 머리를 베개에 베고 잔다).
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+LAY = json.loads((ROOT / 'resource/player/player.json').read_text(encoding='utf-8'))
+BODY = ROOT / 'resource/player/parts_sg/body.png'
+GEN = ROOT / 'resource/player/parts_gen'
+WORK = ROOT / 'resource/concept/outfit_px'
+PH = (1, 0)                 # 시트 도트 격자 위상 (세로, 가로), 1 도트 = 2px
+CROP = (5, 2)               # 85x85 도트 칸 -> 80x80 (위 5줄, 왼쪽 2칸을 잘라냄: 그 자리엔 도트가 없다)
+N = 80
+BATCH = 7
+PAL_DIST, DIFF = 60, 24
+
+HOLD = ('Only add the {desc} from the reference. In every frame the pillow is tucked under the back arm, pressed against '
+        "the character's back and hip exactly like the reference: it always touches the body, never floats away from it "
+        'and never trails behind the legs. It moves together with the torso.')
+ATTACK = ('Only add the {desc} from the reference. In these attack frames the pillow is swung forward in the attacking hand '
+          'like a weapon, gripped by the visible hand.')
+DEAD = ('Only add the {desc} from the reference. The character is falling asleep: in the first frames he drops the pillow '
+        'in front of him, and in the lying frames his head rests on the pillow, which lies flat on the ground under and in '
+        'front of his face like sleeping on it.')
+WEAR = 'Only add the {desc} from the reference, following the pose in every frame (including lying down).'
+KEEP = (' Do not add any other clothes or items. Keep the head, hair, face, skin, arms, hands, underwear and feet exactly as '
+        'in each frame, same pixel positions and colors.')
+# 잠옷·모자: 팔·속옷은 옷이 덮으니 지키라고 하지 않는다 (줄무늬 잠옷 시험 문구)
+KEEP_WEAR = ' Keep the head, hair, face, skin, hands and feet exactly as in each frame, same pixel positions and colors.'
+DESC = {
+    'pj_stripe': 'light blue striped pajamas (long sleeve top and long pants)',
+    'pj_wool': 'fluffy cream wool pajamas',
+    'pj_peach': 'soft peach pajamas',
+    'pj_starry': 'navy starry-night pajamas with a small cape',
+    'hat_berry': 'red strawberry hat', 'hat_nightcap': 'long sleeping nightcap', 'hat_mint': 'mint green hat',
+    'hat_moon': 'crescent moon hat', 'hat_wool': 'wool hood hat',
+    'pillow_feather': 'small white feather pillow', 'pillow_buckwheat': 'buckwheat pillow', 'pillow_cloud': 'cloud pillow',
+    'pillow_monster': 'monster pillow', 'pillow_nightmare': 'nightmare pillow',
+}
+
+
+def frames():
+    return [(st, k) for st in LAY['states'] for k in range(len(LAY['states'][st]['cells']))]
+
+
+def sheet_cell(a, st, k):
+    """시트(2px) -> 85x85 도트 칸 -> 80x80"""
+    x, y, w, h = LAY['states'][st]['cells'][k]
+    c = a[y + PH[0]:y + h, x + PH[1]:x + w][::2, ::2][:85, :85]
+    return c[CROP[0]:CROP[0] + N, CROP[1]:CROP[1] + N].copy()
+
+
+def put_cell(sheet, dots, st, k):
+    """80x80 도트를 시트의 칸 자리에 2px 블록으로 되돌린다"""
+    x, y, w, h = LAY['states'][st]['cells'][k]
+    big = np.repeat(np.repeat(dots, 2, 0), 2, 1)
+    y0, x0 = y + PH[0] + CROP[0] * 2, x + PH[1] + CROP[1] * 2
+    hh, ww = min(big.shape[0], sheet.shape[0] - y0), min(big.shape[1], sheet.shape[1] - x0)
+    region = sheet[y0:y0 + hh, x0:x0 + ww]
+    m = big[:hh, :ww, 3] > 0
+    region[m] = big[:hh, :ww][m]
+
+
+def load(p):
+    return np.asarray(Image.open(p).convert('RGBA'))
+
+
+def batches(item):
+    """(이름, 지시, [(동작, 번호)])"""
+    desc = DESC.get(item, item.replace('_', ' '))
+    fs = frames()
+    if item.startswith('pillow_'):
+        groups = [('hold', HOLD, [f for f in fs if f[0] not in ('attack', 'dead')]),
+                  ('attack', ATTACK, [f for f in fs if f[0] == 'attack']),
+                  ('dead', DEAD, [f for f in fs if f[0] == 'dead'])]
+    else:
+        groups = [('wear', WEAR, fs)]
+    out = []
+    for name, text, fr in groups:
+        for b in range(0, len(fr), BATCH):
+            keep = KEEP if item.startswith('pillow_') else KEEP_WEAR
+            out.append({'name': f'{name}{b // BATCH}', 'text': text.format(desc=desc) + keep, 'frames': fr[b:b + BATCH]})
+    return out
+
+
+def prep(item):
+    d = WORK / item
+    d.mkdir(parents=True, exist_ok=True)
+    body = load(BODY)
+    # 기준 그림: 지금 장비 그림(parts_gen)을 맨몸 대기 0 에 게임처럼 입힌 것
+    b = sheet_cell(body, 'idle', 0)
+    c = sheet_cell(load(GEN / f'{item}_cut.png'), 'idle', 0) if (GEN / f'{item}_cut.png').exists() else None
+    if (d / 'orig_cut.png').exists():
+        c = sheet_cell(load(d / 'orig_cut.png'), 'idle', 0)
+    if c is not None:
+        b[c[..., 3] > 0] = 0
+    import shutil
+    for suf in ('', '_cut', '_front'):                   # 지금(Codex) 장비 그림은 처음 한 번만 보관해 둔다
+        src, dst = GEN / f'{item}{suf}.png', d / f'orig{suf}.png'
+        if src.exists() and not dst.exists():
+            shutil.copy(src, dst)
+    it = Image.fromarray(sheet_cell(load(d / 'orig.png'), 'idle', 0))
+    it.save(d / 'ref_item.png')                          # 장비 팔레트 (build 가 장비 색을 가려낼 때)
+    if item.startswith('pillow_'):
+        ref = it.copy()
+        ref.alpha_composite(Image.fromarray(b))
+    else:
+        ref = Image.fromarray(b)
+        ref.alpha_composite(it)
+    ref.save(d / 'ref.png')
+    bs = batches(item)
+    for bt in bs:
+        for i, (st, k) in enumerate(bt['frames']):
+            Image.fromarray(sheet_cell(body, st, k)).save(d / f"in_{bt['name']}_{i}.png")
+    (d / 'batches.json').write_text(json.dumps(bs, indent=1, ensure_ascii=False), encoding='utf-8')
+    print(item, '묶음', [(bt['name'], len(bt['frames'])) for bt in bs])
+
+
+def build(item):
+    d = WORK / item
+    bs = json.loads((d / 'batches.json').read_text(encoding='utf-8'))
+    body = load(BODY)
+    ref = load(d / 'ref_item.png')
+    pal = np.unique(ref[ref[..., 3] > 0][:, :3], axis=0).astype(int)
+    H, W = body.shape[:2]
+    layer = np.zeros((H, W, 4), np.uint8)
+    front = np.zeros((H, W, 4), np.uint8)
+    cutl = np.zeros((H, W, 4), np.uint8)
+    pillow = item.startswith('pillow_')
+    report = []
+    for bt in bs:
+        for i, (st, k) in enumerate(bt['frames']):
+            p = d / f"out_{bt['name']}_{i}.png"
+            if not p.exists():
+                report.append((st, k, '없음'))
+                continue
+            o = load(p).astype(int)
+            b = sheet_cell(body, st, k).astype(int)
+            oa, ba = o[..., 3] > 0, b[..., 3] > 0
+            cand = oa & ((np.abs(o[..., :3] - b[..., :3]).sum(-1) > DIFF) | ~ba)
+            dist = np.full(oa.shape, 999)
+            idx = np.nonzero(cand)
+            if len(idx[0]):
+                dist[idx] = np.abs(o[idx][:, :3][:, None, :] - pal[None]).sum(-1).min(1)
+            m = cand & (dist <= PAL_DIST)
+            o8 = o.astype(np.uint8)
+            if pillow:                                       # 몸 밖은 몸 뒤, 몸과 겹치는 부분은 앞(잠옷 위)
+                back_d = np.zeros_like(o8)
+                back_d[m & ~ba] = o8[m & ~ba]
+                front_d = np.zeros_like(o8)
+                front_d[m & ba] = o8[m & ba]
+                put_cell(layer, back_d, st, k)
+                put_cell(front, front_d, st, k)
+            else:
+                lay_d = np.zeros_like(o8)
+                lay_d[m] = o8[m]
+                put_cell(layer, lay_d, st, k)
+                # 가릴 맨몸: 장비가 덮은 자리 + 장비 둘레(2 도트)에서 결과에 없는 맨몸 도트 (모자 밑 머리카락 등)
+                near = m.copy()
+                for dy in (-2, -1, 0, 1, 2):
+                    for dx in (-2, -1, 0, 1, 2):
+                        near |= np.roll(np.roll(m, dy, 0), dx, 1)
+                cm = (m & ba) | (ba & ~oa & near)
+                cut_d = np.zeros_like(o8)
+                cut_d[cm] = 255
+                put_cell(cutl, cut_d, st, k)
+            report.append((st, k, int(m.sum())))
+    GEN.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(layer).save(GEN / f'{item}.png')
+    if pillow:
+        Image.fromarray(front).save(GEN / f'{item}_front.png')
+        cp = GEN / f'{item}_cut.png'
+        if cp.exists():
+            cp.unlink()                                      # 베개는 맨몸을 지우지 않는다
+    else:
+        Image.fromarray(cutl).save(GEN / f'{item}_cut.png')
+    print(item, '프레임별 장비 도트', report)
+
+
+if __name__ == '__main__':
+    {'prep': prep, 'build': build}[sys.argv[1]](sys.argv[2])
