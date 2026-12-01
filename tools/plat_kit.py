@@ -38,12 +38,16 @@ TILE_D = 20                     # 땅 타일 한 칸 (도트)
 THEMES = {
     'cloud': {
         'room': 'a dreamy sky garden of floating islands above a sea of clouds',
-        'ground': 'a big solid chunk of floating sky island seen from the side: grassy top edge with tiny flowers, '
-                  'lavender-brown earth and grey-lilac rock inside, rounded rocky bottom edge, like the islands in the '
-                  'background',
+        'ground': 'a ground tile set of floating sky island earth with BIG CHUNKY shapes sized for a game character '
+                  'about 60 pixels tall: a thick bright green grass top band 5 pixels deep with a few big grass tufts '
+                  'hanging over the edge, then mostly PLAIN warm lavender-brown earth with only one or two big rounded '
+                  'grey-lilac stones (each about 8x6 pixels) per tile, a dark plum outline, at most 4 colours for the '
+                  'earth, no tiny speckles, no small repeated pattern',
         'strip': 'a thin floating grassy island ledge exactly one tile thick: grass on top, a little earth below',
-        'plat': 'a chunky floating sky-island ledge like the floating islands in the background: soft green grass with a '
-                'few tiny flowers on a flat walkable top, lumpy lavender-brown earth and rock hanging underneath',
+        'plat': 'a thick floating sky-island ledge with BIG CHUNKY shapes sized for a game character about 60 pixels '
+                'tall: a bright green grass top band 5 pixels deep with a few big tufts, plain warm lavender-brown earth '
+                'underneath with one big rounded grey-lilac stone, a rounded lumpy bottom, dark plum outline, at most 4 '
+                'colours for the earth, no tiny flowers, no small details',
         'mover': 'a small floating island chunk: flat grassy top, a rocky rounded underside',
         'crumble': 'a fluffy white cotton-candy cloud puff, flat soft top, looks fragile',
         'bounce': 'a plump bouncy pastel pink-and-white cloud pillow, puffy top',

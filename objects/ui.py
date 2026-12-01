@@ -284,14 +284,14 @@ class HUD:
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
 
     def draw_minimap(self, *_):
-        """방 전체 지도 (오른쪽 아래): 땅, 출구 문, 적(빨강), 보스(크게), 주인공(하늘색), 지금 보이는 화면"""
+        """방 전체 지도 (오른쪽 위): 땅, 출구 문, 적(빨강), 보스(크게), 주인공(하늘색), 지금 보이는 화면"""
         room = getattr(self, 'room', None)
         if room is None or room.level is None:
             return
         t = room.terrain
         k = min(230 / t.width, 120 / t.height)
         w, h = t.width * k, t.height * k
-        x1, y1 = config.SCREEN_W - 28 - w, 72
+        x1, y1 = config.SCREEN_W - 28 - w, config.SCREEN_H - 104 - h       # 오른쪽 위 (방 이름 아래): 출구 문을 가리지 않게
         nine('info', x1 - 8, y1 - 8, x1 + w + 8, y1 + h + 8, 0.85)
         for sx1, sy1, sx2, sy2 in t.solids:
             fill_rect(x1 + sx1 * k, y1 + sy1 * k, x1 + max(sx2 * k, sx1 * k + 1), y1 + max(sy2 * k, sy1 * k + 1),

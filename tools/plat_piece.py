@@ -145,12 +145,38 @@ def remove_frame(dots, ox, oy, w, h, reach=2):
     거의 끝까지(90%) 이어진 어두운 직선을 지운다"""
     a = dots[..., 3] > 0
     dark = a & (dots[..., :3].astype(int).sum(-1) < 270)
+    # 액자 선은 조각 자리 끝에서 끝까지(85% 이상) 이어진 어두운 직선. 조각 자기 외곽선은 둥근 끝이라 그보다 짧다
     for c in list(range(ox - reach, ox + reach + 1)) + list(range(ox + w - 1 - reach, ox + w + reach)):
-        if 0 <= c < dots.shape[1] and dark[oy:oy + h, c].mean() >= 0.9:
-            dots[oy - reach:oy + h + reach, c] = 0
+        if 0 <= c < dots.shape[1] and dark[oy:oy + h, c].mean() >= 0.85:
+            dots[max(oy - reach, 0):oy + h + reach, c] = 0
     for r in list(range(oy - reach, oy + reach + 1)) + list(range(oy + h - 1 - reach, oy + h + reach)):
-        if 0 <= r < dots.shape[0] and dark[r, ox:ox + w].mean() >= 0.9:
-            dots[r, ox - reach:ox + w + reach] = 0
+        if 0 <= r < dots.shape[0] and dark[r, ox:ox + w].mean() >= 0.85:
+            dots[r, max(ox - reach, 0):ox + w + reach] = 0
+
+
+def remove_specks(dots):
+    """배경 초록이 번져 묻은 점: 주변(8칸)에 칠해진 칸이 2개 이하인 초록빛 칸을 지운다"""
+    a = dots[..., 3] > 0
+    r, g, b = (dots[..., i].astype(int) for i in range(3))
+    greenish = a & (g > r + 40) & (g > b + 40)
+    n = sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) - a
+    dots[greenish & (n <= 2)] = 0
+
+
+def ground_tiles(g):
+    """땅 3x3 타일 다듬기: 맨 위의 빈 줄·어두운 외곽선 줄을 빼고, 풀이 시작하는 줄이 칸 윗면(=캐릭터 발)에 오게
+    맨 윗줄 타일만 그만큼 아래에서 잘라 온다 (가운데·아래 줄 타일은 그대로)"""
+    g = g.copy()
+    a = g[..., 3] > 0
+    lum = g[..., :3].astype(int).sum(-1)
+    k = 0
+    while k < TILE_D // 2 and (a[k].mean() < 0.6 or ((lum[k] < 270) & a[k]).mean() >= 0.8):
+        k += 1                                     # 거의 빈 줄, 또는 거의 다 어두운 외곽선 줄
+    top = g[k:k + TILE_D]
+    if len(top) < TILE_D:
+        return g
+    g[:TILE_D] = top
+    return g
 
 
 def cut(theme):
@@ -168,10 +194,11 @@ def cut(theme):
         grid = k1.checker_grid(src, gw, gh, k2.is_bg)
         dots = k1.read_cells(src, gw, gh, k2.is_bg, grid)
         if name in FRAMED:
-            remove_frame(dots, ox, oy, w, h)
+            remove_frame(dots, ox, oy, w, h, reach=3)
+        remove_specks(dots)
         Image.fromarray(dots).save(d / f'piece_{name}_dots.png')
         if name == 'ground':                        # 땅 타일: 조각 자리 그대로 (3x3 칸 경계가 맞게)
-            im = Image.fromarray(dots[oy:oy + h, ox:ox + w])
+            im = Image.fromarray(ground_tiles(dots[oy:oy + h, ox:ox + w]))
         else:
             m = 3
             im = Image.fromarray(dots[max(oy - m, 0):oy + h + m, max(ox - m, 0):ox + w + m])

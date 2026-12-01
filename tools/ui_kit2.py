@@ -75,10 +75,13 @@ BG_KEYS = np.array([k1.GREEN, k1.GREEN2, AREA, AREA2], int)
 
 def is_bg(a):
     """틀에 쓴 초록 네 가지(체크무늬·조각 자리)와 거의 같은 색만 배경. 풀처럼 초록이 섞인 그림 색은 배경이 아니다"""
-    a = a[..., :3].astype(int)
-    d = np.abs(a[..., None, :] - BG_KEYS).sum(-1).min(-1)
+    a = a[..., :3].astype(np.int16)                         # 메모리를 아끼려고 색마다 따로 비교
+    d = None
+    for key in BG_KEYS:
+        dk = np.abs(a - key.astype(np.int16)).sum(-1)
+        d = dk if d is None else np.minimum(d, dk)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return (d < 70) | ((g > 190) & (r < 60) & (b < 60))      # 순수 초록 쪽으로 번진 것도 배경
+    return (d < 40) | ((g > 190) & (r < 60) & (b < 60))      # 순수 초록 쪽으로 번진 것도 배경 (풀색은 틀 연초록과 65~75 차이)
 
 
 def cut():
