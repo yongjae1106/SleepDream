@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Edit this pixel art character: keep the boy, his face, hair, pose, the green mint knit beanie with the\nlittle sprout on top, the white pillow, hands and feet exactly the same. Change ONLY his pajamas into MINT PAJAMAS that\nmatch the beanie: a soft pastel mint green button-up pajama shirt and long pajama pants, a darker mint green outline and\nshading (no black outline), a cream white collar, cream piping on the sleeve cuffs and pant cuffs, and small cream round\nbuttons. Plain fabric, no stripes, no busy pattern, no gold or yellow decorations, not flashy - cozy and simple.\nSame pixel art style, same pixel size, crisp pixels, no anti-aliasing, plain white background.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_set_test\\mint\\concept.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_set_test\\mint\\concept.png.raw.png",
+  "raw_bytes": 1170483,
+  "elapsed_seconds": 41.774,
+  "model": null,
+  "session_id": "01a23560-fb8b-7713-b5c3-dcf1147cff99",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_mint.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

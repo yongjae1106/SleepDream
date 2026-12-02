@@ -1,0 +1,13 @@
+Image 1 is a pixel art sprite sheet: six frames of a running animation of a sleepy chibi boy (messy brown hair,
+a yellow nightcap with a white pompom, light blue striped pajamas, a white pillow under his arm). It is drawn on a
+158x158 pixel grid where every pixel is one 8x8 square block; the empty background is a green
+checkerboard, one green square per pixel.
+
+Task: dress him in the MINT OUTFIT from image 2 in all six frames: replace the yellow nightcap and pompom with the mint
+green knit beanie with the small sprout on top, and replace the blue striped pajamas with the mint green pajamas (cream
+collar, cream cuff piping, cream buttons, plain fabric). The beanie and pajamas must look the same in every frame and
+follow each frame's pose exactly; the beanie sits on the head where the nightcap sat, hair under the brim stays visible.
+
+Everything else stays pixel-for-pixel identical: face, hair, hands, feet, the white pillow, pose and position of every
+frame. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the checkerboard,
+no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.
