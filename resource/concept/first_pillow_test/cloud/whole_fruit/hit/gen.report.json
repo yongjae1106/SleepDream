@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel art sprite sheet: 2 frames of a getting hit (recoil) animation of a sleepy chibi boy (messy\nbrown hair, a red strawberry cap with a green leaf crown, peach-pink pajamas with a white collar, a white pillow). It is drawn on a 126x126 pixel grid where every pixel is one\n10x10 square block; the empty background is a green checkerboard, one green square per pixel.\n\nTask: replace ONLY the white pillow with the pillow from image 2: a fluffy cloud pillow: a puffy cloud shape with round bumps, white and pale sky-blue shading, a blue outline. In every frame the new pillow takes\nthe white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;\nhands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 2\nframes.\n\nEverything else must stay pixel-for-pixel identical: cap, face, hair, pajamas, hands, feet, pose and position of every\nframe. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 10x10 block aligned with the\ncheckerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\cloud\\whole_fruit\\hit\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\cloud\\whole_fruit\\hit\\gen.png.raw.png",
+  "raw_bytes": 1701304,
+  "elapsed_seconds": 33.859,
+  "model": null,
+  "session_id": "01a23765-f9ce-7870-b5b2-ea27f35cfa22",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\cloud\\whole_fruit\\hit\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\cloud\\design.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
