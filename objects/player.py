@@ -503,4 +503,4 @@ class AttackBox:
         pass
 
     def draw(self):
-        pass                                    # 베기 이펙트는 FxSprite('effects/slash') 가 그린다
+        pass                                    # 휘두르기 이펙트는 FxSprite(config.COMBO[..]['fx']) 가 그린다

@@ -44,12 +44,12 @@ SLASH_FX_OFFSET = 30                       # 이펙트를 바라보는 방향으
 SLASH_FX_SCALE = 2                         # pixelfx 시트(1px 도트)를 게임 도트(2px)에 맞춰 2배로
 
 # 3단 콤보: 공격이 끝난 뒤 COMBO_WINDOW 초 안에 다시 공격하면 다음 단계, 아니면 1타로 돌아간다
-# fx: pixelfx 시트 (resource/effects, 만든 방법은 slash.recipe.json)
+# fx: pixelfx 시트 (resource/effects, 만든 방법은 pillow_swing.recipe.json — 공격 동작의 베개 궤적·타이밍에 맞춤)
 COMBO_WINDOW = 0.45
 COMBO = [
-    {'fx': 'effects/slash',    'dmg': 1.0, 'knock': 0},     # 1타: 가로 베기 (melee/sword-slash)
-    {'fx': 'effects/slash_up', 'dmg': 1.0, 'knock': 0},     # 2타: 올려 베기 + 별 (melee/uppercut)
-    {'fx': 'effects/slash_x',  'dmg': 1.5, 'knock': 40},    # 3타: X자 마무리 (melee/double-slash) — 더 세고 멀리 밀어냄
+    {'fx': 'effects/pillow_swing_1', 'dmg': 1.0, 'knock': 0},     # 1타: 베개 수평 휘두르기 (pixelfx melee/pillow-swing hit 1)
+    {'fx': 'effects/pillow_swing_2', 'dmg': 1.0, 'knock': 0},     # 2타: + 깃털·별
+    {'fx': 'effects/pillow_swing_3', 'dmg': 1.5, 'knock': 40},    # 3타 마무리: 더 크게 + 솜 '퐁' — 더 세고 멀리 밀어냄
 ]
 HITSTOP_FINISHER = 0.11                    # 3타 명중 시 히트스톱
 SHAKE_FINISHER = (8, 0.25)
