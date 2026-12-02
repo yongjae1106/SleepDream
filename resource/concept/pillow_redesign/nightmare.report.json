@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 shows three pillow item icons from my pixel art game (feather pillow, buckwheat pillow, cloud pillow): crisp pixel\nart, a coloured (not black) outline, soft lo-fi colours, cute and simple, a few colours each.\n\nDraw THREE different design candidates for a new pillow weapon item, the \"NIGHTMARE PILLOW\" (epic, the strongest), in\nexactly the same pixel art style, pixel size and roughly the same size as the pillows in image 1, side by side in one row\non a plain white background, evenly spaced, nothing else.\nIt is a pillow cursed by bad dreams - spooky but still cute, clearly the rarest and most special pillow:\n- candidate 1: a deep indigo pillow with a stitched crescent-moon grin and one glowing red eye, frayed shadowy corners\n- candidate 2: a black-violet pillow wrapped in thorny dream vines with a small purple flame tassel at each corner\n- candidate 3: a dark pillow whose pattern is a swirl of night sky with a closed eye that is starting to open\nEach candidate clearly reads as a pillow shape and stays readable at a small size. No text, no labels, no shadows on the\nbackground, no anti-aliasing.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\nightmare.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\nightmare.png.raw.png",
+  "raw_bytes": 1090991,
+  "elapsed_seconds": 46.439,
+  "model": null,
+  "session_id": "01a2370b-38a3-7672-9856-b9c8aaca55f9",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\style_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

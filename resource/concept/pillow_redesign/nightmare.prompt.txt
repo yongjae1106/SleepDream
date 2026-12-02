@@ -1,0 +1,12 @@
+Image 1 shows three pillow item icons from my pixel art game (feather pillow, buckwheat pillow, cloud pillow): crisp pixel
+art, a coloured (not black) outline, soft lo-fi colours, cute and simple, a few colours each.
+
+Draw THREE different design candidates for a new pillow weapon item, the "NIGHTMARE PILLOW" (epic, the strongest), in
+exactly the same pixel art style, pixel size and roughly the same size as the pillows in image 1, side by side in one row
+on a plain white background, evenly spaced, nothing else.
+It is a pillow cursed by bad dreams - spooky but still cute, clearly the rarest and most special pillow:
+- candidate 1: a deep indigo pillow with a stitched crescent-moon grin and one glowing red eye, frayed shadowy corners
+- candidate 2: a black-violet pillow wrapped in thorny dream vines with a small purple flame tassel at each corner
+- candidate 3: a dark pillow whose pattern is a swirl of night sky with a closed eye that is starting to open
+Each candidate clearly reads as a pillow shape and stays readable at a small size. No text, no labels, no shadows on the
+background, no anti-aliasing.

@@ -87,6 +87,9 @@ simple: no glow, no sparkles, no gold.
         # 모자(남색)를 잠옷(남보라) 색으로 맞춘다: 색상 195~245 도의 큰 덩어리(모자) -> 잠옷 색상, 채도 올림
         unify=dict(hue=(195, 250), to=266, sat=1.5), k=14),
 }
+# 기본 세트 = 처음 그림 그대로 (베개 조합용 바탕, tools/pillow_combos.py 가 프레임을 만든다)
+SETS['basic'] = dict(refs=[], concept='', name='BASIC OUTFIT', hat='the yellow nightcap with a white pompom',
+                     pj='the light blue striped pajamas', hair='')
 SPEC = SETS[SET]
 CONCEPT_PROMPT = SPEC['concept']
 

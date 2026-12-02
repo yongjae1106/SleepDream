@@ -1,0 +1,12 @@
+Image 1 shows three pillow item icons from my pixel art game (feather pillow, buckwheat pillow, cloud pillow): crisp pixel
+art, a coloured (not black) outline, soft lo-fi colours, cute and simple, a few colours each.
+
+Draw THREE different design candidates for a new pillow weapon item, the "MONSTER PILLOW" (rare), in exactly the same
+pixel art style, pixel size and roughly the same size as the pillows in image 1, side by side in one row on a plain white
+background, evenly spaced, nothing else.
+It is a cute plush monster that is also a pillow - a kid would hug it to sleep, not scary:
+- candidate 1: a soft rounded pillow-monster with little horns, one big sleepy eye and a small fang
+- candidate 2: a fluffy furry pillow-monster with two stubby ears, a wide toothy smile and little feet at the corners
+- candidate 3: a squishy blob pillow-monster with a zig-zag stitched mouth and button eyes
+Each candidate has its own colour scheme (e.g. teal, orange, lilac), clearly reads as a pillow shape, and stays readable
+at a small size. No text, no labels, no shadows on the background, no anti-aliasing.

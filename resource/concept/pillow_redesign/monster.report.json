@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 shows three pillow item icons from my pixel art game (feather pillow, buckwheat pillow, cloud pillow): crisp pixel\nart, a coloured (not black) outline, soft lo-fi colours, cute and simple, a few colours each.\n\nDraw THREE different design candidates for a new pillow weapon item, the \"MONSTER PILLOW\" (rare), in exactly the same\npixel art style, pixel size and roughly the same size as the pillows in image 1, side by side in one row on a plain white\nbackground, evenly spaced, nothing else.\nIt is a cute plush monster that is also a pillow - a kid would hug it to sleep, not scary:\n- candidate 1: a soft rounded pillow-monster with little horns, one big sleepy eye and a small fang\n- candidate 2: a fluffy furry pillow-monster with two stubby ears, a wide toothy smile and little feet at the corners\n- candidate 3: a squishy blob pillow-monster with a zig-zag stitched mouth and button eyes\nEach candidate has its own colour scheme (e.g. teal, orange, lilac), clearly reads as a pillow shape, and stays readable\nat a small size. No text, no labels, no shadows on the background, no anti-aliasing.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\monster.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\monster.png.raw.png",
+  "raw_bytes": 1127538,
+  "elapsed_seconds": 32.741,
+  "model": null,
+  "session_id": "01a2370a-b66c-7d13-a3bf-1caceb01d461",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\pillow_redesign\\style_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

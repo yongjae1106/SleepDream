@@ -34,6 +34,7 @@ if WHOLE:
     WORK = WORK / f'whole_{BASE}'
     fo.WORK = WORK
 BASE_LOOK = {
+    'basic': 'a yellow nightcap with a white pompom, light blue striped pajamas',
     'night': 'a navy-violet sleeping cap with a crescent moon, deep violet night-sky pajamas',
     'mint': 'a mint green knit beanie with a little sprout, mint green pajamas with a cream collar',
     'wool': 'a fluffy cream woolly sheep cap with sheep ears, fluffy cream woolly pajamas',
@@ -55,8 +56,8 @@ def base_ref():
 DESC = {
     'buckwheat': 'a tan buckwheat-husk pillow: warm beige-brown fabric, a darker brown outline and a dotted stitched seam along the edges',
     'cloud': 'a fluffy cloud pillow: a puffy cloud shape with round bumps, white and pale sky-blue shading, a blue outline',
-    'monster': 'a dark purple monster pillow: a square pillow with two red button eyes, a stitched grin and little corner horns',
-    'nightmare': 'a dark crimson nightmare pillow: a small pillow with red slit eyes and curling shadow tendrils at its corners',
+    'monster': 'a squishy lilac blob-shaped plush monster pillow: soft lilac fabric with a purple outline, two mismatched button eyes (one yellow, one pink, each with an X stitch), a zig-zag stitched mouth, a stitched seam on the top corner and a cream fabric patch on the bottom corner',
+    'nightmare': 'a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps',
     'feather': 'a white feather pillow: a plain cream-white pillow with a blue-gray outline and a small feather',
 }
 
