@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Polish the attached pixel art game sprite: a sleepy chibi boy with messy brown hair wearing light blue striped\npajamas and a navy nightcap with a yellow crescent moon. It is drawn on a 80x80 pixel grid where every pixel is a\n16x16 square block; the empty background is a green checkerboard, one green square per pixel.\n\nRedraw it ON EXACTLY THE SAME PIXEL GRID, every pixel one solid 16x16 block aligned with the checkerboard squares.\nKeep the same pose, silhouette, position, proportions, design and colour palette. Only improve the pixel art craft:\nclean continuous coloured outlines one pixel thick (a darker shade of each colour, not pure black), tidy consistent\nshading with 2-3 shades per colour, remove stray noisy pixels, crisp hair clusters, clean regular pajama stripes and\nclean knit texture on the cap. No anti-aliasing, no blur, no new details, no text.\nKeep the green checkerboard background exactly as it is in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\polish_test\\gen_idle0.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\polish_test\\gen_idle0.png.raw.png",
+  "raw_bytes": 1557498,
+  "elapsed_seconds": 49.78,
+  "model": null,
+  "session_id": "01a23549-90c7-7922-beec-7b2b310a6c7f",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\polish_test\\ref_idle0.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
