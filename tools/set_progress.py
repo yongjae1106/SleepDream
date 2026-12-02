@@ -40,7 +40,26 @@ def section(d):
         if p.exists():
             imgs.append(f'<figure><img src="/f/{rel}/{f}?t={int(p.stat().st_mtime)}"><figcaption>{cap}</figcaption></figure>')
     title = d.name if d.parent.name == 'first_set_test' else '딸기 모자 (부위 시험)'
-    return f'<section><h2>{title}</h2><div class="steps">{"".join(steps)}</div><div class="imgs">{"".join(imgs) or "<p>아직 그림 없음</p>"}</div></section>'
+    motions = ''.join(motion(d / st) for st in MOTIONS if (d / st).is_dir())
+    if motions:
+        motions = f'<h3>동작별 (tools/first_set_all.py)</h3><div class="motions">{motions}</div>'
+    return (f'<section><h2>{title}</h2><div class="steps">{"".join(steps)}</div>'
+            f'<div class="imgs">{"".join(imgs) or "<p>아직 그림 없음</p>"}</div>{motions}</section>')
+
+
+MOTIONS = ['idle', 'attack', 'dash', 'jump', 'waking', 'hit', 'dead']
+MOTION_KO = {'idle': '대기', 'attack': '공격', 'dash': '대시', 'jump': '점프', 'waking': '깨어나기', 'hit': '피격', 'dead': '쓰러짐'}
+
+
+def motion(d):
+    """동작 하나: 단계 시각 + GIF (없으면 참고 격자)"""
+    rel = d.relative_to(ROOT).as_posix()
+    st = d.name
+    marks = ' '.join(f'<span class="step {"done" if when(d / f) else "wait"}">{n}<b>{when(d / f) or "대기"}</b></span>'
+                     for n, f in (('참고', 'ref.png'), ('생성', 'gen.png'), ('GIF', f'{st}.gif')))
+    show = d / f'{st}.gif' if (d / f'{st}.gif').exists() else d / 'ref.png'
+    img = f'<img src="/f/{rel}/{show.name}?t={int(show.stat().st_mtime)}">' if show.exists() else ''
+    return f'<figure class="motion"><figcaption>{MOTION_KO.get(st, st)}</figcaption><div class="steps">{marks}</div>{img}</figure>'
 
 
 PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>세트 시험 진행</title>
@@ -54,7 +73,10 @@ h2{{margin:0 0 10px;font-size:17px}}
 .done{{background:#3f6b4c}} .wait{{background:#4a4668;color:#b9b5d6}}
 .imgs{{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}}
 figure{{margin:0;background:#959fc8;padding:6px;border-radius:6px}} figure img{{display:block;max-height:420px;image-rendering:pixelated}}
-figure.gif img{{max-height:460px}} figcaption{{color:#28263f;font-size:12px;margin-top:4px}}
+figure.gif img{{max-height:460px}}
+h3{{font-size:15px;margin:16px 0 8px}} .motions{{display:flex;gap:12px;flex-wrap:wrap}}
+figure.motion{{background:#3d3a5c;color:#e8e6f5}} figure.motion figcaption{{color:#e8e6f5;font-size:14px;margin:0 0 6px}}
+figure.motion img{{max-height:300px;background:#959fc8}} figcaption{{color:#28263f;font-size:12px;margin-top:4px}}
 </style></head><body><h1>처음 그림 기준 세트 시험</h1><div class="sub">3초마다 자동 갱신 · 마지막 확인 {now}</div>
 <div id="c">{body}</div>
 <script>
