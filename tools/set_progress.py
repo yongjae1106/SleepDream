@@ -13,7 +13,8 @@ import webbrowser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIRS = lambda: sorted((ROOT / 'resource/concept/first_set_test').glob('*/')) + [ROOT / 'resource/concept/first_outfit_test']
+DIRS = lambda: (sorted((ROOT / 'resource/concept/first_pillow_test').glob('*/whole_*/')) + sorted((ROOT / 'resource/concept/first_set_test').glob('*/'))
+                + [ROOT / 'resource/concept/first_outfit_test'])
 PORT = 8766
 STEPS = [('격자 참고', 'ref.png'), ('세트 디자인', 'concept.png'), ('Codex 생성', 'gen.png'), ('읽기·GIF', 'compare.png')]
 SHOW = [('세트 디자인', 'concept.png'), ('참고 격자', 'ref.png'), ('Codex 원본', 'gen.png'), ('비교 (위: 처음 그림)', 'compare.png')]
@@ -39,7 +40,8 @@ def section(d):
         p = d / f
         if p.exists():
             imgs.append(f'<figure><img src="/f/{rel}/{f}?t={int(p.stat().st_mtime)}"><figcaption>{cap}</figcaption></figure>')
-    title = d.name if d.parent.name == 'first_set_test' else '딸기 모자 (부위 시험)'
+    title = (d.name if d.parent.name == 'first_set_test' else
+             f'베개 {d.parent.name} + 세트 {d.name[6:]}' if d.name.startswith('whole_') else '딸기 모자 (부위 시험)')
     motions = ''.join(motion(d / st) for st in MOTIONS if (d / st).is_dir())
     if motions:
         motions = f'<h3>동작별 (tools/first_set_all.py)</h3><div class="motions">{motions}</div>'
