@@ -95,11 +95,10 @@ brown hair, a yellow nightcap with a white pompom, light blue striped pajamas, a
 {g['N']}x{g['N']} pixel grid where every pixel is one {g['fb']}x{g['fb']} square block; the empty background is a green
 checkerboard, one green square per pixel.
 
-Task: dress him in the MINT OUTFIT from image 2 in all {n} frames: replace the yellow nightcap and pompom with the mint
-green knit beanie with the small sprout on top, and replace the blue striped pajamas with the mint green pajamas (cream
-collar, cream cuff piping, cream buttons, plain fabric, no stripes). The beanie and pajamas must look the same in every
-frame and follow each frame's pose exactly; the beanie sits on the head where the nightcap sat, hair under the brim
-stays visible. If the head is tilted or lying down, the beanie tilts with it.
+Task: dress him in the {fs.SPEC['name']} from image 2 in all {n} frames: replace the yellow nightcap and pompom with
+{fs.SPEC['hat']}, and replace the blue striped pajamas with {fs.SPEC['pj']}. The hat and pajamas must look the same in
+every frame and follow each frame's pose exactly; {fs.SPEC['hair']}. If the head is tilted or lying down, the hat tilts
+with it.
 
 Everything else stays identical: face, hair, hands, feet, the white pillow, pose and position of every frame. Redraw on
 EXACTLY THE SAME PIXEL GRID: every pixel one solid {g['fb']}x{g['fb']} block aligned with the checkerboard, no
@@ -137,6 +136,7 @@ def read(st):
     for i, f in enumerate(origs):
         sx, sy = slot(i, g)
         n = dots[sy:sy + g['fh'], sx:sx + g['fw']].copy()
+        fs.unify_hat(n)                                     # 세트 색 맞추기 (모자 -> 잠옷 색)
         m = n[..., 3] > 0
         px_ = n[m][:, :3].astype(int)
         n[m, :3] = pal[np.abs(px_[:, None] - pal[None]).sum(-1).argmin(1)].astype(np.uint8)

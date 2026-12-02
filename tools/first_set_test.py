@@ -1,4 +1,5 @@
-"""처음 뽑은 스프라이트 위에 모자+잠옷 세트를 통째로 다시 그리는 시험 — 박하 세트, 달리기 6 프레임 (2026-12-02).
+"""처음 뽑은 스프라이트 위에 모자+잠옷 세트를 통째로 다시 그리는 시험 — 세트별 달리기 6 프레임 (2026-12-02).
+    세트는 환경 변수 SET (mint/wool/fruit/night, 기본 mint).
 
     python tools/first_set_test.py ref       # 달리기 6 프레임 -> 3x2 한 장 격자 참고 그림 (위쪽 여유 넓힘)
     python tools/first_set_test.py concept   # 세트 디자인 한 장 (박하 모자 그림에서 잠옷만 박하 잠옷으로)
@@ -7,6 +8,7 @@
 
 베개는 세트와 따로 (흰 깃털 베개 그대로). 게임에는 적용하지 않는다 (결과는 resource/concept/first_set_test/<세트>/).
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -18,34 +20,84 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import first_outfit_test as fo  # noqa: E402
 
 ROOT = fo.ROOT
-SET = 'mint'
+SET = os.environ.get('SET', 'mint')     # mint / wool / fruit / night  (예: SET=wool python tools/first_set_test.py ...)
 WORK = ROOT / 'resource/concept/first_set_test' / SET
 # 모자가 수면 모자보다 높을 수 있다 (딸기 시험에서 꼭지가 잘림): 위쪽 여유를 넓힌 격자
 fo.Y0, fo.FH = 4, 76
 fo.GH = fo.M * 2 + fo.ROWS * fo.FH + (fo.ROWS - 1) * fo.GAP
 fo.N = max(fo.GW, fo.GH)
 fo.WORK = WORK
-HAT_DESIGN = ROOT / 'resource/concept/outfit_codex/hat_mint.png'
+OC = ROOT / 'resource/concept/outfit_codex'
 CONCEPT = WORK / 'concept.png'
 FULL = True     # True: 프레임 전체를 Codex 그림으로 (색만 처음 그림 팔레트에), False: 세트 자리만 바꿔 끼움
 
-CONCEPT_PROMPT = """Edit this pixel art character: keep the boy, his face, hair, pose, the green mint knit beanie with the
+_STYLE = "Same pixel art style, same pixel size, crisp pixels, no anti-aliasing, plain white background.\n"
+
+# 세트마다: 디자인 참고 그림(모자 그림 [+ 잠옷 그림]), 디자인 프롬프트, 동작 프롬프트에 넣는 차림 설명
+SETS = {
+    'mint': dict(
+        refs=[OC / 'hat_mint.png'],
+        concept="""Edit this pixel art character: keep the boy, his face, hair, pose, the green mint knit beanie with the
 little sprout on top, the white pillow, hands and feet exactly the same. Change ONLY his pajamas into MINT PAJAMAS that
 match the beanie: a soft pastel mint green button-up pajama shirt and long pajama pants, a darker mint green outline and
 shading (no black outline), a cream white collar, cream piping on the sleeve cuffs and pant cuffs, and small cream round
 buttons. Plain fabric, no stripes, no busy pattern, no gold or yellow decorations, not flashy - cozy and simple.
-Same pixel art style, same pixel size, crisp pixels, no anti-aliasing, plain white background.
-"""
+""" + _STYLE,
+        name='MINT OUTFIT',
+        hat='the mint green knit beanie with the small sprout on top',
+        pj='the mint green pajamas (cream collar, cream cuff piping, cream buttons, plain fabric, no stripes)',
+        hair='the beanie sits on the head where the nightcap sat, hair under the brim stays visible'),
+    'wool': dict(
+        refs=[OC / 'hat_wool_cap.png', OC / 'pj_wool.png'],
+        concept="""Image 1 and image 2 show the same pixel art boy. Make ONE picture of him: keep the boy, his face, hair,
+pose, the white pillow, hands and feet exactly as in image 1, and keep the fluffy cream woolly sheep cap with the two
+small pink-lined sheep ears from image 1. Change ONLY his pajamas into the fluffy cream-white woolly sheep pajamas of
+image 2: a puffy curly-fleece button-up top and long fleece pants, warm beige shading and a soft brown outline (no black
+outline), small brown buttons. The cap and pajamas are one matching sheep set. Cozy and simple, not flashy, no gold.
+""" + _STYLE,
+        name='SHEEP WOOL OUTFIT',
+        hat='the fluffy cream woolly sheep cap with two small sheep ears',
+        pj='the fluffy cream-white woolly sheep pajamas (puffy curly fleece top and long fleece pants, small brown buttons, no stripes)',
+        hair='the wool cap sits on the head where the nightcap sat, hair under its edge stays visible'),
+    'fruit': dict(
+        refs=[OC / 'hat_berry.png', OC / 'pj_peach.png'],
+        concept="""Image 1 and image 2 show the same pixel art boy. Make ONE picture of him: keep the boy, his face, hair,
+pose, the white pillow, hands and feet exactly as in image 1, and keep the soft rounded red strawberry cap with pale seed
+dots and the small green leaf crown from image 1. Change ONLY his pajamas into the soft peach-pink pajamas of image 2:
+a peach button-up shirt with a little white collar and long peach pants (NOT a dress), a darker peach outline and
+shading (no black outline), small white buttons, plain fabric, no stripes. Cozy and simple, not flashy, no gold.
+""" + _STYLE,
+        name='FRUIT OUTFIT',
+        hat='the rounded red strawberry cap with pale seed dots and the small green leaf crown on top',
+        pj='the peach-pink pajamas (little white collar, small white buttons, long peach pants, plain fabric, no stripes)',
+        hair='the strawberry cap sits on the head where the nightcap sat, hair under its edge stays visible'),
+    'night': dict(
+        refs=[OC / 'hat_moon.png', OC / 'pj_starry.png'],
+        concept="""Image 1 and image 2 show the same pixel art boy. Make ONE picture of him: keep the boy, his face, hair,
+pose, the white pillow, hands and feet exactly as in image 1, and keep the navy-blue sleeping cap with the pale-cream
+crescent moon on its side and the tiny pale star at its tip from image 1. Change ONLY his pajamas into the deep
+indigo-violet night-sky pajamas of image 2: a button-up top and long pants with a few small pale star dots and a short
+little cape over the shoulders, a darker violet outline (no black outline). A rare, special set but still cozy and
+simple: no glow, no sparkles, no gold.
+""" + _STYLE,
+        name='NIGHT SKY OUTFIT',
+        hat='the navy-blue sleeping cap with the pale crescent moon on its side and the tiny pale star at its tip',
+        pj='the deep indigo-violet night-sky pajamas (a few small pale star dots, a short little cape over the shoulders, long pants)',
+        hair='the moon cap sits on the head where the nightcap sat, hair under its edge stays visible',
+        # 모자(남색)를 잠옷(남보라) 색으로 맞춘다: 색상 195~245 도의 큰 덩어리(모자) -> 잠옷 색상, 채도 올림
+        unify=dict(hue=(195, 250), to=266, sat=1.5), k=14),
+}
+SPEC = SETS[SET]
+CONCEPT_PROMPT = SPEC['concept']
 
 PROMPT = f"""Image 1 is a pixel art sprite sheet: six frames of a running animation of a sleepy chibi boy (messy brown hair,
 a yellow nightcap with a white pompom, light blue striped pajamas, a white pillow under his arm). It is drawn on a
 {fo.N}x{fo.N} pixel grid where every pixel is one {fo.FB}x{fo.FB} square block; the empty background is a green
 checkerboard, one green square per pixel.
 
-Task: dress him in the MINT OUTFIT from image 2 in all six frames: replace the yellow nightcap and pompom with the mint
-green knit beanie with the small sprout on top, and replace the blue striped pajamas with the mint green pajamas (cream
-collar, cream cuff piping, cream buttons, plain fabric). The beanie and pajamas must look the same in every frame and
-follow each frame's pose exactly; the beanie sits on the head where the nightcap sat, hair under the brim stays visible.
+Task: dress him in the {SPEC['name']} from image 2 in all six frames: replace the yellow nightcap and pompom with
+{SPEC['hat']}, and replace the blue striped pajamas with {SPEC['pj']}. The hat and pajamas must look the same in every
+frame and follow each frame's pose exactly; {SPEC['hair']}.
 
 Everything else stays pixel-for-pixel identical: face, hair, hands, feet, the white pillow, pose and position of every
 frame. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid {fo.FB}x{fo.FB} block aligned with the checkerboard,
@@ -69,7 +121,7 @@ def sg(prompt, refs, out):
 def concept():
     WORK.mkdir(parents=True, exist_ok=True)
     if not CONCEPT.exists():
-        sg(CONCEPT_PROMPT, [HAT_DESIGN], CONCEPT)
+        sg(CONCEPT_PROMPT, SPEC['refs'], CONCEPT)
 
 
 def gen():
@@ -90,6 +142,29 @@ def outfit_mask(f):
     pillow = (r + g + b > 600) & (b <= r + 5)               # 흰 베개 (잠옷 연한 줄은 푸른 기)
     keep = (head & ~fo.hat_mask(f)) | (~head & (warm | pillow))
     return on & ~keep
+
+
+def unify_hat(n):
+    """세트 색 맞추기 (SETS[..]['unify']): 모자 색상(hue 범위)의 큰 덩어리만 잠옷 색상으로 돌린다.
+    눈동자처럼 같은 색상의 작은 조각은 그대로 (40 도트 이상 덩어리만)."""
+    u = SPEC.get('unify')
+    if not u:
+        return
+    import colorsys
+    on = n[..., 3] > 0
+    rgb = n[..., :3].astype(float) / 255
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    hsv = np.array([colorsys.rgb_to_hsv(*c) for c in rgb.reshape(-1, 3)]).reshape(rgb.shape)
+    hue = hsv[..., 0] * 360
+    blue = on & (hue >= u['hue'][0]) & (hue <= u['hue'][1]) & (mx - mn > 0.04)
+    tmp = n.copy()
+    tmp[..., 3] = np.where(blue, 255, 0)
+    small = fo.islands_of(tmp, 40)
+    hat = blue & ~small
+    for y, x in zip(*np.nonzero(hat)):
+        h, sa, v = hsv[y, x]
+        r, g, b = colorsys.hsv_to_rgb(u['to'] / 360, min(1, sa * u['sat']), v)
+        n[y, x, :3] = (np.array([r, g, b]) * 255).round().astype(np.uint8)
 
 
 def despeckle(n, zone, rounds=2):
@@ -132,12 +207,14 @@ def read():
             zone = np.ones_like(on)
         n = f.copy()
         n[zone] = d[zone]
+        if FULL:
+            unify_hat(n)
         news.append(n)
         zones.append(zone)
     pal = np.unique(np.concatenate([f[f[..., 3] > 0][:, :3] for f in origs]), axis=0).astype(int)
     changed = np.concatenate([n[z & (n[..., 3] > 0)][:, :3] for n, z in zip(news, zones)]).astype(int)
     near = np.abs(changed[:, None] - pal[None]).sum(-1).min(1) < 30
-    newpal = fo.quantize(changed[~near], 10).astype(int)
+    newpal = fo.quantize(changed[~near], SPEC.get('k', 10)).astype(int)
     for n, z in zip(news, zones):
         m = z & (n[..., 3] > 0)
         px_ = n[m][:, :3].astype(int)
