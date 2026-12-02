@@ -1,0 +1,12 @@
+Image 1 is a pixel art sprite sheet: 4 frames of a jump (crouch, rise, fall, land) animation of a sleepy chibi boy (messy
+brown hair, a yellow nightcap with a white pompom, light blue striped pajamas, a white pillow). It is drawn on a 148x148 pixel grid where every pixel is one
+8x8 square block; the empty background is a green checkerboard, one green square per pixel.
+
+Task: replace ONLY the white pillow with the pillow from image 2: a tan buckwheat-husk pillow: warm beige-brown fabric, a darker brown outline and a dotted stitched seam along the edges. In every frame the new pillow takes
+the white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;
+hands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 4
+frames.
+
+Everything else must stay pixel-for-pixel identical: cap, face, hair, pajamas, hands, feet, pose and position of every
+frame. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the
+checkerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.
