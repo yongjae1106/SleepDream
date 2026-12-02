@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel art sprite sheet: 4 frames of a standing idle (sleepy breathing) animation of a sleepy chibi boy (messy\nbrown hair, a mint green knit beanie with a little sprout, mint green pajamas with a cream collar, a white pillow). It is drawn on a 156x156 pixel grid where every pixel is one\n8x8 square block; the empty background is a green checkerboard, one green square per pixel.\n\nTask: replace ONLY the white pillow with the pillow from image 2: a tan buckwheat-husk pillow: warm beige-brown fabric, a darker brown outline and a dotted stitched seam along the edges. In every frame the new pillow takes\nthe white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;\nhands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 4\nframes.\n\nEverything else must stay pixel-for-pixel identical: cap, face, hair, pajamas, hands, feet, pose and position of every\nframe. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the\ncheckerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\buckwheat\\whole_mint\\idle\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\buckwheat\\whole_mint\\idle\\gen.png.raw.png",
+  "raw_bytes": 1946654,
+  "elapsed_seconds": 74.622,
+  "model": null,
+  "session_id": "01a236f6-9ed0-7333-b1a6-7f70697b8887",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\buckwheat\\whole_mint\\idle\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\buckwheat\\design.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
