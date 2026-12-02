@@ -95,6 +95,29 @@ def crumbs(bk, hk, ck):
     return islands(shown) & (hk[..., 3] == 0) & head_mask(bk)
 
 
+# 모자를 머리에 딱 붙여 옮기기만 하면 굳어 보인다 (달리기 몸 그림은 거의 오르내리지 않음).
+# 프레임마다 (모자 전체가 눌리는 도트, 뒤쪽 꼬리가 더 처지는 도트). 첫 프레임은 0 이어야 다시 돌려도 같다.
+# 달리기: 발 닿는 1·4 프레임에 모자가 1 도트 눌리고, 꼬리는 한 프레임 늦게(2·5) 따라 처진다.
+WOBBLE = {'run': [(0, 0), (1, 0), (0, 1), (0, 0), (1, 0), (0, 1)]}
+
+
+def wobble(h, c, sink, tail):
+    """모자 레이어 h 와 맨몸 가리개 c 를 세로로만 민다: 전체 sink 도트 + 뒤쪽(왼쪽) 절반은 tail 도트 더.
+    가리개는 옮기기 전 자리도 계속 가려(합집합) 모자가 내려간 위쪽에 머리카락이 드러나지 않게 한다."""
+    on = h[..., 3] > 0
+    if not on.any() or (sink == 0 and tail == 0):
+        return h, c
+    xs = np.nonzero(on.any(0))[0]
+    mid = (xs.min() + xs.max()) // 2
+    ho, co = np.zeros_like(h), c.copy()
+    for x in range(h.shape[1]):
+        d = sink + (tail if x < mid else 0)
+        ho[:, x] = shift(h[:, x:x + 1], d, 0)[:, 0]
+        cs = shift(c[:, x:x + 1], d, 0)[:, 0]
+        co[cs[:, 3] > 0, x] = 255
+    return ho, co
+
+
 def steady_hat(item, body):
     lay = op.load(op.GEN / f'{item}.png').copy()
     cp = op.GEN / f'{item}_cut.png'
@@ -110,6 +133,8 @@ def steady_hat(item, body):
             bk = op.sheet_cell(body, st, k)
             dy, dx = head_offset(b0, bk)
             hk, ck = shift(h0, dy, dx), shift(c0, dy, dx)
+            if st in WOBBLE:
+                hk, ck = wobble(hk, ck, *WOBBLE[st][k])
             under = (hk[..., 3] > 0) & (bk[..., 3] > 0)          # 옮긴 모자 밑 맨몸도 가린다
             ck[under] = 255
             ck[stray_hair(b0, bk, h0, c0, hk, ck, dy, dx)] = 255
