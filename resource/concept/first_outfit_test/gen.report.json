@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel art sprite sheet: six frames of a running animation of a sleepy chibi boy (messy brown hair,\nlight blue striped pajamas, white pillow under his arm, a yellow nightcap with a white pompom). It is drawn on a 152x152\npixel grid where every pixel is one 8x8 square block; the empty background is a green checkerboard, one green square\nper pixel.\n\nTask: replace ONLY the yellow nightcap (and its pompom) with the strawberry hat from image 2: a soft rounded red strawberry\ncap with small cream seed dots, a dark red outline, and a small green leaf calyx on top, flopping slightly toward the back\nlike in image 2. Draw the SAME strawberry hat with the same size, shape and details in all six frames, sitting on the head\nexactly where the nightcap sat; the hair under the brim stays visible like in image 2.\n\nEverything else must stay pixel-for-pixel identical: face, hair, body, pajamas, pillow, hands, feet, pose and position of\nevery frame. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the checkerboard,\nno anti-aliasing, no blur, no new details, no text. Keep the green checkerboard in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_outfit_test\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_outfit_test\\gen.png.raw.png",
+  "raw_bytes": 1964388,
+  "elapsed_seconds": 75.851,
+  "model": null,
+  "session_id": "01a2355c-7669-7f10-9c31-6fa8bb15fbc8",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_outfit_test\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\outfit_codex\\hat_berry.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
