@@ -27,6 +27,7 @@ fo.N = max(fo.GW, fo.GH)
 fo.WORK = WORK
 HAT_DESIGN = ROOT / 'resource/concept/outfit_codex/hat_mint.png'
 CONCEPT = WORK / 'concept.png'
+FULL = True     # True: 프레임 전체를 Codex 그림으로 (색만 처음 그림 팔레트에), False: 세트 자리만 바꿔 끼움
 
 CONCEPT_PROMPT = """Edit this pixel art character: keep the boy, his face, hair, pose, the green mint knit beanie with the
 little sprout on top, the white pillow, hands and feet exactly the same. Change ONLY his pajamas into MINT PAJAMAS that
@@ -78,15 +79,17 @@ def gen():
 
 
 def outfit_mask(f):
-    """처음 그림에서 세트가 덮는 자리: 노란 모자·방울 + 파란 잠옷 (머리 높이 아래), 그 둘레 윤곽선 한 칸"""
+    """처음 그림에서 세트가 덮는 자리 = 지킬 것(머리 높이: 모자 아닌 얼굴·머리카락 / 그 아래: 피부·갈색 윤곽, 흰 베개)을 뺀 나머지.
+    (파란 도트만 고르면 줄무늬의 아주 연한 줄이 빠져 처음 잠옷 줄무늬가 남았다)"""
     r, g, b = (f[..., i].astype(int) for i in range(3))
     on = f[..., 3] > 0
     ys = np.nonzero(on.any(1))[0]
     head = np.zeros_like(on)
     head[:ys.min() + 26] = True
-    blue = on & (b > r + 25) & ~head
-    m = fo.hat_mask(f) | blue
-    return m | (fo.grow(m, 1) & on & (f[..., :3].astype(int).sum(-1) < 200))    # 붙은 어두운 윤곽선
+    warm = r > b + 20                                       # 피부·손발·갈색 윤곽
+    pillow = (r + g + b > 600) & (b <= r + 5)               # 흰 베개 (잠옷 연한 줄은 푸른 기)
+    keep = (head & ~fo.hat_mask(f)) | (~head & (warm | pillow))
+    return on & ~keep
 
 
 def despeckle(n, zone, rounds=2):
@@ -125,6 +128,8 @@ def read():
         band[:ys.min() + 30] = True
         # 새 도트를 받는 곳: 세트 자리 + 모자 둘레(새 모자 모양) — 얼굴·손발·베개(원래 그림에서 세트 자리가 아닌 도트)는 그대로
         zone = cover | (band & ~on)                         # 머리 높이의 빈 칸은 모두 (새 모자가 더 높거나 넓어도)
+        if FULL:                                            # Codex 그림 전체 (섞으면 줄무늬·방울 테두리가 남는다)
+            zone = np.ones_like(on)
         n = f.copy()
         n[zone] = d[zone]
         news.append(n)
@@ -141,6 +146,7 @@ def read():
         n[m, :3] = np.where((dist.min(1) < 30)[:, None], pal[dist.argmin(1)], newpal[dn.argmin(1)]).astype(np.uint8)
     for n, z in zip(news, zones):
         despeckle(n, z)
+        n[fo.islands_of(n)] = 0                             # 몸에 안 붙은 부스러기
     print(f'생성 크기 {shape[1]}x{shape[0]}, 새 색 {len(newpal)}')
     S, bg = 6, (150, 160, 200, 255)
     gif = []

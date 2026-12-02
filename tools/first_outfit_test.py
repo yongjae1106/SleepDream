@@ -120,6 +120,31 @@ def grow(m, r):
     return o
 
 
+def islands_of(n, max_n=6):
+    """몸에 안 붙은 작은 조각 (8방향, max_n 도트 이하)"""
+    vis = n[..., 3] > 0
+    seen = np.zeros_like(vis)
+    out = np.zeros_like(vis)
+    h, w = vis.shape
+    for y0, x0 in zip(*np.nonzero(vis)):
+        if seen[y0, x0]:
+            continue
+        comp, stack = [], [(y0, x0)]
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < h and 0 <= nx < w and vis[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        if len(comp) <= max_n:
+            out[tuple(np.array(comp).T)] = True
+    return out
+
+
 def hat_mask(f):
     """처음 그림의 수면 모자(노랑) + 방울(흰색, 머리 높이)"""
     r, g, b = (f[..., i].astype(int) for i in range(3))
