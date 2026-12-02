@@ -5,7 +5,7 @@
 게임 규칙 (objects/player.py Attack, objects/fx_sprite.py, config.py):
 - 공격 동작 4 프레임이 ATTACK_DURATION 동안 고르게 (progress_frame)
 - 이펙트는 SLASH_FX_DELAY 뒤에 생기고, 원점(pivot)이 발밑 + 바라보는 쪽 SLASH_FX_OFFSET, 시트 1px = 게임 SLASH_FX_SCALE px
-- 히트박스 ATTACK_ACTIVE 구간은 아래에 빨간 줄로
+- 타격 범위(attack_bb)는 상자로, 켜지는 ATTACK_ACTIVE 구간에는 빨갛게 + 아래 빨간 줄
 결과: resource/concept/attack_fx/preview.gif (실제 속도) + preview_slow.gif (4 배 느리게) + preview.png (프레임 나열)
 """
 import json
@@ -25,8 +25,8 @@ CELLS = L['states']['attack']['cells']
 BASE = L['baseline']
 FPS = 30
 TOTAL = 0.6
-W, H = 260, 200          # 한 칸 (게임 px)
-FEET = (90, 170)         # 칸 안의 발밑 자리
+W, H = 300, 200          # 한 칸 (게임 px)
+FEET = (100, 175)         # 칸 안의 발밑 자리
 
 
 def fx_load(path):
@@ -63,6 +63,9 @@ def panel(t, fx):
             oy = FEET[1] - fx['pivot'][1] * s
             im.alpha_composite(spr, (int(ox), int(oy)))
     a0, a1 = config.ATTACK_ACTIVE
+    # 실제 타격 범위 (player.attack_bb: 몸 중심 앞 14 ~ 14+ATTACK_RANGE, 발밑 위 14 ~ PLAYER_H)
+    hb = [FEET[0] + 14, FEET[1] - config.PLAYER_H, FEET[0] + 14 + config.ATTACK_RANGE, FEET[1] - 14]
+    d.rectangle(hb, outline=(230, 70, 90, 255) if a0 <= t < a1 else (110, 70, 90, 255))
     if a0 <= t < a1:
         d.rectangle([4, H - 10, W - 4, H - 6], fill=(230, 70, 90, 255))
     d.text((6, 6), f'{t:.3f}s', fill=(200, 196, 230, 255))

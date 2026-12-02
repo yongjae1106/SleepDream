@@ -13,6 +13,6 @@
       "hit": 3
     }
   },
-  "note": "공격 동작(player.png attack 4프레임)에 맞춤: 베개가 어깨 뒤 -> 가슴 높이 앞으로 수평. 궤적은 몸 뒤에서 앞쪽을 돌아 가슴 높이(발밑 위 27도트). 이펙트 생성 0.06초(SLASH_FX_DELAY) 뒤 내부 t0 0.08 + 0.045 로 베개가 앞으로 나오는 프레임(0.15초)에 펼쳐짐. 확인: python tools/attack_fx_preview.py <시트 json들> -> resource/concept/attack_fx/preview.gif",
+  "note": "실제 타격 범위(player.attack_bb: 몸 앞 14~134px, 발밑 위 14~118px)를 채우는 크기. 콤보마다 방향이 다름: 1타 머리 위 뒤에서 앞 가슴으로 내려치기, 2타 가슴 높이로 옆을 크게 돌아 휘두르기(+깃털·별), 3타 내려치기 + 0.04초 뒤 올려치기로 X자(+솜 퐁). 이펙트 생성 0.06초(SLASH_FX_DELAY) 뒤 내부 t0 0.075 + 0.035 로 베개가 앞으로 나오는 프레임에 맞음. 확인: python tools/attack_fx_preview.py <시트 json들> -> resource/concept/attack_fx/preview.gif (타격 범위 상자 같이 그림)",
   "palette": "slash.recipe.json 과 같은 라일락/크림 (기본 옵션)"
 }
