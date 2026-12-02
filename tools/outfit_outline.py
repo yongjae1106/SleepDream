@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import outfit_pixellab as op  # noqa: E402
 
 BRIGHT = 200
+# 원래 연한 색 테두리로 그린 장비는 빼기: 테두리 칸만 군데군데 어두워져 찢어진 것처럼 보인다 (깃털 베개 공격, 2026-12-02 사용자 지적)
+SKIP = ('pillow_feather', 'pillow_cloud')
 R = 3
 
 
@@ -117,6 +119,8 @@ def preview(item, lay, front, out):
 if __name__ == '__main__':
     args = sys.argv[1:]
     item = args[0]
+    if item in SKIP:
+        sys.exit(f'{item}: 연한 테두리 그림이라 빼는 장비 (SKIP)')
     lay, front, total = run(item)
     print(item, '바꾼 도트', total, '(31 프레임 합)')
     if '--preview' in args:
