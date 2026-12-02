@@ -132,10 +132,10 @@ def slide_intro(prs, layout):
         text(s, x, 4.56, w, 0.38, key, 15, True, BAND, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
         text(s, x, 4.95, w, 0.4, desc, 9, color=MID, align=PP_ALIGN.CENTER)
     notes(s, '[25초] 꿈속 던전은 잠들면 던전, 깨어나면 정비하는 2D 횡스크롤 로그라이크입니다. '
-             '현실에서 침대에 누우면 꿈속 방 네 곳 중 하나로 들어가고, 양과 그림자를 물리치며 꿈 조각을 모읍니다. '
-             '꿈에 오래 머물수록 악몽 게이지가 올라 보상도 위험도 커지고, 100%가 되면 보스 누르미가 나옵니다. '
-             '언제 깨어날지는 플레이어가 정합니다. 깨어나면 조각을 지키고, 쓰러지면 절반을 잃습니다. '
-             '방향키로 움직이고 Z 공격, X 대시, A·S 스킬을 씁니다.')
+             '현실에서 침대에 누우면 꿈속 방 네 곳 중 하나로 들어가, 양과 그림자를 물리치고 꿈 조각을 모읍니다. '
+             '오래 머물수록 악몽 게이지가 올라 보상도 위험도 커지고, 100%가 되면 보스 누르미가 나타납니다. '
+             '깨어날 때는 플레이어가 정합니다. 깨어나면 조각을 지키고, 쓰러지면 절반을 잃습니다. '
+             '조작은 방향키 이동, Z 공격, X 대시, A·S 스킬, 스페이스로 잠들고 깨어납니다.')
     return s
 
 
@@ -206,8 +206,13 @@ def slide_demo(prs, layout, video):
         r = p.add_run()
         r.text = '▶ 시연 영상 (약 50초)'
         r.font.name, r.font.size, r.font.bold, r.font.color.rgb = FONT, Pt(16), True, WHITE
-    notes(s, '[50초] 영상: 현실에서 잠들기 → 구름 정원 비탈·튕김 베개 → 다른 방(도서관/시계탑/물 침실) 한 장면 → '
-             '악몽 게이지 상승과 그림자 → 깨어나 조각으로 강화.')
+    notes(s, '[50초] (영상과 함께)\n'
+             '0~8초 현실 방: 여기가 현실의 방입니다. 침대에서 스페이스를 누르면 잠이 듭니다.\n'
+             '8~20초 구름 정원: 첫 꿈은 구름 정원입니다. 비탈을 타고 오르고, 튕김 베개로 높이 뛰어오릅니다. '
+             '돌진하는 양은 Z 3단 콤보로 잡고, X 대시로 피합니다.\n'
+             '20~30초 다른 방: 들어가는 방은 매번 무작위입니다. 별빛 도서관, 시계탑, 물 침실까지 방마다 지형과 장치가 다릅니다.\n'
+             '30~42초 악몽: 시간이 지나면 악몽 게이지가 오르고 그림자가 따라붙습니다. 더 버틸지, 지금 깨어날지 여기서 고민하게 됩니다.\n'
+             '42~50초 정비: 깨어나면 모은 조각으로 능력을 강화하고 장비를 바꿔 입은 뒤 다시 잠듭니다. 감사합니다.')
     return s
 
 
@@ -219,9 +224,9 @@ def main(video=None):
     slide_intro(prs, layout)
     slide_stats(prs, layout, st)
     slide_demo(prs, layout, video)
-    prs.save(str(OUT))
     body = '\n\n'.join(f'## {k + 1}장\n{t}' for k, t in enumerate(SCRIPT))
     (ROOT / 'resource/concept/deck/대본.md').write_text('# 90초 발표 대본\n\n' + body + '\n', encoding='utf-8')
+    prs.save(str(OUT))
     print(OUT)
 
 
