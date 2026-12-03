@@ -78,7 +78,7 @@ def prompt():
 {fo.N}x{fo.N} pixel grid where every pixel is one {fo.FB}x{fo.FB} square block; the empty background is a green
 checkerboard, one green square per pixel.
 
-Task: replace ONLY the white pillow under his arm with the pillow from image 2: {DESC[PILLOW]}. Same size as the white
+Task: replace ONLY the white pillow under his arm with the pillow from image 2: {DESC[PILLOW]}.{os.environ.get("EXTRA", "")} Same size as the white
 pillow (it may be a little bigger), held under the arm in exactly the same place and the same way in every frame; the
 hand and arm that hold it stay in front of it like before. Draw the SAME pillow in all six frames.
 
@@ -91,7 +91,7 @@ checkerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in
 def gen():
     out = WORK / 'gen.png'
     if not out.exists():
-        fs.sg(prompt(), [WORK / 'ref.png', DESIGN if DESIGN.exists() else WORK.parent / 'design.png'], out)
+        fs.sg(prompt(), [WORK / 'ref.png', DESIGN if DESIGN.exists() else WORK.parent / 'design.png'] + ([Path(os.environ['REF3'])] if os.environ.get('REF3') else []), out)
 
 
 def white_pillow(f):

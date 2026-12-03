@@ -1,16 +1,17 @@
 {
   "kind": "sprite-gen-image-report",
   "provider": "codex",
-  "prompt": "Image 1 is a pixel art sprite sheet: 4 frames of a standing idle (sleepy breathing) animation of a sleepy chibi boy (messy\nbrown hair, a yellow nightcap with a white pompom, light blue striped pajamas, a white pillow). It is drawn on a 156x156 pixel grid where every pixel is one\n8x8 square block; the empty background is a green checkerboard, one green square per pixel.\n\nTask: replace ONLY the white pillow with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. In every frame the new pillow takes\nthe white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;\nhands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 4\nframes.\n\nEverything else must stay pixel-for-pixel identical: cap, face, hair, pajamas, hands, feet, pose and position of every\nframe. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the\ncheckerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.",
+  "prompt": "Image 1 is a pixel art sprite sheet: 4 frames of a standing idle (sleepy breathing) animation of a sleepy chibi boy (messy\nbrown hair, a yellow nightcap with a white pompom, light blue striped pajamas, a white pillow). It is drawn on a 156x156 pixel grid where every pixel is one\n8x8 square block; the empty background is a green checkerboard, one green square per pixel.\n\nTask: replace ONLY the white pillow with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. It keeps the plump rounded-square shape of a real pillow; the frayed corners are only tiny short tufts. IMPORTANT: image 3 is the SAME idle animation already done right with another outfit. Copy the nightmare pillow from image 3 exactly: the same size, the same place and angle in each frame, mostly behind his hip on the left side of his body with his hand on top; it does NOT stretch across his belly to the right. Every white pillow pixel of image 1 that image 3 does not cover becomes pajama or empty background, nothing white remains. Only the cap and pajamas come from image 1. In every frame the new pillow takes\nthe white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;\nhands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 4\nframes.\n\nEverything else must stay pixel-for-pixel identical: cap, face, hair, pajamas, hands, feet, pose and position of every\nframe. Redraw on EXACTLY THE SAME PIXEL GRID: every pixel one solid 8x8 block aligned with the\ncheckerboard, no anti-aliasing, no blur, no text. Keep the green checkerboard in every empty pixel.",
   "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\whole_basic\\idle\\gen.png",
   "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\whole_basic\\idle\\gen.png.raw.png",
-  "raw_bytes": 1938175,
-  "elapsed_seconds": 36.078,
+  "raw_bytes": 1886120,
+  "elapsed_seconds": 47.774,
   "model": null,
-  "session_id": "01a23787-8c6e-7200-8100-43b836d72495",
+  "session_id": "01a239a9-6478-7553-a6c0-803f7158b42b",
   "refs": [
     "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\whole_basic\\idle\\ref.png",
-    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\design.png"
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\design.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\first_pillow_test\\nightmare\\whole_fruit\\idle\\gen.png"
   ],
   "transparent": false,
   "alpha": null,

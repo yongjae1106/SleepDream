@@ -3,7 +3,7 @@ a fluffy cream woolly sheep cap with sheep ears, fluffy cream woolly pajamas, a 
 158x158 pixel grid where every pixel is one 8x8 square block; the empty background is a green
 checkerboard, one green square per pixel.
 
-Task: replace ONLY the white pillow under his arm with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. Same size as the white
+Task: replace ONLY the white pillow under his arm with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. It keeps the plump rounded-square shape of a real pillow; the frayed corners are only tiny short tufts. IMPORTANT: image 3 is the SAME running animation already done right with another outfit. Copy the nightmare pillow from image 3 exactly: the same size, place and angle in each frame, tucked behind his body and arm, with his arm, sleeve and hand drawn ON TOP of the pillow exactly like image 3; the pillow never covers the arm or hand. Only the cap and pajamas come from image 1. Same size as the white
 pillow (it may be a little bigger), held under the arm in exactly the same place and the same way in every frame; the
 hand and arm that hold it stay in front of it like before. Draw the SAME pillow in all six frames.
 

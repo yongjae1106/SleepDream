@@ -64,7 +64,7 @@ def prompt(st, g):
 brown hair, {LOOK[SET]}, a white pillow). It is drawn on a {g['N']}x{g['N']} pixel grid where every pixel is one
 {g['fb']}x{g['fb']} square block; the empty background is a green checkerboard, one green square per pixel.
 
-Task: replace ONLY the white pillow with the pillow from image 2: {DESC[PILLOW]}. In every frame the new pillow takes
+Task: replace ONLY the white pillow with the pillow from image 2: {DESC[PILLOW]}.{os.environ.get("EXTRA", "")} In every frame the new pillow takes
 the white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;
 hands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all {n}
 frames.
@@ -79,7 +79,7 @@ def gen(st):
     g = fa.geom(st)
     out = WORK / st / 'gen.png'
     if not out.exists():
-        fs.sg(prompt(st, g), [WORK / st / 'ref.png', DESIGN], out)
+        fs.sg(prompt(st, g), [WORK / st / 'ref.png', DESIGN] + ([Path(os.environ['REF3'])] if os.environ.get('REF3') else []), out)
 
 
 def palette():
