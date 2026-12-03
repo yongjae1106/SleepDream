@@ -150,7 +150,7 @@ LULLABY_TIME = 2.5
 LULLABY_BOSS = 0.8
 BUBBLE_TIME = 6.0           # 꿈 방울 유지 시간
 SHIELD_POP_INVINCIBLE = 0.6 # 방울이 막은 뒤 잠깐 무적
-# 별똥별: 화면 곳곳에 큰 별이 시간차로 떨어지고, 맵(방) 전체의 적을 STARFALL_HIT_TIMES 마다 한 번씩 때린다
+# 별똥별: 화면 곳곳에 큰 별이 시간차로 떨어지고, 그때 화면 안에 있는 적을 STARFALL_HIT_TIMES 마다 한 번씩 때린다
 STARFALL_STARS = 12         # 떨어지는 큰 별 수 (화면 가로에 고르게 흩뿌림)
 STARFALL_SPAN = 1.3         # 별이 나오기 시작하는 시간 폭 (초)
 STARFALL_FALL = 0.36        # 별 하나가 떨어져 닿기까지 (effects/skills/big_star 시트와 같게)

@@ -46,7 +46,7 @@ SKILLS = {
     'lance': {'name': '꿈빛 화살', 'cost': 30, 'cd': 1.8, 'desc': '앞으로 빛의 화살을 쏜다 (공격력 x1.2, 첫 적에 명중)'},
     'lullaby': {'name': '자장가', 'cost': 40, 'cd': 9.0, 'desc': '주변 적을 2.5초 동안 재운다 (보스는 0.8초)'},
     'bubble': {'name': '꿈 방울', 'cost': 45, 'cd': 12.0, 'desc': '6초 동안 다음 공격 한 번을 막는다'},
-    'starfall': {'name': '별똥별', 'cost': 60, 'cd': 50.0, 'desc': '큰 별이 쏟아져 맵 전체를 세 번 (공격력 x1.5 씩)'},
+    'starfall': {'name': '별똥별', 'cost': 60, 'cd': 50.0, 'desc': '큰 별이 쏟아져 화면 안 적을 세 번 (공격력 x1.5 씩)'},
 }
 SKILL_ORDER = ['lance', 'lullaby', 'bubble', 'starfall']
 SKILL_SLOTS = 2

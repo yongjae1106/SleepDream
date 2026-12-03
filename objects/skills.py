@@ -2,7 +2,7 @@
 #   꿈빛 화살: 앞으로 날아가 첫 적에 명중
 #   자장가:   주변 적을 재운다 (적은 멈추고, 부딪혀도 다치지 않음)
 #   꿈 방울:  다음 피격 한 번을 막는다
-#   별똥별:   화면 곳곳에 큰 별이 쏟아지고 맵 전체의 적을 세 번 때린다 (쿨타임 길다)
+#   별똥별:   화면 곳곳에 큰 별이 쏟아지고 화면 안의 적을 세 번 때린다 (쿨타임 길다)
 import random
 
 import camera
@@ -76,8 +76,15 @@ class Lance:
 
 
 # ---------- 별똥별 ----------
+def on_screen(e, margin=20):
+    """적의 몸이 지금 화면 안에 조금이라도 들어와 있나"""
+    x1, y1, x2, y2 = e.get_bb()
+    L, B = camera.offset, camera.offset_y
+    return x2 > L - margin and x1 < L + config.SCREEN_W + margin and y2 > B - margin and y1 < B + config.SCREEN_H + margin
+
+
 class Starfall:
-    """큰 별(effects/skills/big_star)을 화면 가로에 흩뿌려 시간차로 떨어뜨리고, 정해진 때마다 맵 전체의 적을 때린다"""
+    """큰 별(effects/skills/big_star)을 화면 가로에 흩뿌려 시간차로 떨어뜨리고, 정해진 때마다 화면 안의 적을 때린다"""
 
     def __init__(self, ctx):
         self.ctx = ctx
@@ -105,8 +112,8 @@ class Starfall:
             self.hits.pop(0)
             camera.shake(*config.STARFALL_SHAKE)
             dmg = round(self.ctx.player.atk * config.STARFALL_DMG)
-            for e in list(self.ctx.enemies):                    # 맵 전체
-                if e.hittable():
+            for e in list(self.ctx.enemies):                    # 지금 화면 안에 보이는 적만
+                if e.hittable() and on_screen(e):
                     self.ctx.damage(e, dmg, e.x)
         if not self.hits and not self.stars:
             game_world.remove_object(self)
