@@ -12,6 +12,7 @@ import game_framework
 import game_world
 import items
 import progress
+import sound
 from objects import sprite_sheet
 from objects.player import SHEET
 from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, nine
@@ -65,6 +66,8 @@ def handle_events():
         if k in (SDLK_ESCAPE, SDLK_x):
             game_framework.pop_mode()
             return
+        if k in (SDLK_LEFT, SDLK_RIGHT, SDLK_UP, SDLK_DOWN):
+            sound.play('select')
         if k in (SDLK_LEFT, SDLK_RIGHT):
             tab = (tab + (1 if k == SDLK_RIGHT else -1)) % len(TABS)
             cursor, notice = 0, ''
@@ -91,6 +94,7 @@ def act():
         if progress.is_maxed(key):
             return f'{name}은(는) 이미 최대 레벨입니다'
         if progress.buy(key):
+            sound.play('confirm')
             return f'{name} 강화 완료! (Lv.{progress.levels[key]})'
         return '꿈 조각이 부족합니다'
     if tab == 1:
@@ -99,6 +103,7 @@ def act():
         if sid in progress.skills_unlocked:
             return 'A·S 키로 장착할 칸을 고르세요'
         if progress.unlock_skill(sid):
+            sound.play('confirm')
             return f'{sk["name"]} 해금!'
         return '꿈 조각이 부족합니다'
     lst = equip_list()
@@ -106,6 +111,7 @@ def act():
         return ''
     item_id = lst[cursor]
     progress.equip(item_id)
+    sound.play('equip')                         # 골라 입는 소리
     return f'{items.ITEMS[item_id]["name"]} 장착'
 
 

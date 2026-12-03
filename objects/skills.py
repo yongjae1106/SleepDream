@@ -6,6 +6,7 @@
 import random
 
 import camera
+import sound
 import config
 import game_framework
 import game_world
@@ -90,6 +91,7 @@ class Starfall:
         self.ctx = ctx
         self.t = 0.0
         self.hits = list(config.STARFALL_HIT_TIMES)
+        self.lands = []                     # 별이 바닥에 닿는 때 (소리)
         n, W = config.STARFALL_STARS, config.SCREEN_W
         left = camera.x                                      # 지금 보이는 화면 왼쪽 (offset 은 그릴 때만)
         slots = [left + 60 + (i + random.uniform(0.15, 0.85)) * (W - 60) / n for i in range(n)]
@@ -111,14 +113,23 @@ class Starfall:
         while self.stars and self.t >= self.stars[0][0]:
             _, x = self.stars.pop(0)
             game_world.add_object(FxSprite('effects/skills/big_star', x, self.ground(x), 1, scale=K), game_world.EFFECT)
+            sound.play('star_fall')                           # 별 하나가 위에서 떨어지기 시작
+            self.lands.append(self.t + config.STARFALL_FALL)
+        while self.lands and self.t >= self.lands[0]:
+            self.lands.pop(0)
+            sound.play('star_land')                           # 별이 바닥에 닿음
         while self.hits and self.t >= self.hits[0]:
             self.hits.pop(0)
             camera.shake(*config.STARFALL_SHAKE)
             dmg = round(self.ctx.player.atk * config.STARFALL_DMG)
+            hit = False
             for e in list(self.ctx.enemies):                    # 지금 화면 안에 보이는 적만
                 if e.hittable() and on_screen(e):
                     self.ctx.damage(e, dmg, e.x)
-        if not self.hits and not self.stars:
+                    hit = True
+            if hit:
+                sound.play('star_hit')
+        if not self.hits and not self.stars and not self.lands:
             game_world.remove_object(self)
 
     def draw(self):
@@ -129,6 +140,7 @@ def cast(skill_id, ctx):
     """ctx: player, enemies, boss, damage(enemy, dmg, src_x), hud"""
     p = ctx.player
     if skill_id == 'lance':
+        sound.play('lance')
         game_world.add_object(Lance(ctx, p.x + p.face_dir * 40, p.y + 64, p.face_dir), game_world.EFFECT)
     elif skill_id == 'lullaby':
         game_world.add_object(FxSprite('effects/skills/lullaby', p.x, p.y + 10, 1, scale=K), game_world.EFFECT)

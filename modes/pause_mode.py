@@ -11,7 +11,8 @@ W, H = config.SCREEN_W, config.SCREEN_H
 
 
 def init():
-    pass
+    import sound
+    sound.play('pause')
 
 
 def finish():

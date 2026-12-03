@@ -33,6 +33,8 @@ def init():
     far = bg_image(BG + '_far')
     amb = ambient.Ambient(BG, far.w, far.h, seed=3)
     t0 = get_time()
+    import sound
+    sound.music('title')
 
 
 def finish():
@@ -55,6 +57,8 @@ def handle_events():
             if event.key == SDLK_ESCAPE:
                 game_framework.quit()
             elif event.key in (SDLK_SPACE, SDLK_RETURN):
+                import sound
+                sound.play('confirm')
                 from modes import reality_mode
                 game_framework.change_mode(reality_mode)
                 return

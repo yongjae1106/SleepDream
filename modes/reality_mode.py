@@ -16,6 +16,8 @@ cutscene = None        # 잠들기: 눈이 감기는 컷신 뒤에 꿈으로
 def init():
     global player, room, cutscene
     cutscene = None
+    import sound
+    sound.music('bed')
     game_world.clear()
     camera.reset()
     player = Player(combat=False)

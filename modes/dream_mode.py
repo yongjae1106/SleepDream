@@ -10,6 +10,7 @@ import game_framework
 import game_world
 import items
 import progress
+import sound
 import sys
 from objects import skills
 from objects.effect import FloatText, Ring
@@ -114,6 +115,7 @@ def new_floor():
         random.shuffle(theme_order)
     theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else theme_order[(floor_no - 1) % len(theme_order)]
     floor = Floor(floor_no, theme)
+    sound.music(sound.ROOM_BGM[theme])
     nightmare.value = 0.0
     locked, boss, boss_timer = False, None, 0.0
     enter_node(floor.start)
@@ -536,6 +538,7 @@ def boss_cleared(x):
         kill_enemy(e)
     room.sealed = False
     room.exit_open = True
+    sound.music(sound.ROOM_BGM[floor.theme])
     x = max(200, min(room.width - 200, x))
     y = room.terrain.ground_top(x - 10, x + 10)
     room.doors = [{'dir': 'next', 'x': x, 'y': y, 'label': '다음 층', 'color': (255, 220, 140)}]
@@ -568,6 +571,7 @@ def update_boss_spawn(dt):
         side = player.face_dir if 600 < player.x + player.face_dir * 500 < room.width - 600 else -player.face_dir
         x = max(300, min(room.width - 300, player.x + side * 500))
         boss = Nurumi(x, room.terrain, nightmare, player)
+        sound.music('boss')
         add_enemy(boss)
         hud.show('누르미가 나타났다', 1.5)
 

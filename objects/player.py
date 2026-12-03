@@ -10,6 +10,7 @@ import config
 import game_framework
 import game_world
 import progress
+import sound
 from objects import sprite_sheet
 from objects.fx_sprite import FxSprite
 from objects.ui import bar, draw_text
@@ -57,6 +58,10 @@ class Run:
     def do(p):
         p.face_dir = p.dir
         p.anim += ft()
+        p.step_t += ft()
+        if p.on_ground and p.step_t >= 0.3:            # 발소리
+            p.step_t = 0.0
+            sound.play('step')
         p.move(p.dir * config.RUN_SPEED_PPS * progress.stat('speed_mul') * ft())
 
     @staticmethod
@@ -85,6 +90,7 @@ class Attack:
         a = p.attack_spec()
         if not p.slash_spawned and p.timer >= a['fx_delay']:          # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
+            sound.play('press' if a['fixed'] else 'swing')
             game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=None if a['fixed'] else p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= a['duration'] or (p.in_attack_recovery() and p.dir != 0):
@@ -213,6 +219,7 @@ class Player:
         self.aura_t = 0.0               # 장비 이펙트(루프) 시간
         self.light = None               # (x, y) -> (r, g, b): 이 자리에서 받는 빛. 모드가 연결 (현실 집)
         self.stair_moving = False
+        self.step_t = 0.0                   # 발소리 간격
         self.bounced = False            # 튕김 발판으로 뜬 중: 점프 키를 떼도 낮아지지 않는다
         self.riding = None              # 타고 있는 움직이는 발판 (objects.terrain.Mover)
         self.dir = 0
@@ -421,6 +428,7 @@ class Player:
             air = True                              # 공중 점프 (장신구)
         self.jump_buffer = 0.0
         if air:
+            sound.play('jump')
             self.air_left -= 1
             self.vy = config.JUMP_SPEED * 0.9
             self.bounced = False
@@ -432,6 +440,7 @@ class Player:
         self.vy = config.JUMP_SPEED
         self.on_ground = False
         self.coyote = 0.0
+        sound.play('jump')
 
     def physics(self, dt):
         from objects.terrain import BOUNCE_SPEED, Crumble, Mover
@@ -529,6 +538,11 @@ class Player:
             self.face_dir = mv
             if not self.dir:
                 self.anim += dt
+        if mv:
+            self.step_t += dt
+            if self.step_t >= 0.22:                     # 계단 발소리
+                self.step_t = 0.0
+                sound.play('step')
         self.x += mv * config.STAIR_SPEED * dt
         t = (self.x - xb) / (xt - xb)
         if t >= 1 or t <= 0:                # 끝에 닿으면 그 층에 내려선다
