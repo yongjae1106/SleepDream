@@ -14,15 +14,15 @@ RARITY_COLORS = {'basic': (200, 195, 215), 'common': (170, 225, 170), 'rare': (1
 ITEMS = {
     # ---- 잠옷 세트 (모자 + 잠옷 한 벌, 능력치는 예전 모자·잠옷을 합친 것) ----
     'set_basic': {'slot': 'set', 'name': '줄무늬 세트', 'rarity': 'basic', 'desc': '노란 모자 + 줄무늬 잠옷',
-                  'stats': {}, 'icon': 'hat_nightcap'},
+                  'stats': {}},
     'set_mint': {'slot': 'set', 'name': '박하 세트', 'rarity': 'common', 'desc': '대시 재사용 -30%',
-                 'stats': {'dash_cd_mul': 0.7}, 'icon': 'hat_mint'},
+                 'stats': {'dash_cd_mul': 0.7}},
     'set_wool': {'slot': 'set', 'name': '양털 세트', 'rarity': 'common', 'desc': '체력 +1, 피격 무적 +0.2초',
-                 'stats': {'hp': 1, 'invuln_add': 0.2}, 'icon': 'pj_wool'},
+                 'stats': {'hp': 1, 'invuln_add': 0.2}},
     'set_fruit': {'slot': 'set', 'name': '과일 세트', 'rarity': 'common', 'desc': '조각 +20%, 이동 속도 +10%',
-                  'stats': {'shard_mul': 1.2, 'speed_mul': 1.1}, 'icon': 'hat_berry'},
+                  'stats': {'shard_mul': 1.2, 'speed_mul': 1.1}},
     'set_night': {'slot': 'set', 'name': '밤하늘 세트', 'rarity': 'rare', 'desc': '스킬 -20%, 피격 무적 +0.5초',
-                  'stats': {'skill_cd_mul': 0.8, 'invuln_add': 0.5}, 'icon': 'hat_moon'},
+                  'stats': {'skill_cd_mul': 0.8, 'invuln_add': 0.5}},
     # ---- 베개 (원래 흰색) ----
     'pillow_feather': {'slot': 'pillow', 'name': '깃털 베개', 'rarity': 'basic', 'desc': '가볍고 푹신한 베개', 'stats': {}},
     'pillow_buckwheat': {'slot': 'pillow', 'name': '메밀 베개', 'rarity': 'common', 'desc': '공격력 +3',
@@ -55,5 +55,5 @@ SKILL_SLOTS = 2
 def icon(item_or_skill_id):
     if item_or_skill_id in SKILLS:
         return 'ui/icons/skill_' + item_or_skill_id
-    # 세트 아이콘은 아직 따로 없다: 그 세트 모자(양털은 잠옷) 아이콘을 쓴다
+    # 장비 아이콘: resource/ui/icons/<id>.png (세트·베개는 tools/equip_icons.py 로 지금 디자인에 맞춰 다시 그림)
     return 'ui/icons/' + ITEMS[item_or_skill_id].get('icon', item_or_skill_id)

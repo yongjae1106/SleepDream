@@ -1,0 +1,22 @@
+Image 1 is an empty pixel grid: 128x128 pixels, every pixel one 8x8 green checker square,
+divided by thin dark green lines into a 4x4 table of cells, each cell 32x32 pixels (cells numbered left to right,
+top to bottom). Image 2 shows, at the same cell positions, what each equipment item really looks like in my game (cells 1-5:
+the boy wearing that pajama set; cells 6-10: the pillow). Copy their colors and designs. Image 3 shows the icon art style
+to match exactly: chunky pixel art item icons, clear dark outline, few colors, simple 2-3 step shading.
+
+Draw ONE item icon centred in each of the first 10 cells, about 26-28 pixels across, never touching the cell lines:
+1) cell 1 (row 1, column 1): the STRIPED SET: a yellow nightcap with a white pompom lying on neatly folded light-blue striped pajamas
+2) cell 2 (row 1, column 2): the MINT SET: a mint green knit beanie with a little sprout lying on folded mint green pajamas with a cream collar
+3) cell 3 (row 1, column 3): the WOOL SET: a fluffy cream sheep-ear cap lying on folded fluffy cream woolly pajamas
+4) cell 4 (row 1, column 4): the FRUIT SET: a red strawberry cap with a green leaf crown lying on folded peach-pink pajamas with a white collar
+5) cell 5 (row 2, column 1): the NIGHT SKY SET: a navy-violet sleeping cap with a crescent moon lying on folded deep violet pajamas with little stars
+6) cell 6 (row 2, column 2): a plain fluffy WHITE pillow with soft pale shading (the one the boy holds in the reference)
+7) cell 7 (row 2, column 3): the BUCKWHEAT pillow: tan beige-brown pillow with a darker brown outline and dotted stitched seams
+8) cell 8 (row 2, column 4): the CLOUD pillow: puffy cloud-shaped pillow, white and pale sky-blue, blue outline
+9) cell 9 (row 3, column 1): the MONSTER pillow: lilac blob plush with two mismatched button eyes (yellow and pink with X stitches) and a zig-zag stitched mouth
+10) cell 10 (row 3, column 2): the NIGHTMARE pillow: very dark navy-indigo pillow with frayed wispy corners, one glowing red eye and a light violet stitched crescent grin
+Cells 11 to 16 stay EMPTY (only the green checkerboard).
+For the pajama sets draw only the cap and the folded pajamas (no boy, no face). For pillows draw only the pillow.
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 8x8 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text, no numbers. Keep the green checkerboard and the dark green cell lines in every empty pixel.
