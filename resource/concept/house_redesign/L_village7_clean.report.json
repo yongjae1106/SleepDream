@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is my finished game background. Redraw it as CLEAN, hand-made pixel art: keep EVERYTHING exactly where it is - the same composition, every object at the same position and size (lighthouse, roof, timber frame, stone columns, stairs and every step, upper floor, bed, lamps, door, market stall, window, fences, grass line, cobblestones, moon, clouds, hills, village, sea), the same colors and the same mood. Do not move, add or remove anything.\n\nOnly clean up the rendering:\n- remove the noisy, grainy, jittery pixels: every surface is made of a few clean flat color clusters with deliberate 2-3 step shading, like a hand-placed pixel art tileset\n- wooden wall planks: clean straight horizontal plank lines, flat plank color, no speckle\n- sky, sea and hills: clean flat bands and clean dithering-free shapes, no noise\n- lamp glow: a few clean stepped rings of warm color, not noisy\n- keep crisp dark outlines on the house, stairs, bed, stall, door and window\n- limited palette (about 48 colors total)\n\nPixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur, no gradients. No text, no people.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village7_clean.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village7_clean.png.raw.png",
+  "raw_bytes": 1670120,
+  "elapsed_seconds": 68.838,
+  "model": null,
+  "session_id": "01a23a5c-fb3a-7110-aac8-d0308d0c46be",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village7_grid.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

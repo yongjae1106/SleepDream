@@ -1,0 +1,11 @@
+Image 1 is my finished game background. Redraw it as CLEAN, hand-made pixel art: keep EVERYTHING exactly where it is - the same composition, every object at the same position and size (lighthouse, roof, timber frame, stone columns, stairs and every step, upper floor, bed, lamps, door, market stall, window, fences, grass line, cobblestones, moon, clouds, hills, village, sea), the same colors and the same mood. Do not move, add or remove anything.
+
+Only clean up the rendering:
+- remove the noisy, grainy, jittery pixels: every surface is made of a few clean flat color clusters with deliberate 2-3 step shading, like a hand-placed pixel art tileset
+- wooden wall planks: clean straight horizontal plank lines, flat plank color, no speckle
+- sky, sea and hills: clean flat bands and clean dithering-free shapes, no noise
+- lamp glow: a few clean stepped rings of warm color, not noisy
+- keep crisp dark outlines on the house, stairs, bed, stall, door and window
+- limited palette (about 48 colors total)
+
+Pixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur, no gradients. No text, no people.
