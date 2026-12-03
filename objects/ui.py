@@ -301,51 +301,50 @@ class HUD:
         draw_text('X', x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')
 
     def draw_bag(self):
-        """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 (현실 교환소에서 바꾼다) + 이번 꿈의 장신구 (아이콘·이름·효과·개수)"""
+        """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 (현실 교환소에서 바꾼다) + 이번 꿈의 장신구 (아이콘·이름·효과·개수).
+        반투명 작은 창 (뒤 게임 화면이 비쳐 보이게)"""
         import items
         import progress
         import trinkets
         W, H = config.SCREEN_W, config.SCREEN_H
-        fill_rect(0, 0, W, H, (8, 6, 20), 150)
-        x1, y1, x2, y2 = 90, 70, W - 90, H - 60
-        nine('panel', x1, y1, x2, y2)
-        draw_text('장비', x1 + 40, y2 - 42, 26, (255, 240, 200))
-        draw_text('TAB 을 떼면 닫힌다', x2 - 40, y2 - 42, 16, (200, 195, 220), 'right')
+        PW, PH = 1000, 420
+        x1, y1 = (W - PW) // 2, (H - PH) // 2 + 10
+        x2, y2 = x1 + PW, y1 + PH
+        fill_rect(0, 0, W, H, (8, 6, 20), 70)
+        nine('panel', x1, y1, x2, y2, 0.8)
+        draw_text('장비', x1 + 30, y2 - 34, 22, (255, 240, 200))
 
         # 왼쪽: 장비 (세트·베개) + 지금 능력치
-        lx = x1 + 40
-        y = y2 - 110
+        lx, y = x1 + 30, y2 - 96
         for slot in items.SLOTS:
             iid = progress.equipped[slot]
             it = items.ITEMS[iid]
-            nine('slot', lx, y - 34, lx + 68, y + 34)
-            draw_icon(items.icon(iid), lx + 34, y)
-            draw_text(f'{items.SLOT_NAMES[slot]} · {it["name"]}', lx + 84, y + 12, 20, items.RARITY_COLORS[it['rarity']])
-            draw_text(it['desc'], lx + 84, y - 14, 16, (225, 220, 240))
-            y -= 92
-        draw_text(f'공격력 {self.player.atk}    최대 체력 {self.player.max_hp}', lx, y + 10, 18, (240, 235, 255))
-        draw_text('잠옷·베개는 현실 교환소에서 바꾼다', lx, y - 20, 14, (180, 175, 205))
+            draw_icon(items.icon(iid), lx + 28, y)
+            draw_text(f'{items.SLOT_NAMES[slot]} · {it["name"]}', lx + 64, y + 11, 18, items.RARITY_COLORS[it['rarity']])
+            draw_text(it['desc'], lx + 64, y - 12, 14, (225, 220, 240))
+            y -= 74
+        draw_text(f'공격력 {self.player.atk}   최대 체력 {self.player.max_hp}', lx, y + 8, 16, (240, 235, 255))
+        draw_text('잠옷·베개는 현실 교환소에서', lx, y - 18, 14, (180, 175, 205))
 
-        # 오른쪽: 장신구
-        rx = x1 + 470
-        fill_rect(rx - 24, y1 + 30, rx - 22, y2 - 70, (120, 105, 160))
+        # 오른쪽: 장신구 (두 줄씩)
+        rx = x1 + 384
+        fill_rect(rx - 20, y1 + 24, rx - 18, y2 - 24, (150, 135, 190), 160)
         counts = {}
         for t in progress.trinkets:
             counts[t] = counts.get(t, 0) + 1
-        draw_text(f'장신구  ({len(progress.trinkets)})', rx, y2 - 84, 20, (255, 240, 200))
+        draw_text(f'장신구 {len(progress.trinkets)}', rx, y2 - 34, 18, (255, 240, 200))
         if not counts:
-            draw_text('아직 없다 — 방을 깨면 나오는 상자에서', rx, y2 - 130, 16, (190, 185, 215))
+            draw_text('아직 없다 — 방을 깨면 나오는 상자에서', rx, y2 - 80, 14, (190, 185, 215))
             return
-        cols, cw, rh = 2, 330, 74
+        cw, rh = 306, 58
         for i, (t, n) in enumerate(counts.items()):
-            tx = rx + (i % cols) * cw
-            ty = y2 - 140 - (i // cols) * rh
+            tx, ty = rx + (i % 2) * cw, y2 - 86 - (i // 2) * rh
             if ty < y1 + 30:
                 break
             info = trinkets.TRINKETS[t]
-            draw_icon(trinkets.icon(t), tx + 30, ty)
-            draw_text(info['name'] + (f'  x{n}' if n > 1 else ''), tx + 70, ty + 12, 18, items.RARITY_COLORS[info['rarity']])
-            draw_text(info['desc'], tx + 70, ty - 12, 14, (225, 220, 240))
+            draw_icon(trinkets.icon(t), tx + 26, ty)
+            draw_text(info['name'] + (f' x{n}' if n > 1 else ''), tx + 60, ty + 11, 16, items.RARITY_COLORS[info['rarity']])
+            draw_text(info['desc'], tx + 60, ty - 11, 14, (225, 220, 240))
 
     def draw_floor_map(self):
         """층 지도 (방 지도 왼쪽): 가 본 방(밝게)·보이는 방(테두리)·지금 방(하늘색)·보스 방(빨강)·문으로 이어진 길"""
