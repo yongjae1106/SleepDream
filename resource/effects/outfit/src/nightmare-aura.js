@@ -1,98 +1,123 @@
-// Smoke trails as ribbons of soft lit puffs that wind as they climb are adapted from this repo's status/cursed,
-// itself after Sprite Fusion's open-source poison (https://www.spritefusion.com/pixel-art-vfx/poison),
-// MIT License, Copyright (c) 2026 Hugo Duprez.
-import { fit, rand, mix, smooth, TAU } from "../../core/index.js";
+// SleepDream: what the nightmare pillow brings with it, drawn round the wearer (not baked into the sprite).
+// Shadow tongues use ./_lib.js tongue (after Sprite Fusion's open-source fire, https://www.spritefusion.com/pixel-art-vfx/fire,
+// MIT License, Copyright (c) 2026 Hugo Duprez), turned inside out like ../shadow/shadow-flames.js.
+import { fit, rand, smooth, TAU } from "../../core/index.js";
+import { tongue } from "./_lib.js";
 
 export const meta = {
   name: "Nightmare aura",
-  desc: "Worn nightmare: navy shadow trails wind up off the body, a dark pool breathes at the feet, crimson motes like a red eye drift up and wink out.",
-  tags: ["status", "nightmare", "shadow", "aura", "equip", "loop"],
-  size: [80, 96],
-  origin: [40, 88],
+  desc: "Worn nightmare: red eyes open in the dark round the wearer and blink, inside-out shadow flames lick off the shoulders, crimson motes drift up.",
+  tags: ["status", "nightmare", "shadow", "aura", "equip", "eyes", "loop"],
+  size: [96, 100],
+  origin: [48, 92],
   duration: 2.4,
   loop: true,
   fps: 12,
   bg: "dark",
-  // body: half width and height of the wearer in pixels (SleepDream hero: about 44 x 62 dots)
-  // part: "all" | "back" (behind the wearer) | "front" (over the wearer)
+  // halfWidth, height: the wearer in pixels (SleepDream hero: about 44 x 62 dots)
+  // style: "eyes" | "flames" | "both";  part: "all" | "back" (behind the wearer) | "front" (over the wearer)
   options: {
     palette: ["#06061f", "#140f30", "#251a4a", "#3b2b6a", "#5a4a95", "#8c79c4", "#cc9be2", "#f2dcff"],
     eye: ["#5a0e1c", "#b01e32", "#e8384a", "#ff9a9a"],
-    halfWidth: 21, height: 62, part: "all", seed: 5,
+    halfWidth: 21, height: 62, style: "both", part: "all", seed: 5,
   },
 };
 
 const D = meta.duration;
+const wrap = (v) => ((v % D) + D) % D;
 
-// a trail: puffs born at (x0, y0) every D/n seconds, climbing, swelling, cooling to the dark end and thinning out
-function trail(p, C, x0, y0, j, t, side, k0, rise, life = 1.7, n = 11) {
-  for (let i = n - 1; i >= 0; i--) {
-    const age = (((t - (i / n) * D - j * 0.41) % D) + D) % D, tb = t - age, u = age / life;
-    if (u >= 1) continue;
-    const sway = Math.sin((tb / D) * TAU * 2 + j * 1.9) * 3.5 * Math.min(1, u * 1.5);
-    const x = x0 + side * u * 10 + sway + (rand(i, j, 71) - 0.5) * 2 * u;
-    const y = y0 - age * rise - 4 * u * u;
-    const r = (1.2 + 3.2 * (1 - Math.pow(1 - u, 3))) * (0.75 + 0.5 * rand(i, j, 72));
-    const k = Math.min(1, smooth(0, 0.12, u) * (1 - smooth(0.5, 1, u)) * k0 * 1.4);
-    const c = mix(rand(i, j, 70) < 0.5 ? C[5] : C[4], C[2], u * 0.85);       // 밝은 남보라에서 어두운 남색으로 식는다
-    p.disc(x, y, r * 1.1, c, k * 0.45);
-    p.disc(x + r * 0.05, y + r * 0.1, r * 0.75, mix(c, C[0], 0.3), k * 0.6);
-    p.disc(x - r * 0.25, y - r * 0.3, r * 0.45, mix(c, C[6], 0.45), k * 0.5 * (1 - u * 0.6));     // 위쪽 밝은 테
-    if (i % 3 === 0) p.glow(x, y, r * 1.8, C[5], 0.1 * k);
+// the eyes: spots round the body where the dark gathers, a red eye opens, looks, blinks once, shuts, the dark thins away.
+// [x share of half width, y share of height, start, life, size, behind?]
+const EYES = [
+  [-1.25, 0.78, 0.0, 1.5, 1.0, true],
+  [1.3, 0.55, 0.55, 1.3, 0.85, true],
+  [-1.05, 0.3, 1.2, 1.2, 0.75, false],
+  [1.15, 0.95, 1.7, 1.4, 0.9, true],
+  [0.95, 0.18, 0.9, 1.0, 0.7, false],
+];
+
+function eye(p, C, E, x, y, u, s, j) {
+  // the dark it opens in: a blot that swells in and thins out
+  const dark = smooth(0, 0.2, u) * (1 - smooth(0.8, 1, u));
+  if (dark <= 0) return;
+  const R = 5.5 * s;
+  p.disc(x, y, R * 1.3, C[1], 0.55 * dark);
+  p.disc(x, y, R, C[0], 0.85 * dark);
+  // the lid: opens 0.2 -> 0.35, a blink at 0.6, shuts 0.75 -> 0.85
+  let open = smooth(0.2, 0.35, u) * (1 - smooth(0.75, 0.85, u));
+  if (u > 0.57 && u < 0.63) open *= 0.15;
+  const hw = Math.round(3.5 * s + 0.5), hh = 2.2 * s * open;
+  if (hh < 0.4) {
+    if (open > 0) p.line(x - hw + 1, y, x + hw - 1, y, E[1], dark);        // a red slit
+    return;
+  }
+  for (let dx = -hw; dx <= hw; dx++) {
+    const h = Math.round(hh * Math.sqrt(1 - (dx / (hw + 0.5)) ** 2));
+    for (let dy = -h; dy <= h; dy++) p.px(x + dx, y + dy, Math.abs(dy) === h ? E[1] : E[2]);
+  }
+  // the pupil: a black slit that drifts as it looks about
+  const look = Math.round(Math.sin(u * TAU * 1.5 + j) * (hw - 2));
+  for (let dy = -Math.floor(hh); dy <= Math.floor(hh); dy++) p.px(x + look, y + dy, C[0]);
+  p.px(x + look - 1, y - Math.max(0, Math.floor(hh) - 1), E[3]);
+  p.glow(x, y, 8 * s, E[2], 0.45 * open * dark);
+}
+
+function eyes(p, o, t, back) {
+  const C = fit(o.palette, 8), E = fit(o.eye, 4), W = o.halfWidth, H = o.height;
+  EYES.forEach(([xs, ys, start, life, s, behind], j) => {
+    if (behind !== back) return;
+    const age = wrap(t - start);
+    if (age > life) return;
+    const drift = Math.sin((age / life) * Math.PI) * 2;
+    eye(p, C, E, Math.round(xs * W), Math.round(-ys * H - drift), age / life, s, j);
+  });
+}
+
+// inside-out shadow flames licking up off the shoulders and the back: a pale violet skin round a black heart
+// [x share of half width, y share of height, height, width, seed]
+const TONGUES = [[-0.85, 0.72, 15, 3.6, 1], [-0.55, 0.9, 11, 2.8, 2], [0.75, 0.78, 13, 3.2, 3], [0.35, 0.98, 9, 2.4, 4], [-1.0, 0.35, 10, 2.8, 5], [0.95, 0.3, 9, 2.6, 6]];
+
+function flames(p, o, t) {
+  const C = fit(o.palette, 8), W = o.halfWidth, H = o.height;
+  for (const [xs, ys, h0, w, n] of TONGUES) {
+    const ph = (t / D) * TAU, h = h0 * (0.7 + 0.3 * Math.sin(ph * 2 + n * 1.7)), sx = Math.sin(ph + n) * 3;
+    tongue(p, Math.round(xs * W), Math.round(-ys * H), h, w, sx, C, t, D, n);
+  }
+  // licks of shadow breaking off the tips and fading as they climb
+  for (let i = 0; i < 10; i++) {
+    const per = D / 2, age = wrap(t + rand(i, 3) * per) % per, u = age / per;
+    const [xs, ys] = TONGUES[i % TONGUES.length];
+    const x = Math.round(xs * W + Math.sin(u * 5 + i) * 2), y = Math.round(-ys * H - 10 - u * 22);
+    const k = smooth(0, 0.15, u) * (1 - smooth(0.5, 1, u));
+    if (k > 0.05) p.dot(x, y, u < 0.4 ? C[5] : C[3], k);
   }
 }
 
-// crimson motes: a spark is born low on the body, drifts up with a little wobble, flickers and winks out
+// crimson motes, like the red eye's light, drifting up off the sides
 function motes(p, o, t, front) {
-  const E = fit(o.eye, 4), W = o.halfWidth, n = 8;
-  for (let i = 0; i < n; i++) {
-    const per = D / (1 + (i % 2)), off = rand(i, 3) * per, age = (((t + off) % per) + per) % per, u = age / per;
-    const life = 0.75;
-    if (u > life || (i % 2 === 0) !== front) continue;
-    const v = u / life, cycleNo = Math.floor((t + off) / per);
-    const side = rand(i, cycleNo, 4) < 0.5 ? -1 : 1;                 // 몸 양옆에서만 (얼굴·몸 위에 빨간 점이 찍히지 않게)
-    const x0 = side * (W * 0.75 + rand(i, cycleNo, 5) * 9), y0 = -6 - rand(i, cycleNo, 6) * 40;
-    const x = Math.round(x0 + Math.sin(v * TAU + i) * 1.5), y = Math.round(y0 - v * 18);
+  const E = fit(o.eye, 4), W = o.halfWidth;
+  for (let i = 0; i < 8; i++) {
+    if ((i % 2 === 0) !== front) continue;
+    const per = D / (1 + (i % 2)), off = rand(i, 3) * per, age = wrap(t + off) % per, u = age / per, life = 0.75;
+    if (u > life) continue;
+    const v = u / life, n = Math.floor((t + off) / per), side = rand(i, n, 4) < 0.5 ? -1 : 1;
+    const x = Math.round(side * (W * 0.8 + rand(i, n, 5) * 9) + Math.sin(v * TAU + i) * 1.5), y = Math.round(-6 - rand(i, n, 6) * 40 - v * 18);
     const fade = smooth(0, 0.15, v) * (1 - smooth(0.6, 1, v));
-    const big = rand(i, cycleNo, 7) < 0.35 && v < 0.6;
     p.px(x, y, v < 0.4 ? E[3] : E[2]);
-    if (big) {
-      p.px(x + 1, y, E[1]); p.px(x - 1, y, E[1]); p.px(x, y + 1, E[0]);
-    } else if (v > 0.5) p.px(x, y + 1, E[0]);
+    if (v > 0.5) p.px(x, y + 1, E[0]);
     p.glow(x, y, 4, E[2], 0.35 * fade);
   }
 }
 
 export function drawBack(p, t, o) {
   if (o.part === "front") return;
-  const C = fit(o.palette, 8), W = o.halfWidth, H = o.height, ph = (t / D) * TAU;
-  // the dark pool round the feet, breathing, its rim catching violet
-  const rx = W + 5 + 2 * Math.sin(ph);
-  for (let x = Math.floor(-rx - 1); x <= rx + 1; x++) {
-    const q = Math.abs(x + 0.5) / rx, nz = rand(x, 31);
-    if (q > 1 + nz * 0.1) continue;
-    p.px(x, 0, q > 0.82 ? C[4] : nz < 0.25 ? C[2] : C[1]);
-    if (q < 0.8) p.px(x, 1, C[0]);
-    if (q < 0.5 && nz < 0.6) p.px(x, 2, C[0]);
-  }
-  p.shade(-rx - 6, -4, rx + 6, 5, (x, y, out) => {
-    const d = Math.hypot(x / (rx + 6), y / 4);
-    if (d < 1) (out.l = C[4]), (out.k = 0.18 * (1 - d) * (1 - d));
-  });
-  // shadow trails from behind the body: shoulders and hips
-  trail(p, C, -W + 1, -H * 0.66, 0, t, -1, 0.8, 18, 1.8, 12);    // 왼 어깨: 가장 높이
-  trail(p, C, W - 3, -H * 0.5, 1, t, 1, 0.6, 13, 1.3, 9);         // 오른 옆구리: 짧게
-  trail(p, C, -W + 5, -H * 0.18, 2, t, -1, 0.45, 10, 1.0, 7);     // 왼 허리: 낮게 맴돎
-  trail(p, C, W - 6, -H * 0.86, 3, t, 1, 0.5, 15, 1.2, 8);        // 머리 뒤 오른쪽: 가늘게
+  if (o.style !== "eyes") flames(p, o, t);
+  if (o.style !== "flames") eyes(p, o, t, true);
   motes(p, o, t, false);
-  p.glow(0, -H * 0.45, 30, C[3], 0.1);
 }
 
 export function draw(p, t, o) {
   if (o.part === "back") return;
-  const C = fit(o.palette, 8), W = o.halfWidth;
-  // thin wisps curling up in front of the shins
-  trail(p, C, -W * 0.6, -2, 4, t, -1, 0.3, 9, 0.9, 6);
-  trail(p, C, W * 0.4, -2, 5, t, 1, 0.25, 8, 0.8, 5);
+  if (o.style !== "flames") eyes(p, o, t, false);
   motes(p, o, t, true);
 }
