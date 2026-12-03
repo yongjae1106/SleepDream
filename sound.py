@@ -22,7 +22,7 @@ BGM = {
 ROOM_BGM = ['cloud', 'star', 'clock', 'water']
 
 SFX = {
-    'swing': ['swosch 1.wav', 'swosch 2.wav'],       # 베개 휘두르기 (번갈아)
+    'swing': ['swosch 1.wav'],                       # 베개 휘두르기 (1·2·3타 모두 같은 소리, 악몽 베개 3타는 press)
     'press': ['nightmare attack thump.wav'],          # 악몽 베개 3타 짓누르기
     'jump': ['jump1.wav', 'jump2.wav'],
     'step': ['Step 1.wav', 'Step 2.wav'],             # 발소리
