@@ -27,6 +27,7 @@ SFX = {
     'press': ['nightmare attack thump.wav'],          # 악몽 베개 3타 짓누르기
     'jump': ['jump1.wav'],                           # 뛰어오를 때
     'land': ['jump2.wav'],                           # 착지할 때
+    'dash': ['dash.wav'],                            # 대시
     'step': ['Step 1.wav', 'Step 2.wav'],             # 발소리
     'lance': ['Lasers.wav'],                          # 꿈빛 화살
     'star_fall': ['Skill Starfall attack.wav'],       # 별똥별: 별 하나가 위에서 떨어지기 시작

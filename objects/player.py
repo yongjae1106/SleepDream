@@ -107,6 +107,7 @@ class Dash:
     def enter(p, e):
         p.timer = 0.0
         p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+        sound.play('dash')
         p.trail = []
         p.dash_ground = p.on_ground         # 땅에서 시작한 대시는 비탈을 따라 오르내린다
 
