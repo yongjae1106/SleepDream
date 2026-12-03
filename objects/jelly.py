@@ -137,24 +137,32 @@ class StarBullet:
         dt = game_framework.frame_time
         self.t += dt
         self.age += dt
+        px, py = self.x, self.y
         self.x += self.vx * dt
         self.y += self.vy * dt
         p = self.target
         ab = p.attack_bb()                                  # 베개로 쳐서 지우기
         if ab and ab[0] - 8 < self.x < ab[2] + 8 and ab[1] - 8 < self.y < ab[3] + 8:
-            from objects.effect import Ring
-            game_world.add_object(Ring(self.x, self.y, (255, 194, 208), 16, 0.18), game_world.EFFECT)
-            game_world.remove_object(self)
+            self.pop(self.x, self.y)
             return
         if not p.is_dead:
             bb = p.get_bb()
             r = C['bullet_r']
             if bb and bb[0] - r < self.x < bb[2] + r and bb[1] - r < self.y < bb[3] + r:
                 p.take_damage(1, self.x)
-                game_world.remove_object(self)
+                self.pop(self.x, self.y)
                 return
-        if self.age > C['bullet_life'] or self.terrain.blocked(self.x, self.y) or not (0 < self.x < self.terrain.width):
+        if self.terrain.blocked(self.x, self.y):                  # 벽·땅: 부딪히기 바로 앞 자리에서 톡
+            self.pop(px, py)
+            return
+        if self.age > C['bullet_life'] or not (0 < self.x < self.terrain.width):
             game_world.remove_object(self)
+
+    def pop(self, x, y):
+        """톡 터지며 사라짐 (pixelfx impacts/orb-pop): 벽·땅에 부딪힘, 베개로 쳐냄, 주인공에 맞음"""
+        from objects.fx_sprite import FxSprite
+        game_world.add_object(FxSprite('effects/enemies/orb_pop', x, y, scale=2), game_world.EFFECT)
+        game_world.remove_object(self)
 
     def handle_collision(self, group, other):
         pass

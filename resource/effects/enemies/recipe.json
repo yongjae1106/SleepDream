@@ -19,6 +19,11 @@
    "effect": "projectiles/glint-orb (새로, src/glint-orb.js)",
    "use": "별 해파리 탄 (지금 쓰는 것)",
    "opts": {}
+  },
+  "orb_pop": {
+   "effect": "impacts/orb-pop (새로, src/orb-pop.js)",
+   "use": "별 해파리 탄이 벽·땅·베개·주인공에 닿아 터질 때",
+   "opts": {}
   }
  }
 }
