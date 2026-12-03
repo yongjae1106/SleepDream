@@ -482,6 +482,8 @@ class Player:
                 return
             if isinstance(kind, Crumble):
                 kind.step_on()
+            if not self.on_ground:                  # 공중에서 내려와 닿은 순간 = 착지
+                sound.play('land')
             self.bounced = False
             self.on_ground = True
             self.coyote = config.COYOTE_TIME

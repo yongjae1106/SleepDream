@@ -25,7 +25,8 @@ SFX = {
     'swing': ['swosch 1.wav'],                       # 베개 휘두르기 1·2타
     'swing3': ['swosch 2.wav'],                      # 3타 마무리 (악몽 베개 3타는 press)
     'press': ['nightmare attack thump.wav'],          # 악몽 베개 3타 짓누르기
-    'jump': ['jump1.wav', 'jump2.wav'],
+    'jump': ['jump1.wav'],                           # 뛰어오를 때
+    'land': ['jump2.wav'],                           # 착지할 때
     'step': ['Step 1.wav', 'Step 2.wav'],             # 발소리
     'lance': ['Lasers.wav'],                          # 꿈빛 화살
     'star_fall': ['Skill Starfall attack.wav'],       # 별똥별: 별 하나가 위에서 떨어지기 시작
@@ -37,7 +38,7 @@ SFX = {
     'pause': ['Pause.wav'],
 }
 # 효과음 크기 (0~128)
-VOLUME = {'step': 40, 'star_fall': 70, 'star_land': 80, 'star_hit': 90, 'swing': 90, 'swing3': 90, 'jump': 70}
+VOLUME = {'step': 40, 'star_fall': 70, 'star_land': 80, 'star_hit': 90, 'swing': 90, 'swing3': 90, 'jump': 70, 'land': 70}
 MUSIC_VOLUME = 64
 
 _wav = {}
