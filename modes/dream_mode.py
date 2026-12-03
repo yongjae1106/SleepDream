@@ -40,6 +40,7 @@ max_stage = 0
 floor = None                   # 지금 층 지도 (objects/floor.py)
 node = None                    # 지금 있는 방 (층 지도의 칸)
 floor_no = 1                   # 몇 층
+theme_order = []               # 층마다 배경 테마 (층을 넘어가야 바뀐다)
 room_shadows = 0               # 이 방에 그림자가 어느 단계까지 나왔나 (단계가 오르는 순간 더 생긴다)
 locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
 boss_timer = 0.0
@@ -104,8 +105,12 @@ def init():
 def new_floor():
     """새 층 지도를 만들고 시작 방으로. 악몽 게이지는 층마다 처음부터"""
     global floor, locked, boss, boss_timer
-    themes = [config.ONLY_ROOM] if config.ONLY_ROOM is not None else list(range(len(ROOMS)))
-    floor = Floor(floor_no, themes)
+    global theme_order
+    if floor_no == 1:                                   # 이번 꿈의 층 테마 순서 (4 층마다 한 바퀴)
+        theme_order = list(range(len(ROOMS)))
+        random.shuffle(theme_order)
+    theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else theme_order[(floor_no - 1) % len(theme_order)]
+    floor = Floor(floor_no, theme)
     nightmare.value = 0.0
     locked, boss, boss_timer = False, None, 0.0
     enter_node(floor.start)
@@ -126,7 +131,7 @@ def enter_node(target, came=None):
         room.doors = []
         hud.show(f'{floor_no}층 · 누르미의 방', 2.0)
         return
-    enter_room(node.theme, spawn=not node.cleared)
+    enter_room(node.theme, spawn=not node.cleared, layout_seed=node.layout_seed)
     spots = room.door_spots(list(node.doors), node.seed)
     room.doors = []
     for d, (x, y) in spots.items():
@@ -274,7 +279,7 @@ def on_room_cleared():
     if heal and player.hp < player.max_hp:
         player.hp = min(player.max_hp, player.hp + heal)
         game_world.add_object(FloatText(player.x, player.y + 150, f'+{heal} ♥', (255, 160, 170), 20, 0.9), game_world.EFFECT)
-    if node is None or node.kind != 'normal':
+    if node is None or node.kind == 'boss':           # 시작 방도 깨면 상자
         return
     # 주인공 옆, 같은 높이 근처의 바닥 (양쪽 160·100px 을 차례로 본다)
     t = room.terrain
@@ -331,13 +336,13 @@ def thorns():
             damage(e, round(player.atk * trinkets.THORNS_DMG * n), player.x)
 
 
-def enter_room(index, arena=False, spawn=True):
+def enter_room(index, arena=False, spawn=True, layout_seed=None):
     for o in game_world.world[game_world.OBJECT][:]:
         if o is not player:
             game_world.remove_object(o)
     enemies.clear()
 
-    room.load(index, arena)
+    room.load(index, arena, layout_seed)
     camera.reset(room.width, room.height)
     player.terrain = room.terrain
     player.x, player.y = room.start

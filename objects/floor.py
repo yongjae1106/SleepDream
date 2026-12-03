@@ -2,9 +2,12 @@
 #
 # 시작 방에서 이웃 칸으로 방을 하나씩 붙여 나간다. 이미 방이 둘 이상 붙어 있는 칸에는 붙이지 않아서 갈래가 많은 나무 모양이 된다.
 # 보스 방은 시작 방에서 가장 먼 막다른 방. 방마다 문은 이웃 방 수만큼 (W 왼쪽, E 오른쪽, N 위쪽, S 아래쪽 이웃).
-# 방 하나 = 꿈 방 테마 하나 (objects/room.py ROOMS), 지도는 그 테마의 고정 방.
+# 한 층 = 꿈 방 테마 하나 (objects/room.py ROOMS): 층을 넘어가야 배경이 바뀐다.
+# 방 지형: 시작 방은 그 테마의 고정 지도, 나머지는 고정 지도(MAP_SHARE) 또는 무작위 지형(방마다 시드 고정).
 import random
 from collections import deque
+
+MAP_SHARE = 0.4               # 시작 방이 아닌 방이 고정 지도일 확률
 
 DIRS = {'W': (-1, 0), 'E': (1, 0), 'N': (0, 1), 'S': (0, -1)}
 OPPOSITE = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N'}
@@ -18,7 +21,8 @@ class Node:
         self.doors = {}               # 방향 -> 이웃 Node
         self.visited = False          # 들어가 봤나
         self.seen = False             # 미니맵에 보이나 (가 본 방과 그 이웃)
-        self.cleared = kind == 'start'
+        self.cleared = False           # 시작 방에도 적이 있다
+        self.layout_seed = None        # None = 고정 지도, 숫자 = 그 시드의 무작위 지형
         self.chest = None             # 보상 상자: None(아직) / 'closed' / 'opened'
         self.seed = random.random()
 
@@ -27,13 +31,18 @@ class Node:
 
 
 class Floor:
-    def __init__(self, number, themes, count=None):
-        """number: 몇 층 (1부터). themes: 쓸 수 있는 방 테마 번호들"""
+    def __init__(self, number, theme, count=None):
+        """number: 몇 층 (1부터). theme: 이 층의 방 테마 번호 (모든 방이 같은 배경)"""
         self.number = number
+        self.theme = theme
+        themes = [theme]
         n = count or random.randint(5, 8) + min(4, number - 1)
         for _ in range(200):                      # 막다른 방이 생길 때까지 다시
             if self._grow(n, themes):
                 break
+        for nd in self.nodes.values():
+            if nd.kind == 'normal' and random.random() >= MAP_SHARE:
+                nd.layout_seed = random.random()
         self.start = self.nodes[(0, 0)]
         self.start.visited = True
         self.reveal(self.start)

@@ -106,13 +106,16 @@ class Room:
         self.level = None
         self.doors = []                   # [{'dir', 'x', 'y', 'label', 'color'}] 층 지도의 이웃 방으로 가는 문 (dream_mode 가 정함)
 
-    def load(self, index, arena=False):
-        """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층)"""
+    def load(self, index, arena=False, layout_seed=None):
+        """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층).
+        layout_seed: 숫자면 고정 지도 대신 그 시드의 무작위 지형 (같은 테마 배경·발판)"""
         self.index = index
         self.data = ROOMS[index]
         self.exit_open = False
         if arena:
             self.level = level.arena(random.random())
+        elif layout_seed is not None:
+            self.level = level.generate(layout_seed)
         elif self.data.get('map'):                      # 고정 방 (Codex 참고 그림을 따라 만든 칸 지도)
             self.level = level.load_map(self.data['map'])
         else:
