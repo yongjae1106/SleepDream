@@ -136,7 +136,7 @@ def enter_node(target, came=None):
         room.doors = []
         hud.show(f'{floor_no}층 · 누르미의 방', 2.0)
         return
-    enter_room(node.theme, spawn=not node.cleared, layout_seed=node.layout_seed)
+    enter_room(node.theme, spawn=not node.cleared, layout_seed=node.layout_seed, mirror=node.mirror)
     spots = room.door_spots(list(node.doors), node.seed)
     room.doors = []
     for d, (x, y) in spots.items():
@@ -366,13 +366,13 @@ def thorns():
             damage(e, round(player.atk * trinkets.THORNS_DMG * n), player.x)
 
 
-def enter_room(index, arena=False, spawn=True, layout_seed=None):
+def enter_room(index, arena=False, spawn=True, layout_seed=None, mirror=False):
     for o in game_world.world[game_world.OBJECT][:]:
         if o is not player:
             game_world.remove_object(o)
     enemies.clear()
 
-    room.load(index, arena, layout_seed)
+    room.load(index, arena, layout_seed, mirror)
     camera.reset(room.width, room.height)
     player.terrain = room.terrain
     player.x, player.y = room.start

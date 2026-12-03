@@ -7,7 +7,8 @@
 import random
 from collections import deque
 
-MAP_SHARE = 0.4               # 시작 방이 아닌 방이 고정 지도일 확률
+MAP_SHARE = 1.0               # 고정 지도 확률 (1.0 = 모든 방이 그 테마의 고정 지도: 우리가 만든 비탈·땅 그림 그대로)
+MIRROR_SHARE = 0.5            # 시작 방이 아닌 방이 좌우를 뒤집은 지도일 확률 (같은 방만 반복되지 않게)
 
 DIRS = {'W': (-1, 0), 'E': (1, 0), 'N': (0, 1), 'S': (0, -1)}
 OPPOSITE = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N'}
@@ -23,6 +24,7 @@ class Node:
         self.seen = False             # 미니맵에 보이나 (가 본 방과 그 이웃)
         self.cleared = False           # 시작 방에도 적이 있다
         self.layout_seed = None        # None = 고정 지도, 숫자 = 그 시드의 무작위 지형
+        self.mirror = False            # 고정 지도를 좌우로 뒤집어 쓰나
         self.chest = None             # 보상 상자: None(아직) / 'closed' / 'opened'
         self.seed = random.random()
 
@@ -43,6 +45,8 @@ class Floor:
         for nd in self.nodes.values():
             if nd.kind == 'normal' and random.random() >= MAP_SHARE:
                 nd.layout_seed = random.random()
+            if nd.kind != 'start' and random.random() < MIRROR_SHARE:
+                nd.mirror = True
         self.start = self.nodes[(0, 0)]
         self.start.visited = True
         self.reveal(self.start)

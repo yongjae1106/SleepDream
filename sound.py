@@ -28,6 +28,7 @@ SFX = {
     'jump': ['jump1.wav'],                           # 뛰어오를 때
     'land': ['jump2.wav'],                           # 착지할 때
     'dash': ['dash.wav'],                            # 대시
+    'bounce': ['Jump set.wav'],                      # 점프대(튕김 발판)
     'hurt': ['hurt.wav'],                            # 주인공이 맞음
     'hit': ['hit.wav'],                              # 적을 맞힘
     'shard': ['Shared.wav'],                         # 꿈 조각 줍기, 보상 상자 열리는 순간

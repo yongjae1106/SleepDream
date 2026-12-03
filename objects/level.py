@@ -309,13 +309,17 @@ ONEWAY_CH = 'ESC'             # 흙·돌·구름 떠 있는 땅 (위에만 선�
 SLOPE_CH = '/' + chr(92)      # 비탈 두 가지
 
 
-def load_map(name):
+def load_map(name, mirror=False):
+    """mirror: 좌우를 뒤집은 방 (같은 지도·그림으로 다른 방처럼: 층 안의 방마다 반반)"""
     import os
     import config
     path = os.path.join(config.RESOURCE_DIR, 'levels', name + '.txt')
     with open(path, encoding='utf-8') as f:
         lines = [ln.rstrip('\n') for ln in f if ln.strip('\n')]
     rows, cols = len(lines), max(len(ln) for ln in lines)
+    if mirror:                                    # 글자를 거꾸로, 비탈 방향도 바꿔서
+        swap = {'/': chr(92), chr(92): '/'}
+        lines = [''.join(swap.get(c, c) for c in ln.ljust(cols, '.')[::-1]) for ln in lines]
     grid, spawns, start, door = {}, [], (90, TILE), None
     for r, ln in enumerate(lines):
         j = rows - 1 - r
@@ -370,4 +374,5 @@ def load_map(name):
     lv = Level(t, start, door, {}, [], grid)
     lv.spawns = spawns
     lv.fixed = name
+    lv.mirror = mirror
     return lv

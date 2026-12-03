@@ -106,7 +106,7 @@ class Room:
         self.level = None
         self.doors = []                   # [{'dir', 'x', 'y', 'label', 'color'}] 층 지도의 이웃 방으로 가는 문 (dream_mode 가 정함)
 
-    def load(self, index, arena=False, layout_seed=None):
+    def load(self, index, arena=False, layout_seed=None, mirror=False):
         """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층).
         layout_seed: 숫자면 고정 지도 대신 그 시드의 무작위 지형 (같은 테마 배경·발판)"""
         self.index = index
@@ -117,7 +117,7 @@ class Room:
         elif layout_seed is not None:
             self.level = level.generate(layout_seed)
         elif self.data.get('map'):                      # 고정 방 (Codex 참고 그림을 따라 만든 칸 지도)
-            self.level = level.load_map(self.data['map'])
+            self.level = level.load_map(self.data['map'], mirror)
         else:
             self.level = level.generate(random.random())
         self.terrain = self.level.terrain
@@ -493,8 +493,13 @@ class Room:
                 name = f'land_{row}_{col}'
                 if not os.path.exists(os.path.join(folder, name + '.png')):
                     continue                                 # 빈 하늘 조각은 저장하지 않았다
-                if camera.visible(x, x + ch, bottom=top - ch, top=top):
-                    img = bg_image(name, folder)
+                img = bg_image(name, folder)
+                if getattr(self.level, 'mirror', False):       # 좌우를 뒤집은 방: 조각을 거울 자리에 뒤집어 그린다
+                    mx = self.width - x - img.w
+                    if camera.visible(mx, mx + img.w, bottom=top - ch, top=top):
+                        img.clip_composite_draw(0, 0, img.w, img.h, 0, 'h', mx - ox + img.w / 2,
+                                                top - img.h / 2 - oy, img.w, img.h)
+                elif camera.visible(x, x + ch, bottom=top - ch, top=top):
                     img.draw_to_origin(x - ox, top - img.h - oy)
         if os.path.exists(os.path.join(folder, 'track.png')):
             track = bg_image('track', folder)

@@ -476,6 +476,7 @@ class Player:
             self.y, self.vy = top, 0.0
             self.riding = kind if isinstance(kind, Mover) else None
             if kind == 'bounce':            # 튕김 발판: 높이 튕겨 오른다
+                sound.play('bounce')
                 self.vy = BOUNCE_SPEED
                 self.y = top + 0.5
                 self.on_ground = False
