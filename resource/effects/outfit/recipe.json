@@ -26,7 +26,22 @@
     "wind": -5,
     "light": 0.6
    }
+  },
+  "nightmare_aura_back": {
+   "effect": "status/nightmare-aura",
+   "opts": {
+    "part": "back"
+   },
+   "note": "직접 만든 효과 (src/nightmare-aura.js). 캐릭터 뒤에: 발밑 어두운 웅덩이 + 몸에서 피어오르는 남색 그림자 + 뒤쪽 진홍 불씨"
+  },
+  "nightmare_aura_front": {
+   "effect": "status/nightmare-aura",
+   "opts": {
+    "part": "front"
+   },
+   "note": "캐릭터 앞에: 정강이 앞 옅은 그림자 + 앞쪽 진홍 불씨"
   }
  },
- "note": "별밤 잠옷(pj_starry) 별 위에 겹친다. 별 자리·반짝일 별은 resource/player/parts/pj_starry_stars.json (tools/outfit_full.py stars). 게임에서는 2배(nearest)로 그린다 / nightmare_embers: 악몽 베개(pillow_nightmare) 진홍 불씨, 자리는 resource/player/parts/pillow_nightmare_fx.json (tools/nightmare_pxl.py), 캐릭터 앞에 그린다"
+ "note": "별밤 잠옷(pj_starry) 별 위에 겹친다. 별 자리·반짝일 별은 resource/player/parts/pj_starry_stars.json (tools/outfit_full.py stars). 게임에서는 2배(nearest)로 그린다 / nightmare_embers: 악몽 베개(pillow_nightmare) 진홍 불씨, 자리는 resource/player/parts/pillow_nightmare_fx.json (tools/nightmare_pxl.py), 캐릭터 앞에 그린다",
+ "how_nightmare_aura": "pixelfx 체크아웃의 src/fx/status/nightmare-aura.js 로 복사 -> node tools/render.mjs status/nightmare-aura --sheet --no-actor --opts '{\"part\":\"back\"}' (front 도) -> nightmare_aura_<part>.png/.json. 기준점 pivot [40,88] = 발, 게임에서 2배"
 }

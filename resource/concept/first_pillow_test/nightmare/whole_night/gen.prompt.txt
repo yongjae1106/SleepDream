@@ -3,7 +3,7 @@ a navy-violet sleeping cap with a crescent moon, deep violet night-sky pajamas, 
 158x158 pixel grid where every pixel is one 8x8 square block; the empty background is a green
 checkerboard, one green square per pixel.
 
-Task: replace ONLY the white pillow under his arm with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. Same size as the white
+Task: replace ONLY the white pillow under his arm with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. IMPORTANT: the new pillow must be EXACTLY the same pillow as in image 3 (same shape, same frayed wisp corners, same colors): a very dark navy-indigo pillow (much darker and bluer than the violet pajamas, almost black-navy), a light violet stitched crescent grin and one red eye. Do NOT tint the pillow violet or purple like the pajamas; it must stay clearly darker and bluer than the pajamas so it stands out against them. Same size as the white
 pillow (it may be a little bigger), held under the arm in exactly the same place and the same way in every frame; the
 hand and arm that hold it stay in front of it like before. Draw the SAME pillow in all six frames.
 

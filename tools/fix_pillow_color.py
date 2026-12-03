@@ -25,10 +25,14 @@ def lum(c):
     return c[..., 0] * 0.299 + c[..., 1] * 0.587 + c[..., 2] * 0.114
 
 
+PAL_STATE = os.environ.get('PAL_STATE', 'idle')     # 이 동작의 FROM 조합 베개 색을 쓴다 (사용자: 기본+악몽 대기 베개 색)
+
+
 def pillow_colors():
-    """FROM 조합 달리기에서 FROM 세트에 없는 색 = 베개 색 (빨간 눈 빼고)"""
+    """FROM 조합의 PAL_STATE 동작에서 FROM 세트에 없는 색 = 베개 색 (빨간 눈 빼고)"""
     def cols(d):
-        c = np.concatenate([np.asarray(Image.open(d / f'run{k}.png').convert('RGBA')).reshape(-1, 4) for k in range(6)])
+        fs = [d / f'run{k}.png' for k in range(6)] if PAL_STATE == 'run' else sorted((d / PAL_STATE).glob(f'{PAL_STATE}[0-9].png'))
+        c = np.concatenate([np.asarray(Image.open(f).convert('RGBA')).reshape(-1, 4) for f in fs])
         return np.unique(c[c[:, 3] > 0][:, :3], axis=0).astype(int)
     combo = cols(ROOT / 'resource/concept/first_pillow_test' / PILLOW / f'whole_{FROM}')
     setp = cols(ROOT / 'resource/concept/first_set_test' / FROM)

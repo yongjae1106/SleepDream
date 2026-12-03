@@ -2,7 +2,7 @@ Image 1 is a pixel art sprite sheet: 2 frames of a getting hit (recoil) animatio
 brown hair, a navy-violet sleeping cap with a crescent moon, deep violet night-sky pajamas, a white pillow). It is drawn on a 126x126 pixel grid where every pixel is one
 10x10 square block; the empty background is a green checkerboard, one green square per pixel.
 
-Task: replace ONLY the white pillow with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. In every frame the new pillow takes
+Task: replace ONLY the white pillow with the pillow from image 2: a deep indigo nightmare pillow: a dark indigo-violet pillow with a dark outline, a wide stitched crescent-moon grin in light violet, one glowing red eye, and frayed shadowy torn-looking corners that curl like wisps. IMPORTANT: the new pillow must be EXACTLY the same pillow as in image 3 (same shape, same frayed wisp corners, same colors): a very dark navy-indigo pillow (much darker and bluer than the violet pajamas, almost black-navy), a light violet stitched crescent grin and one red eye. Do NOT tint the pillow violet or purple like the pajamas; it must stay clearly darker and bluer than the pajamas so it stands out against them. In every frame the new pillow takes
 the white pillow's place, size (it may be a little bigger) and angle, and he holds or swings it exactly the same way;
 hands and sleeves that are in front of the white pillow stay in front of the new pillow. Draw the SAME pillow in all 2
 frames.

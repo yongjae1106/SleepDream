@@ -232,6 +232,16 @@ def put(s, d, region, front, old, lut, bpal):
     return n
 
 
+def pillow_palette(other):
+    """세트 <other> 조합에서 쓴 이 베개의 색 = 그 조합 달리기 색 - 그 세트 색"""
+    def cols(d):
+        c = np.concatenate([np.asarray(Image.open(d / f'run{k}.png').convert('RGBA')).reshape(-1, 4) for k in range(6)])
+        return np.unique(c[c[:, 3] > 0][:, :3], axis=0).astype(int)
+    combo = cols(ROOT / 'resource/concept/first_pillow_test' / PILLOW / f'whole_{other}')
+    setp = cols(ROOT / 'resource/concept/first_set_test' / other)
+    return combo[np.abs(combo[:, None] - setp[None]).sum(-1).min(1) > 0]
+
+
 def read_whole():
     """세트와 같은 읽기: 프레임 전체 Codex 그림, 색은 세트 달리기 색 + 새 베개 색(아이콘 쪽에 가까운 색 8)"""
     dots, shape = fo.read_dots(WORK / 'gen.png')
@@ -241,6 +251,8 @@ def read_whole():
     for i in range(6):
         sx, sy = fo.slot(i)
         news.append(dots[sy:sy + fo.FH, sx:sx + fo.FW].copy())
+    if os.environ.get('PAL_FROM'):                      # 베개 색을 다른 세트 조합과 똑같이 (예: 밤하늘+악몽 = 기본+악몽 베개 색)
+        spal = np.concatenate([spal, pillow_palette(os.environ['PAL_FROM'])])
     allpx = np.concatenate([n[n[..., 3] > 0][:, :3] for n in news]).astype(int)
     near = np.abs(allpx[:, None] - spal[None]).sum(-1).min(1) < 30
     newpal = fo.quantize(allpx[~near], 8).astype(int)
