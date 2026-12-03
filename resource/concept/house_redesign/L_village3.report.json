@@ -1,0 +1,27 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is my approved home screen: keep EVERYTHING about its content and layout exactly - the same lighthouse cottage (cutaway, same size and position, same floors, bed upstairs, ladder, hanging lamps, arched door, window, lighthouse tower with its beam), the same village on the hills and shore behind, the sea on the right, the fences, the flat grass edge and cobblestone ground band at the bottom, the moon and clouds.\n\nChange ONLY these two things:\n1. REMOVE the small wooden table/counter with the glowing blue crystals on the ground floor completely; that spot becomes plain wooden floor and wall.\n2. Recolor the whole scene in the COLOR MOOD of images 2, 3 and 4 (use them ONLY for color and atmosphere, do not copy their houses, cliffs, trees or composition): a moody dusk-night palette - muted teal-grey and slate blue for sky, mountains and far hills, soft mauve-purple and dusty violet clouds, layered misty depth where far layers fade into blue-grey haze, a pale cool moon, darker desaturated navy silhouettes for the nearest trees and foreground, and warm orange-amber accents only in the lit windows, the lamps, the lighthouse light and a few warm autumn-orange bushes. Roof and timber in muted dark reddish-brown; stone in cool mauve-grey. Rich but desaturated, calm and atmospheric.\n\nPixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur. No text, no people.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village3.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village3.png.raw.png",
+  "raw_bytes": 1806767,
+  "elapsed_seconds": 56.462,
+  "model": null,
+  "session_id": "01a239f6-daa3-7093-ac63-14c8431fcafe",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village2_grid.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref1.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref2.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref3.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
