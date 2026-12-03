@@ -6,6 +6,7 @@
 import random
 
 import camera
+import progress
 import sound
 import config
 import game_framework
@@ -65,7 +66,7 @@ class Lance:
                 continue
             x1, y1, x2, y2 = e.get_bb()
             if x1 - 10 <= tip <= x2 + 10 and y1 - 20 <= self.y <= y2 + 20:
-                self.ctx.damage(e, round(self.ctx.player.atk * config.LANCE_DMG), self.x - self.face * 50)
+                self.ctx.damage(e, round(self.ctx.player.atk * config.LANCE_DMG * progress.stat('skill_dmg_mul')), self.x - self.face * 50)
                 game_world.add_object(Ring(tip, self.y, (220, 210, 255), 40, 0.25), game_world.EFFECT)
                 game_world.remove_object(self)
                 return
@@ -121,7 +122,7 @@ class Starfall:
         while self.hits and self.t >= self.hits[0]:
             self.hits.pop(0)
             camera.shake(*config.STARFALL_SHAKE)
-            dmg = round(self.ctx.player.atk * config.STARFALL_DMG)
+            dmg = round(self.ctx.player.atk * config.STARFALL_DMG * progress.stat('skill_dmg_mul'))
             hit = False
             for e in list(self.ctx.enemies):                    # 지금 화면 안에 보이는 적만
                 if e.hittable() and on_screen(e):

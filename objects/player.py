@@ -2,7 +2,7 @@
 # 공중/지상 여부는 상태가 아니라 물리 플래그(on_ground)로 관리한다. 점프는 IDLE/RUN 에서만 가능.
 import math
 
-from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_UP,
+from sdl2 import (SDL_KEYDOWN, SDL_KEYUP, SDLK_DOWN, SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_UP, SDLK_d,
                   SDLK_a, SDLK_c, SDLK_s, SDLK_x, SDLK_z)
 
 import camera
@@ -86,11 +86,13 @@ class Attack:
 
     @staticmethod
     def do(p):
-        p.timer += ft()
+        p.timer += ft() * (1 + progress.stat('attack_speed'))     # 능력치 민첩 5·20점: 공격 속도
         a = p.attack_spec()
         if not p.slash_spawned and p.timer >= a['fx_delay']:          # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
             sound.play('press' if a['fixed'] else 'swing3' if p.combo_step == len(config.COMBO) - 1 else 'swing')
+            if p.combo_step == len(config.COMBO) - 1:
+                p.on_finisher()                          # 능력치 공격 20점: 충격파
             game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=None if a['fixed'] else p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= a['duration'] or (p.in_attack_recovery() and p.dir != 0):
@@ -106,7 +108,13 @@ class Dash:
     @staticmethod
     def enter(p, e):
         p.timer = 0.0
-        p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+        if p.dash_charges_max() > 1:                     # 능력치 신속 30점: 대시 충전 2칸
+            p.dash_charges -= 1
+            if p.dash_cd <= 0:
+                p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+        else:
+            p.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+        p.dash_hits = set()                              # 능력치 신속 5점: 이번 대시로 지나간 적
         sound.play('dash')
         p.trail = []
         p.dash_ground = p.on_ground         # 땅에서 시작한 대시는 비탈을 따라 오르내린다
@@ -120,7 +128,7 @@ class Dash:
         p.timer += ft()
         p.trail.append((p.x, p.y))
         p.trail = p.trail[-6:]
-        if not p.dash_step(p.face_dir * config.RUN_SPEED_PPS * config.DASH_SPEED_MULT * ft()):
+        if not p.dash_step(p.face_dir * config.RUN_SPEED_PPS * config.DASH_SPEED_MULT * progress.stat('dash_dist_mul') * ft()):
             p.sm.handle_event(('DONE', 0))  # 공중 대시가 비탈에 부딪힘: 멈춘다
             return
         if p.timer >= config.DASH_DURATION:
@@ -233,6 +241,13 @@ class Player:
         self.atk = config.BASE_ATK
         self.invincible = 0.0
         self.dash_cd = 0.0
+        self.dash_charges = 2               # 대시 충전 (능력치 신속 30점이면 2칸)
+        self.dash_hits = set()
+        self.room_guard = False             # 능력치 방어 10점: 이 방 첫 피격 무시
+        self.floor_guard = False            # 능력치 방어 20점: 이 층에서 한 번 버팀
+        self.frenzy = 0.0                   # 능력치 공격 30점: 처치 뒤 대미지 증가 남은 시간
+        self.on_guard = lambda kind: None   # dream_mode: 막았을 때 연출
+        self.on_finisher = lambda: None     # dream_mode: 3타가 나갈 때
         self.knock_dir = 1
         self.trail = []
         self.dash_ground = False        # 이번 대시를 땅에서 시작했나 (비탈을 따라 대시)
@@ -289,14 +304,14 @@ class Player:
             elif self.vy > 0 and not self.bounced:      # 일찍 떼면 낮은 점프
                 self.vy *= config.JUMP_CUT
             return
-        if self.combat and down and event.key in (SDLK_a, SDLK_s):
+        if self.combat and down and event.key in (SDLK_a, SDLK_s, SDLK_d):
             if self.can_cast():
                 self.cancel_attack_recovery()
-                self.on_skill(0 if event.key == SDLK_a else 1)
+                self.on_skill({SDLK_a: 0, SDLK_s: 1, SDLK_d: 2}[event.key])
             return
         if not self.combat or event.key not in (SDLK_z, SDLK_x, SDLK_SPACE):
             return
-        if down and event.key == SDLK_x and self.dash_cd > 0:
+        if down and event.key == SDLK_x and not self.can_dash():
             return
         if down and event.key == SDLK_SPACE and (not self.on_ground or not self.can_wake()):
             return
@@ -334,7 +349,17 @@ class Player:
             self.invincible = config.SHIELD_POP_INVINCIBLE
             self.on_shield_pop()
             return
+        if self.room_guard:                             # 능력치 방어 10점: 이 방 첫 피격 무시
+            self.room_guard = False
+            self.invincible = 1.0
+            self.on_guard('room')
+            return
         self.hp = max(0, self.hp - dmg)
+        if self.hp == 0 and self.floor_guard:           # 능력치 방어 20점: 층마다 한 번 버팀
+            self.floor_guard = False
+            self.hp = 1
+            self.invincible = 1.5
+            self.on_guard('floor')
         self.knock_dir = 1 if self.x >= src_x else -1
         self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE + progress.stat('invuln_add')
         camera.shake(*config.SHAKE_PLAYER_HURT)
@@ -499,7 +524,13 @@ class Player:
     def update(self):
         dt = ft()
         self.aura_t += dt
-        self.dash_cd = max(0.0, self.dash_cd - dt)
+        if self.dash_cd > 0:
+            self.dash_cd = max(0.0, self.dash_cd - dt)
+            if self.dash_cd == 0 and self.dash_charges < self.dash_charges_max():     # 한 칸씩 다시 찬다
+                self.dash_charges += 1
+                if self.dash_charges < self.dash_charges_max():
+                    self.dash_cd = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+        self.frenzy = max(0.0, self.frenzy - dt)
         self.invincible = max(0.0, self.invincible - dt)
         self.drop_timer = max(0.0, self.drop_timer - dt)
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
@@ -588,6 +619,15 @@ class Player:
     @staticmethod
     def pillow():
         return progress.equipped.get('pillow')
+
+    def dash_charges_max(self):
+        import stats_tree
+        return stats_tree.DASH_CHARGES if progress.has('spd_30') else 1
+
+    def can_dash(self):
+        if self.dash_charges_max() > 1:
+            return self.dash_charges > 0
+        return self.dash_cd <= 0
 
     def attack_spec(self, step=None):
         """콤보 step 단계 공격 값: config.COMBO + 베개별 덮어쓰기(config.PILLOW_COMBO) + 기본값"""

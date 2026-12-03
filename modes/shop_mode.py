@@ -1,11 +1,12 @@
 # 꿈 조각 교환소 (현실 위에 push): 탭 3개
-#   [강화] 최대 체력·공격력 영구 강화
-#   [스킬] 꿈 조각으로 스킬 해금, A·S 칸에 장착
+#   [능력치] 공격·민첩·신속·마법·방어 트리에 포인트 찍기 (포인트는 꿈 조각으로 산다, stats_tree.py)
+#   [스킬 칸] 트리로 열린 스킬을 A·S(·D) 칸에 넣기
 #   [장비] 꿈에서 가져온 장비 장착 (오른쪽에 장착한 모습 미리보기)
-# ←→ 탭, ↑↓ 선택, Z/ENTER 구매·해금·장착, A·S 스킬 칸 지정, X/ESC 닫기
+# Q·E 탭 (능력치가 아닌 탭에서는 ←→ 도), [능력치] ←→ 트리·Z 찍기·R 초기화(두 번)·마우스 클릭 찍기·마우스 올리면 설명,
+# [스킬 칸] ↑↓·A·S·D, [장비] ↑↓·Z, X/ESC 닫기
 from pico2d import clear_canvas, get_events, get_time, update_canvas
-from sdl2 import (SDL_KEYDOWN, SDL_QUIT, SDLK_DOWN, SDLK_ESCAPE, SDLK_LEFT, SDLK_RETURN, SDLK_RIGHT, SDLK_UP,
-                  SDLK_a, SDLK_s, SDLK_x, SDLK_z)
+from sdl2 import (SDL_KEYDOWN, SDL_MOUSEBUTTONDOWN, SDL_MOUSEMOTION, SDL_QUIT, SDLK_DOWN, SDLK_ESCAPE, SDLK_LEFT,
+                  SDLK_RETURN, SDLK_RIGHT, SDLK_UP, SDLK_a, SDLK_d, SDLK_e, SDLK_q, SDLK_r, SDLK_s, SDLK_x, SDLK_z)
 
 import config
 import game_framework
@@ -13,16 +14,19 @@ import game_world
 import items
 import progress
 import sound
+import stats_tree
 from objects import sprite_sheet
 from objects.player import SHEET
-from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, nine
+from objects.ui import draw_icon, draw_shard_icon, draw_text, fill_rect, line_rect, nine
 
 W, H = config.SCREEN_W, config.SCREEN_H
-TABS = ['강화', '스킬', '장비']
-UPGRADE_KEYS = ['hp', 'atk']
+TABS = ['능력치', '스킬 칸', '장비']
 tab = 0
 cursor = 0
 notice = ''
+mouse = (-1, -1)          # 마우스 화면 좌표 (아래가 0)
+reset_armed = 0.0         # R 을 한 번 누른 시각 (2초 안에 한 번 더 누르면 초기화)
+hits = []                 # 이번 화면에서 마우스가 닿을 수 있는 곳: (x1, y1, x2, y2, 제목, 색, 설명, 트리 id)
 
 # 패널
 X1, Y1, X2, Y2 = W / 2 - 400, H / 2 - 250, W / 2 + 400, H / 2 + 250
@@ -51,64 +55,88 @@ def equip_list():
 
 
 def rows():
-    return [UPGRADE_KEYS, items.SKILL_ORDER, equip_list()][tab]
+    return [stats_tree.TREE_IDS, items.SKILL_ORDER, equip_list()][tab]
 
 
 def handle_events():
-    global tab, cursor, notice
+    global tab, cursor, notice, mouse, reset_armed
     for event in get_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
             return
+        if event.type == SDL_MOUSEMOTION:
+            mouse = (event.x, H - 1 - event.y)
+            continue
+        if event.type == SDL_MOUSEBUTTONDOWN and tab == 0:      # 트리 막대를 누르면 한 점 찍기
+            mx, my = event.x, H - 1 - event.y
+            for x1, y1, x2, y2, *_, tid in hits:
+                if tid and x1 <= mx < x2 and y1 <= my < y2:
+                    cursor = stats_tree.TREE_IDS.index(tid)
+                    notice = invest()
+                    break
+            continue
         if event.type != SDL_KEYDOWN:
             continue
         k = event.key
         if k in (SDLK_ESCAPE, SDLK_x):
             game_framework.pop_mode()
             return
-        if k in (SDLK_LEFT, SDLK_RIGHT, SDLK_UP, SDLK_DOWN):
+        if k in (SDLK_LEFT, SDLK_RIGHT, SDLK_UP, SDLK_DOWN, SDLK_q, SDLK_e):
             sound.play('select')
-        if k in (SDLK_LEFT, SDLK_RIGHT):
-            tab = (tab + (1 if k == SDLK_RIGHT else -1)) % len(TABS)
+        if k in (SDLK_q, SDLK_e) or (k in (SDLK_LEFT, SDLK_RIGHT) and tab != 0):
+            tab = (tab + (1 if k in (SDLK_e, SDLK_RIGHT) else -1)) % len(TABS)
             cursor, notice = 0, ''
+        elif k in (SDLK_LEFT, SDLK_RIGHT):                        # [능력치] 트리 고르기
+            cursor = (cursor + (1 if k == SDLK_RIGHT else -1)) % len(stats_tree.TREE_IDS)
         elif k in (SDLK_UP, SDLK_DOWN):
             n = len(rows())
             if n:
                 cursor = (cursor + (1 if k == SDLK_DOWN else -1)) % n
         elif k in (SDLK_z, SDLK_RETURN):
             notice = act()
-        elif k in (SDLK_a, SDLK_s) and tab == 1:
-            sid = items.SKILL_ORDER[cursor]
-            if sid not in progress.skills_unlocked:
-                notice = '먼저 Z 로 해금하세요'
+        elif k == SDLK_r and tab == 0:
+            if get_time() - reset_armed < 2.0:
+                ok, notice = progress.reset_tree()
+                sound.play('confirm' if ok else 'fail')
+                reset_armed = 0.0
             else:
-                slot = 0 if k == SDLK_a else 1
+                reset_armed = get_time()
+                notice = f'R 을 한 번 더 누르면 초기화 ({stats_tree.RESET_COST} 조각, 포인트는 모두 돌려받음)'
+        elif k in (SDLK_a, SDLK_s, SDLK_d) and tab == 1:
+            sid = items.SKILL_ORDER[cursor]
+            slot = {SDLK_a: 0, SDLK_s: 1, SDLK_d: 2}[k]
+            if sid not in progress.skills_unlocked:
+                notice = f'잠김 - {lock_text(sid)}'
+                sound.play('fail')
+            elif slot >= progress.skill_slot_count():
+                notice = 'D 칸은 마법 30점부터'
+                sound.play('fail')
+            else:
                 progress.set_skill_slot(slot, sid)
-                notice = f'{items.SKILLS[sid]["name"]} -> {"AS"[slot]} 칸'
+                sound.play('confirm')
+                notice = f'{items.SKILLS[sid]["name"]} -> {"ASD"[slot]} 칸'
+
+
+def lock_text(sid):
+    aid = stats_tree.SKILL_UNLOCK[sid]
+    tid, need = aid.split('_')
+    return f'{stats_tree.BY_ID[tid]["name"]} {need}점 필요'
+
+
+def invest():
+    ok, msg = progress.invest(stats_tree.TREE_IDS[cursor])
+    sound.play('confirm' if ok else 'fail')
+    return msg
 
 
 def act():
     if tab == 0:
-        key = UPGRADE_KEYS[cursor]
-        name = config.UPGRADES[key]['name']
-        if progress.is_maxed(key):
-            sound.play('fail')
-            return f'{name}은(는) 이미 최대 레벨입니다'
-        if progress.buy(key):
-            sound.play('confirm')
-            return f'{name} 강화 완료! (Lv.{progress.levels[key]})'
-        sound.play('fail')
-        return '꿈 조각이 부족합니다'
+        return invest()
     if tab == 1:
         sid = items.SKILL_ORDER[cursor]
-        sk = items.SKILLS[sid]
-        if sid in progress.skills_unlocked:
-            return 'A·S 키로 장착할 칸을 고르세요'
-        if progress.unlock_skill(sid):
-            sound.play('confirm')
-            return f'{sk["name"]} 해금!'
-        sound.play('fail')
-        return '꿈 조각이 부족합니다'
+        if sid not in progress.skills_unlocked:
+            return f'잠김 - {lock_text(sid)}'
+        return 'A·S·D 키로 넣을 칸을 고르세요'
     lst = equip_list()
     if not lst:
         return ''
@@ -138,13 +166,15 @@ def render():
         on = i == tab
         nine('tab_on' if on else 'tab_off', tx1, Y2 - 92, tx1 + 118, Y2 - 60)
         draw_text(name, tx1 + 59, Y2 - 76, 18, (255, 255, 255) if on else (190, 180, 210), 'center')
-    [draw_upgrades, draw_skills, draw_equipment][tab]()
+    hits.clear()
+    [draw_tree, draw_skills, draw_equipment][tab]()
 
     draw_text(notice, W / 2, Y1 + 50, 18, (255, 230, 150), 'center')
-    hints = ['←→ 탭   ↑↓ 선택   Z 강화   X 닫기',
-             '←→ 탭   ↑↓ 선택   Z 해금   A·S 칸에 장착   X 닫기',
-             '←→ 탭   ↑↓ 선택   Z 장착   X 닫기']
+    hints = ['Q·E 탭   ←→ 트리   Z·클릭 한 점 찍기   R 초기화   X 닫기',
+             'Q·E 탭   ↑↓ 선택   A·S·D 칸에 넣기   X 닫기',
+             'Q·E 탭   ↑↓ 선택   Z 장착   X 닫기']
     draw_text(hints[tab], W / 2, Y1 + 20, 16, (200, 190, 220), 'center')
+    draw_tooltip()
     update_canvas()
 
 
@@ -155,17 +185,59 @@ def row_box(i, y, h=56, x2=None):
     return (255, 255, 255) if selected else (190, 180, 210)
 
 
-def draw_upgrades():
-    for i, key in enumerate(UPGRADE_KEYS):
-        u = config.UPGRADES[key]
-        y = Y2 - 150 - i * 72
-        color = row_box(i, y)
-        cost = '최대' if progress.is_maxed(key) else f'{progress.upgrade_cost(key)} 조각'
-        draw_text(f'{u["name"]} +{u["step"]}', X1 + 50, y, 22, color)
-        draw_text(f'Lv.{progress.levels[key]}/{u["max"]}', W / 2 + 40, y, 20, color, 'center')
-        draw_text(cost, X2 - 50, y, 20, color, 'right')
-    draw_text(f'지금 능력치  최대 체력 {progress.max_hp()}   공격력 {progress.attack()}  (장비 포함)',
-              W / 2, Y2 - 320, 18, (220, 210, 240), 'center')
+def draw_tree():
+    """트리 5개를 세로 막대로: 찍은 점수가 차오르고 5·10·20·30점 자리에 특수 능력 표시 (열리면 밝게)"""
+    used, bought = progress.points_used(), progress.points_bought
+    price = '-' if bought >= stats_tree.TOTAL_MAX else f'{progress.next_price()} 조각'
+    draw_text(f'포인트 {used}/{stats_tree.TOTAL_MAX}   남은 포인트 {progress.points_free()}   다음 포인트 {price}',
+              X1 + 40, Y2 - 118, 17, (235, 230, 250))
+    draw_text(f'공격력 {progress.attack()}   최대 체력 {progress.max_hp()}', X2 - 40, Y2 - 118, 17, (220, 210, 240), 'right')
+    n = len(stats_tree.TREES)
+    cw = (X2 - X1 - 60) / n
+    top, bot = Y2 - 168, Y1 + 228                       # 막대 위·아래 (30점 = 위)
+    for i, t in enumerate(stats_tree.TREES):
+        cx = X1 + 30 + cw * (i + 0.5)
+        sel = i == cursor
+        pts = progress.tree[t['id']]
+        if sel:
+            nine('row', cx - cw / 2 + 6, bot - 34, cx + cw / 2 - 6, top + 36)
+        draw_text(t['name'], cx, top + 18, 20, t['color'] if sel else (200, 190, 220), 'center')
+        bx1, bx2 = cx - 10, cx + 10
+        fill_rect(bx1 - 2, bot - 2, bx2 + 2, top + 2, (10, 12, 43))
+        fill_rect(bx1, bot, bx2, top, (35, 38, 75))
+        if pts:
+            fill_rect(bx1, bot, bx2, bot + (top - bot) * pts / stats_tree.TREE_MAX, t['color'])
+        draw_text(f'{pts}', cx, bot - 18, 18, (255, 255, 255) if pts else (150, 140, 180), 'center')
+        for need, (aid, name, desc) in t['tiers'].items():
+            y = bot + (top - bot) * need / stats_tree.TREE_MAX
+            on = pts >= need
+            fill_rect(bx2 + 6, y - 6, bx2 + 18, y + 6, t['color'] if on else (60, 55, 95))
+            line_rect(bx2 + 6, y - 6, bx2 + 18, y + 6, (245, 240, 255) if on else (120, 110, 160))
+            draw_text(f'{need}', bx2 + 24, y, 14, (235, 230, 250) if on else (130, 120, 165))
+            hits.append((bx2 + 2, y - 10, bx2 + 44, y + 10, f'{t["name"]} {need}점 · {name}', t['color'], desc, None))
+        hits.append((bx1 - 6, bot, bx2 + 2, top, f'{t["name"]} ({pts}/{stats_tree.TREE_MAX})', t['color'],
+                     f'한 점마다 {t["per_desc"]}', t['id']))
+    # 고른 트리 설명
+    t = stats_tree.TREES[cursor]
+    pts = progress.tree[t['id']]
+    draw_text(f'{t["name"]} - 한 점마다 {t["per_desc"]}', X1 + 40, Y1 + 172, 17, t['color'])
+    for j, (need, (aid, name, desc)) in enumerate(t['tiers'].items()):
+        on = pts >= need
+        y = Y1 + 148 - j * 21
+        draw_text(f'{"●" if on else "○"} {need}점  {name} - {desc}', X1 + 48, y, 14, (240, 235, 200) if on else (150, 140, 180))
+
+
+def draw_tooltip():
+    mx, my = mouse
+    for x1, y1, x2, y2, title, color, desc, _ in hits:
+        if x1 <= mx < x2 and y1 <= my < y2:
+            tw = max(len(title) * 16, len(desc) * 13) + 30
+            tx = min(W - tw - 8, mx + 18)
+            ty = my - 76 if my - 76 > 8 else my + 18
+            nine('info', tx, ty, tx + tw, ty + 64, 0.95)
+            draw_text(title, tx + 14, ty + 44, 17, color)
+            draw_text(desc, tx + 14, ty + 20, 14, (235, 230, 250))
+            break
 
 
 def draw_skills():
@@ -179,10 +251,10 @@ def draw_skills():
         draw_text(f'{sk["desc"]}  ·  재사용 {sk["cd"]:g}초', X1 + 104, y - 14, 15, (200, 195, 220))
         if unlocked:
             slot = progress.skill_slots.index(sid) if sid in progress.skill_slots else None
-            draw_text(f'{"AS"[slot]} 칸 장착' if slot is not None else '해금됨', X2 - 50, y, 18,
+            draw_text(f'{"ASD"[slot]} 칸' if slot is not None else '열림', X2 - 50, y, 18,
                       (170, 230, 170) if slot is not None else color, 'right')
         else:
-            draw_text(f'{sk["cost"]} 조각', X2 - 50, y, 18, color, 'right')
+            draw_text(f'잠김 · {lock_text(sid)}', X2 - 50, y, 16, (170, 150, 190), 'right')
 
 
 def draw_equipment():

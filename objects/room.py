@@ -688,7 +688,7 @@ class RealityRoom:
         if self.near_bed:
             draw_text('SPACE: 잠들기', BED_X, REALITY_UPPER + 160, 22, HINT_COLOR, 'center')
         if self.near_shop:
-            draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, REALITY_FLOOR + 180, 22, HINT_COLOR, 'center')
+            draw_text('Z: 교환소 (능력치·스킬·장비)', SHOP_X, REALITY_FLOOR + 180, 22, HINT_COLOR, 'center')
 
         # 상태
         nine('info', 16, H - 98, 330, H - 18, 0.9)

@@ -24,6 +24,7 @@ from objects.floor import Floor
 from objects.chest import Chest
 from objects.cutscene import Cutscene
 import trinkets
+import stats_tree
 from objects.shard import Shard
 from objects.sheep import Sheep
 from objects.ui import HUD
@@ -80,7 +81,9 @@ def init():
     player.on_dead = lambda: request_end('dead')
     player.on_skill = cast_skill
     player.on_shield_pop = shield_pop
-    player.on_hurt = thorns
+    player.on_hurt = on_hurt
+    player.on_guard = on_guard
+    player.on_finisher = on_finisher
     player.on_revive = lambda: (hud.show('양털 베개솜 덕분에 다시 일어났다!', 1.6),
                                 game_world.add_object(Ring(player.x, player.y + 60, (255, 250, 220), 90, 0.5), game_world.EFFECT))
     progress.trinkets.clear()                      # 장신구는 한 판에서만
@@ -115,6 +118,7 @@ def new_floor():
         random.shuffle(theme_order)
     theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else theme_order[(floor_no - 1) % len(theme_order)]
     floor = Floor(floor_no, theme)
+    player.floor_guard = progress.has('def_20')             # 방어 20점: 층마다 한 번 버팀
     sound.music(sound.ROOM_BGM[theme])
     nightmare.value = 0.0
     locked, boss, boss_timer = False, None, 0.0
@@ -147,6 +151,7 @@ def enter_node(target, came=None):
         player.x, player.y = spots[OPPOSITE[came]]
         camera.snap(player.x, player.face_dir, player.y)
     player.invincible = max(player.invincible, 0.8)       # 들어오자마자 맞지 않게
+    player.room_guard = progress.has('def_10')          # 방어 10점: 방마다 첫 피격 무시
     if node.cleared:
         room.exit_open = True
     if node.chest and not node.chest['opened']:          # 열지 않고 나간 상자는 그대로
@@ -256,6 +261,7 @@ def update():
 
     game_world.update()
     game_world.handle_collisions()
+    dash_hits()
 
     if end_reason is None and not player.is_dead:
         nightmare.add(config.NIGHTMARE_PER_SEC * progress.stat('nightmare_mul') * dt)
@@ -353,6 +359,18 @@ def gain(tid):
         player.hp = min(player.max_hp, player.hp + grow)
     player.revives += trinkets.TRINKETS[tid]['stats'].get('revive', 0)
     player.air_left = int(progress.stat('air_jumps')) if player.on_ground else player.air_left
+
+
+def on_hurt():
+    thorns()
+    if progress.has('def_30'):                         # 밀쳐내기: 주변 적을 밀고 기절
+        game_world.add_object(Ring(player.x, player.y + 60, (200, 220, 255), stats_tree.PUSH_RANGE, 0.35), game_world.EFFECT)
+        for e in list(enemies):
+            if e is boss or not e.hittable():
+                continue
+            if abs(e.x - player.x) <= stats_tree.PUSH_RANGE and abs(e.y - player.y) < 220:
+                e.move(stats_tree.PUSH_DIST if e.x >= player.x else -stats_tree.PUSH_DIST)
+                e.sleep = max(e.sleep, stats_tree.PUSH_STUN)
 
 
 def thorns():
@@ -460,14 +478,62 @@ def add_enemy(e):
 
 
 # ---------- 전투 ----------
+def power_mul():
+    """주인공 대미지 공통 배율 (능력치 공격 10점: 체력 낮을 때, 공격 30점: 처치 뒤)"""
+    m = 1.0
+    if progress.has('atk_10') and player.hp <= player.max_hp * stats_tree.LOW_HP_RATIO:
+        m *= stats_tree.LOW_HP_BONUS
+    if player.frenzy > 0:
+        m *= stats_tree.FRENZY_BONUS
+    return m
+
+
 def on_attack_hit(enemy):
     combo = player.attack_spec()                       # 베개별 콤보 값 (악몽 베개 3타는 훨씬 세다)
     finisher = player.combo_step == len(config.COMBO) - 1
-    mul = combo['dmg'] * (progress.stat('finisher_mul') if finisher else 1.0)
-    damage(enemy, round(player.atk * mul), player.x, finisher, combo['knock'])
+    mul = combo['dmg'] * (progress.stat('finisher_mul') if finisher else 1.0) * power_mul()
+    # 치명타 (능력치 민첩: 확률·대미지, 30점이면 3타는 늘)
+    crit = random.random() < progress.stat('crit_chance') or (finisher and progress.has('agi_30'))
+    if crit:
+        mul *= stats_tree.CRIT_BASE_DMG + progress.stat('crit_dmg')
+    damage(enemy, round(player.atk * mul), player.x, finisher, combo['knock'], crit)
+    if crit and progress.has('agi_10') and enemy is not boss and enemy in enemies:   # 급소: 기절
+        enemy.sleep = max(enemy.sleep, stats_tree.CRIT_STUN)
 
 
-def damage(enemy, dmg, src_x, finisher=False, knock=0):
+def on_finisher():
+    """3타가 나갈 때 (능력치 공격 20점: 주변 충격파)"""
+    if not progress.has('atk_20'):
+        return
+    R = stats_tree.SHOCKWAVE_RANGE
+    game_world.add_object(Ring(player.x, player.y + 50, (255, 200, 170), R, 0.35), game_world.EFFECT)
+    for e in list(enemies):
+        if e.hittable() and abs(e.x - player.x) <= R and abs(e.y - player.y) < R:
+            damage(e, round(player.atk * stats_tree.SHOCKWAVE_DMG * power_mul()), player.x)
+
+
+def dash_hits():
+    """능력치 신속 5점: 대시로 지나간 적에게 한 번씩"""
+    if not progress.has('spd_5') or player.sm.cur.__name__ != 'Dash':
+        return
+    x1, y1, x2, y2 = player.get_bb()
+    for e in list(enemies):
+        if e in player.dash_hits or not e.hittable():
+            continue
+        ex1, ey1, ex2, ey2 = e.get_bb()
+        if ex1 < x2 and ex2 > x1 and ey1 < y2 and ey2 > y1:
+            player.dash_hits.add(e)
+            damage(e, round(player.atk * stats_tree.DASH_HIT_DMG * power_mul()), player.x)
+
+
+def on_guard(kind):
+    """능력치 방어 10점(방 첫 피격 무시)·20점(층마다 버팀) 연출"""
+    text = '막았다!' if kind == 'room' else '버텼다!'
+    game_world.add_object(Ring(player.x, player.y + 60, (170, 210, 255), 90, 0.4), game_world.EFFECT)
+    game_world.add_object(FloatText(player.x, player.y + 160, text, (170, 210, 255), 22, 0.9), game_world.EFFECT)
+
+
+def damage(enemy, dmg, src_x, finisher=False, knock=0, crit=False):
     """공격·스킬 공통: 대미지, 히트스톱, 흔들림, 숫자, 처치"""
     global hitstop
     if enemy not in enemies:
@@ -486,8 +552,9 @@ def damage(enemy, dmg, src_x, finisher=False, knock=0):
         hitstop = max(hitstop, config.HITSTOP_KILL if killed else config.HITSTOP_HIT)
         camera.shake(*(config.SHAKE_KILL if killed else config.SHAKE_HIT))
     game_world.add_object(Ring(enemy.x, enemy.y + enemy.H / 2), game_world.EFFECT)
-    game_world.add_object(FloatText(enemy.x, enemy.y + enemy.H + 30, f'-{dmg}',
-                                    (255, 170, 120) if finisher else (255, 220, 120)), game_world.EFFECT)
+    game_world.add_object(FloatText(enemy.x, enemy.y + enemy.H + 30, f'-{dmg}!' if crit else f'-{dmg}',
+                                    (255, 240, 90) if crit else (255, 170, 120) if finisher else (255, 220, 120),
+                                    26 if crit else 20), game_world.EFFECT)
     if killed:
         kill_enemy(enemy)
 
@@ -510,6 +577,8 @@ def kill_enemy(enemy):
         return
 
     nightmare.add(config.NIGHTMARE_PER_KILL * progress.stat('nightmare_mul'))
+    if progress.has('atk_30'):                         # 사냥 본능: 처치 뒤 대미지 증가
+        player.frenzy = stats_tree.FRENZY_TIME
     if player.hp < player.max_hp and random.random() < progress.stat('kill_heal_chance'):     # 장신구 (반딧불 병)
         player.hp += 1
         game_world.add_object(FloatText(player.x, player.y + 150, '+1 ♥', (255, 160, 170), 18, 0.8), game_world.EFFECT)
@@ -634,9 +703,11 @@ def collect_item(drop):
 
 # ---------- 스킬 ----------
 def cast_skill(slot):
+    if slot >= progress.skill_slot_count():
+        return
     sid = progress.skill_slots[slot]
     if sid is None:
-        hud.show('스킬이 없다 (현실 상점에서 해금)', 1.0)
+        hud.show('스킬이 없다 (교환소 능력치에서 해금)', 1.0)
         return
     if skill_cd[slot] > 0 or end_reason is not None:
         return

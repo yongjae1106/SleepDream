@@ -95,11 +95,7 @@ DEAD_DELAY = 1.5                           # 쓰러진 뒤 결과 화면까지
 BASE_HP = 3
 BASE_ATK = 10
 
-# ---------- 영구 강화 ----------
-UPGRADES = {
-    'hp':  {'name': '최대 체력', 'step': 1, 'max': 5, 'cost': 20},
-    'atk': {'name': '공격력',   'step': 2, 'max': 5, 'cost': 25},
-}
+# 영구 성장은 능력치 트리 (stats_tree.py)
 
 # ---------- 악몽 게이지 ----------
 NIGHTMARE_PER_SEC = 0.2                    # 층마다 0 부터, 100 이면 누르미가 강제로 (층 끝 보스 방보다 먼저)

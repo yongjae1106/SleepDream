@@ -272,10 +272,11 @@ class HUD:
             self.draw_bag()
 
     def draw_skills(self):
-        """왼쪽 아래 스킬 2칸: 아이콘, 키, 재사용 대기(어둡게 덮고 남은 초)"""
+        """왼쪽 아래 스킬 칸(A·S, 능력치 마법 30점이면 D 까지): 아이콘, 키, 재사용 대기(어둡게 덮고 남은 초)"""
         import items
         import progress
-        for i, key in enumerate(('A', 'S')):
+        n = progress.skill_slot_count()
+        for i, key in enumerate('ASD'[:n]):
             x1, y1 = 24 + i * 78, 22
             x2, y2 = x1 + 66, y1 + 66
             nine('slot', x1, y1, x2, y2)
@@ -290,14 +291,18 @@ class HUD:
             draw_text(key, x1 + 12, y2 - 12, 16, KEY_COLOR, 'center')      # 칸 왼쪽 위에 키 (테두리 연보라 + 그림자)
         # X: 대시 (resource/ui/icons/skill_dash.png, tools/dash_icon.py), 재사용 대기
         p = self.player
-        x1, y1 = 24 + 2 * 78, 22
+        x1, y1 = 24 + n * 78, 22
         x2, y2 = x1 + 66, y1 + 66
         nine('slot', x1, y1, x2, y2)
         draw_icon('ui/icons/skill_dash', (x1 + x2) / 2, (y1 + y2) / 2)
-        if p.dash_cd > 0:
+        if not p.can_dash():
             full = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
             fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, p.dash_cd / full), (10, 8, 20), 170)
             draw_text(f'{p.dash_cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
+        if p.dash_charges_max() > 1:                      # 대시 충전 칸 (능력치 신속 30점)
+            for c in range(p.dash_charges_max()):
+                cx = x2 - 14 - c * 12
+                fill_rect(cx, y1 + 6, cx + 8, y1 + 14, (255, 240, 180) if c < p.dash_charges else (60, 55, 95))
         draw_text('X', x1 + 12, y2 - 12, 16, KEY_COLOR, 'center')
 
     def draw_bag(self):

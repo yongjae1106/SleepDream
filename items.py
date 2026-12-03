@@ -49,7 +49,7 @@ SKILLS = {
     'starfall': {'name': '별똥별', 'cost': 60, 'cd': 50.0, 'desc': '큰 별이 쏟아져 화면 안 적을 세 번 (공격력 x1.5 씩)'},
 }
 SKILL_ORDER = ['lance', 'lullaby', 'bubble', 'starfall']
-SKILL_SLOTS = 2
+SKILL_SLOTS = 3                    # A·S·D (D 칸은 능력치 마법 30점부터)
 
 
 def icon(item_or_skill_id):

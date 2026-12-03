@@ -1,4 +1,4 @@
-# 현실 모드: 침대(SPACE → 잠들기), 상점(Z → 영구 강화)
+# 현실 모드: 침대(SPACE → 잠들기), 교환소(Z → 능력치 트리·스킬 칸·장비)
 from pico2d import clear_canvas, get_events, update_canvas
 from sdl2 import SDL_KEYDOWN, SDL_QUIT, SDLK_ESCAPE, SDLK_SPACE, SDLK_z
 
