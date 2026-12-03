@@ -2,7 +2,23 @@
  "tool": "pixelfx (https://github.com/patch-gg/pixelfx)",
  "command": "node tools/render.mjs <effect> --sheet --no-actor --opts <opts>",
  "sheets": {
-  "star_bullet": {"effect": "projectiles/star-bullet (새로, src/star-bullet.js)", "use": "별 해파리 탄",
-                  "opts": {"palette": ["#4a1a3c", "#d04a7a", "#f4789a", "#ffc2d0", "#fff2f6"]}}
+  "star_bullet": {
+   "effect": "projectiles/star-bullet (새로, src/star-bullet.js)",
+   "use": "별 해파리 탄 (첫 판, 너무 커서 안 씀)",
+   "opts": {
+    "palette": [
+     "#4a1a3c",
+     "#d04a7a",
+     "#f4789a",
+     "#ffc2d0",
+     "#fff2f6"
+    ]
+   }
+  },
+  "orb_bullet": {
+   "effect": "projectiles/glint-orb (새로, src/glint-orb.js)",
+   "use": "별 해파리 탄 (지금 쓰는 것)",
+   "opts": {}
+  }
  }
 }

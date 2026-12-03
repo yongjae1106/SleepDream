@@ -111,7 +111,8 @@ class Jelly(Enemy):
 
 
 class StarBullet:
-    """별 탄 (pixelfx projectiles/star-bullet): 곧게 날아가 주인공에 닿으면 하트 1, 벽·땅에 막히거나 시간이 다 되면 사라짐"""
+    """탄 (pixelfx projectiles/glint-orb: 반짝이는 작은 구슬): 곧게 날아가 주인공에 닿으면 하트 1.
+    베개 공격에 닿으면 톡 터져 사라지고, 벽·땅에 막히거나 시간이 다 되면 사라짐"""
     _sheet = None
 
     def __init__(self, x, y, vx, vy, terrain, target):
@@ -124,7 +125,7 @@ class StarBullet:
     def sheet(self):
         if StarBullet._sheet is None:
             from objects.fx_sprite import load
-            StarBullet._sheet = load('effects/enemies/star_bullet')
+            StarBullet._sheet = load('effects/enemies/orb_bullet')
         return StarBullet._sheet
 
     def update(self):
@@ -134,6 +135,12 @@ class StarBullet:
         self.x += self.vx * dt
         self.y += self.vy * dt
         p = self.target
+        ab = p.attack_bb()                                  # 베개로 쳐서 지우기
+        if ab and ab[0] - 8 < self.x < ab[2] + 8 and ab[1] - 8 < self.y < ab[3] + 8:
+            from objects.effect import Ring
+            game_world.add_object(Ring(self.x, self.y, (255, 194, 208), 16, 0.18), game_world.EFFECT)
+            game_world.remove_object(self)
+            return
         if not p.is_dead:
             bb = p.get_bb()
             r = C['bullet_r']
@@ -148,7 +155,7 @@ class StarBullet:
         pass
 
     def get_bb(self):
-        return self.x - 8, self.y - 8, self.x + 8, self.y + 8
+        return self.x - 5, self.y - 5, self.x + 5, self.y + 5
 
     def draw(self):
         from objects.fx_sprite import draw_frame
