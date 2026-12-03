@@ -65,7 +65,8 @@ def render():
 
     nine('panel', W / 2 - 260, H / 2 - 210, W / 2 + 260, H / 2 + 80)      # 기록 칸
     lines = [
-        ('돌파한 방', f'{r["rooms"]}'),
+        ('도달한 층', f'{r.get("floor", 1)}층'),
+        ('깬 방', f'{r["rooms"]}'),
         ('도달한 단계', config.STAGES[r['stage']][0]),
         ('꿈에서 모은 조각', f'{r["gained"]}'),
         ('가져온 조각', f'{r["kept"]}'),

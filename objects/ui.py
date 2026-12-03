@@ -206,6 +206,8 @@ class HUD:
         self.message = ''
         self.message_time = 0.0
         self.skill_cd = [0.0, 0.0]
+        self.floor = None                 # 층 지도 (objects/floor.py), 지금 방
+        self.node = None
 
     def show(self, text, duration=1.5):
         self.message = text
@@ -240,12 +242,13 @@ class HUD:
 
         # 방 정보
         draw_text(self.room_name, W - 30, H - 35, 20, (240, 240, 250), 'right')
-        draw_text(f'돌파한 방 {self.rooms_cleared}', W - 30, H - 62, 16, (200, 200, 220), 'right')
+        draw_text(f'깬 방 {self.rooms_cleared}', W - 30, H - 62, 16, (200, 200, 220), 'right')
         n = len(self.enemies)
         draw_text(f'남은 적 {n}' if n else '적 없음', W - 30, H - 86, 16,
                   (255, 190, 190) if n else (200, 255, 200), 'right')
         fill_rect(0, 0, W, 34, (15, 12, 30), 150)          # 하단 띠: 무늬 있는 바닥 위에서도 안내가 읽히게
         self.draw_minimap()
+        self.draw_floor_map()
 
         # 보스 체력
         if self.boss is not None:
@@ -283,6 +286,48 @@ class HUD:
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
 
+    def draw_floor_map(self):
+        """층 지도 (방 지도 왼쪽): 가 본 방(밝게)·보이는 방(테두리)·지금 방(하늘색)·보스 방(빨강)·문으로 이어진 길"""
+        fl = self.floor
+        if fl is None:
+            return
+        cw, ch, gap = 22, 14, 6
+        x0, y0, x1, y1 = fl.bounds
+        w, h = (x1 - x0 + 1) * (cw + gap) - gap, (y1 - y0 + 1) * (ch + gap) - gap
+        rx = config.SCREEN_W - 28 - 230 - 30 - w           # 방 지도(가로 약 230) 왼쪽
+        ry = config.SCREEN_H - 104 - h
+        nine('info', rx - 8, ry - 8, rx + w + 8, ry + h + 8, 0.85)
+
+        def cell(pos):
+            cx = rx + (pos[0] - x0) * (cw + gap)
+            cy = ry + (pos[1] - y0) * (ch + gap)
+            return cx, cy
+        for nd in fl.nodes.values():
+            if not nd.seen:
+                continue
+            cx, cy = cell(nd.pos)
+            for d, nb in nd.doors.items():                  # 길 (한 번만: 오른쪽·위쪽으로)
+                if d in ('E', 'N') and nb.seen:
+                    if d == 'E':
+                        fill_rect(cx + cw, cy + ch / 2 - 1, cx + cw + gap, cy + ch / 2 + 1, (150, 140, 180))
+                    else:
+                        fill_rect(cx + cw / 2 - 1, cy + ch, cx + cw / 2 + 1, cy + ch + gap, (150, 140, 180))
+        for nd in fl.nodes.values():
+            if not nd.seen:
+                continue
+            cx, cy = cell(nd.pos)
+            if nd is self.node:
+                col = (140, 210, 255)
+            elif nd.kind == 'boss':
+                col = (230, 90, 100) if not nd.cleared else (150, 90, 100)
+            elif nd.visited:
+                col = (190, 180, 220)
+            else:
+                col = (70, 62, 96)
+            fill_rect(cx, cy, cx + cw, cy + ch, col)
+            if not nd.visited:
+                line_rect(cx, cy, cx + cw, cy + ch, (190, 180, 220), 200)
+
     def draw_minimap(self, *_):
         """방 전체 지도 (오른쪽 위): 땅, 출구 문, 적(빨강), 보스(크게), 주인공(하늘색), 지금 보이는 화면"""
         room = getattr(self, 'room', None)
@@ -301,7 +346,8 @@ class HUD:
         cx, cy = x1 + camera.x * k, y1 + camera.y * k            # 지금 보이는 화면
         line_rect(cx, cy, cx + config.SCREEN_W * k, cy + config.SCREEN_H * k, (255, 255, 255), 90)
         door = (255, 240, 160) if self.exit_open else (110, 100, 130)
-        fill_rect(x1 + room.door_x * k - 2, y1 + room.door_y * k, x1 + room.door_x * k + 2, y1 + room.door_y * k + 6, door)
+        for d in room.doors:
+            fill_rect(x1 + d['x'] * k - 2, y1 + d['y'] * k, x1 + d['x'] * k + 2, y1 + d['y'] * k + 6, d.get('color', door) if self.exit_open else door)
         for e in self.enemies:
             r = 4 if e is self.boss else 2
             fill_rect(x1 + e.x * k - r, y1 + e.y * k, x1 + e.x * k + r, y1 + e.y * k + 2 * r, (255, 80, 90))

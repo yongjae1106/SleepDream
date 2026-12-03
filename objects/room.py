@@ -104,6 +104,7 @@ class Room:
         self.mids = []                    # (소품 이미지 이름, 중간 레이어 좌표 x, 아래쪽 y)
         self.terrain = Terrain(W, 120)
         self.level = None
+        self.doors = []                   # [{'dir', 'x', 'y', 'label', 'color'}] 층 지도의 이웃 방으로 가는 문 (dream_mode 가 정함)
 
     def load(self, index, arena=False):
         """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층)"""
@@ -168,6 +169,42 @@ class Room:
 
     def at_exit(self, x, y):
         return abs(x - self.door_x) < 50 and abs(y - self.door_y) < 10
+
+    def door_spots(self, dirs, seed):
+        """층 지도 방향(W/E/N/S)마다 이 방의 문 자리 (x, 발 y).
+        W = 입구(왼쪽), E = 원래 출구(오른쪽 끝), N = 가장 높은 면, S = 가장 낮은 면 — N·S 는 다른 문과 떨어진 곳에서"""
+        rnd = random.Random(seed)
+        spots = {}
+        if 'W' in dirs:
+            spots['W'] = (self.start[0] + 30, self.start[1])
+        if 'E' in dirs:
+            spots['E'] = (self.door_x, self.door_y)
+        surfs = [s for s in self.terrain.surfaces(160)]
+        used = list(spots.values()) + [self.start, (self.door_x, self.door_y)]
+
+        def far(x, y):
+            return all(abs(x - ux) > 420 or abs(y - uy) > 200 for ux, uy in used)
+        for d in ('N', 'S'):
+            if d not in dirs:
+                continue
+            cands = []
+            for x1, x2, y in surfs:
+                for k in range(6):
+                    x = rnd.uniform(x1 + 70, x2 - 70)
+                    if far(x, y):
+                        cands.append((x, y))
+            if not cands:
+                cands = [((x1 + x2) / 2, y) for x1, x2, y in surfs] or [(self.width / 2, self.floor_y)]
+            pick = max(cands, key=lambda c: (c[1], rnd.random())) if d == 'N' else min(cands, key=lambda c: (c[1], rnd.random()))
+            spots[d] = (round(pick[0] / 2) * 2, pick[1])
+            used.append(spots[d])
+        return spots
+
+    def at_door(self, x, y):
+        for d in self.doors:
+            if abs(x - d['x']) < 50 and abs(y - d['y']) < 12:
+                return d
+        return None
 
     def pick_spawns(self, count, enemy_w):
         """적을 세울 (x, 면) 을 count 개: 고정된 면(땅·발판) 중 입구 칸을 빼고 길이에 비례해 고른다"""
@@ -513,13 +550,16 @@ class Room:
                 self.draw_bouncer(x1, x2, y)
 
     def draw_door(self):
-        fy = self.door_y
         state = 'sealed' if self.sealed else 'open' if self.exit_open else 'closed'
         img = tile_image('door_' + state)
-        img.draw_to_origin(int(self.door_x - img.w / 2 - camera.offset), int(fy - 2 - camera.offset_y))
-        if self.exit_open:
-            bob = math.sin(get_time() * 5) * 4
-            draw_text('→', self.door_x, fy + img.h + 24 + bob, 28, (255, 250, 210), 'center')
+        bob = math.sin(get_time() * 5) * 4
+        for d in self.doors:
+            fy = d['y']
+            img.draw_to_origin(int(d['x'] - img.w / 2 - camera.offset), int(fy - 2 - camera.offset_y))
+            if self.exit_open:
+                draw_text('↑', d['x'], fy + img.h + 24 + bob, 26, (255, 250, 210), 'center')
+            if d.get('label'):
+                draw_text(d['label'], d['x'], fy + img.h + (52 if self.exit_open else 20), 16, d.get('color', (230, 225, 245)), 'center')
 
 
 def d_color(c, k):

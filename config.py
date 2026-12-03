@@ -102,8 +102,8 @@ UPGRADES = {
 }
 
 # ---------- 악몽 게이지 ----------
-NIGHTMARE_PER_SEC = 0.5
-NIGHTMARE_PER_KILL = 2.0
+NIGHTMARE_PER_SEC = 0.2                    # 층마다 0 부터, 100 이면 누르미가 강제로 (층 끝 보스 방보다 먼저)
+NIGHTMARE_PER_KILL = 1.0
 # (이름, 시작값, 조각 배율)
 STAGES = [
     ('단꿈', 0, 1.0),
@@ -118,6 +118,9 @@ SHADOW_EXTRA = {1: 3, 2: 4}
 SHADOW_SAFE_DIST = 320                     # 주인공에게서 이만큼 떨어진 곳에만 새 그림자
 
 # ---------- 방 ----------
+# 층(스테이지): 방 수·배치는 objects/floor.py 에서 무작위. 층이 오를수록 적 체력 배율 +FLOOR_HP_STEP
+FLOOR_HP_STEP = 0.35
+FLOOR_BOSS_EXTRA = 1.0             # 보스는 여기에 더 곱한다
 ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
 ONLY_ROOM = None                    # 시험용: 이 번호의 방(ROOMS, 0 = 구름 정원)으로만 들어간다. None 이면 무작위
 DEATH_KEEP_RATIO = 0.5

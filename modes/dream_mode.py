@@ -2,7 +2,7 @@
 import random
 
 from pico2d import clear_canvas, get_events, update_canvas
-from sdl2 import SDL_KEYDOWN, SDL_QUIT, SDLK_ESCAPE
+from sdl2 import SDL_KEYDOWN, SDL_QUIT, SDLK_ESCAPE, SDLK_UP
 
 import camera
 import config
@@ -19,6 +19,7 @@ from objects.nurumi import Nurumi
 from objects.player import AttackBox, Player
 from objects.room import ROOMS, Room
 from objects.shadow import Shadow
+from objects.floor import Floor
 from objects.shard import Shard
 from objects.sheep import Sheep
 from objects.ui import HUD
@@ -34,6 +35,9 @@ boss = None
 run_shards = 0.0
 rooms_cleared = 0
 max_stage = 0
+floor = None                   # 지금 층 지도 (objects/floor.py)
+node = None                    # 지금 있는 방 (층 지도의 칸)
+floor_no = 1                   # 몇 층
 room_shadows = 0               # 이 방에 그림자가 어느 단계까지 나왔나 (단계가 오르는 순간 더 생긴다)
 locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
 boss_timer = 0.0
@@ -48,6 +52,7 @@ skill_cd = [0.0] * items.SKILL_SLOTS
 def init():
     global player, attack_box, room, nightmare, hud, enemies, boss
     global run_shards, rooms_cleared, max_stage, locked, boss_timer, end_reason, end_timer, hitstop, run_items, skill_cd
+    global floor, node, floor_no
 
     game_world.clear()
     enemies = []
@@ -83,8 +88,69 @@ def init():
     game_world.add_collision_pair('player:shard', player, None)
     game_world.add_collision_pair('player:item', player, None)
 
-    enter_room(next_room())
-    hud.show('꿈속으로...', 1.5)
+    floor_no = 1
+    new_floor()
+    hud.show('꿈속으로...  1층', 1.5)
+
+
+# ---------- 층 ----------
+def new_floor():
+    """새 층 지도를 만들고 시작 방으로. 악몽 게이지는 층마다 처음부터"""
+    global floor, locked, boss, boss_timer
+    themes = [config.ONLY_ROOM] if config.ONLY_ROOM is not None else list(range(len(ROOMS)))
+    floor = Floor(floor_no, themes)
+    nightmare.value = 0.0
+    locked, boss, boss_timer = False, None, 0.0
+    enter_node(floor.start)
+
+
+def enter_node(target, came=None):
+    """층 지도의 방 target 으로. came: 이 방으로 들어온 방향 (그 반대쪽 문에서 나타난다)"""
+    global node, locked, boss_timer
+    from objects.floor import OPPOSITE
+    node = target
+    node.visited = True
+    floor.reveal(node)
+    if node.kind == 'boss' and not node.cleared:
+        enter_room(node.theme, arena=True)
+        locked = True                                   # 보스 방: 문이 닫히고 깨어날 수도 없다
+        room.sealed = True
+        boss_timer = config.NURUMI['spawn_delay']
+        room.doors = []
+        hud.show(f'{floor_no}층 · 누르미의 방', 2.0)
+        return
+    enter_room(node.theme, spawn=not node.cleared)
+    spots = room.door_spots(list(node.doors), node.seed)
+    room.doors = []
+    for d, (x, y) in spots.items():
+        nb = node.doors[d]
+        label, color = ('보스', (255, 140, 140)) if nb.kind == 'boss' else ('?', (230, 225, 245)) if not nb.visited else ('', None)
+        room.doors.append({'dir': d, 'x': x, 'y': y, 'label': label, 'color': color or (255, 240, 160)})
+    if came is not None and OPPOSITE[came] in spots:      # 들어온 문 앞에서
+        player.x, player.y = spots[OPPOSITE[came]]
+        camera.snap(player.x, player.face_dir, player.y)
+    player.invincible = max(player.invincible, 0.8)       # 들어오자마자 맞지 않게
+    if node.cleared:
+        room.exit_open = True
+
+
+def travel(door):
+    if door['dir'] == 'next':
+        next_floor()
+        return
+    enter_node(node.doors[door['dir']], door['dir'])
+
+
+def next_floor():
+    global floor_no
+    floor_no += 1
+    new_floor()
+    hud.show(f'{floor_no}층', 1.5)
+
+
+def floor_scale():
+    """층이 오를수록 적이 세진다: 체력 배율"""
+    return 1 + config.FLOOR_HP_STEP * (floor_no - 1)
 
 
 def next_room(current=None):
@@ -118,6 +184,13 @@ def handle_events():
             from modes import pause_mode
             game_framework.push_mode(pause_mode)
             return
+        if event.type == SDL_KEYDOWN and event.key == SDLK_UP and room.exit_open and end_reason is None \
+                and player.on_ground and not player.is_dead:
+            door = room.at_door(player.x, player.y)
+            if door:                                    # 문 앞에서 ↑ = 그 문으로 (점프하지 않는다)
+                player.reset_input()
+                travel(door)
+                return
         player.handle_event(event)
 
 
@@ -148,13 +221,15 @@ def update():
 
     if not locked and not room.exit_open and not enemies:
         room.exit_open = True
-        hud.show('출구가 열렸다 →', 1.2)
-    if room.exit_open and not locked and room.at_exit(player.x, player.y):
-        rooms_cleared += 1
-        enter_room(next_room(room.index))
+        if not node.cleared:
+            node.cleared = True
+            rooms_cleared += 1
+            on_room_cleared()
+        hud.show('문이 열렸다  (문 앞에서 ↑)', 1.4)
 
     hud.shards = run_shards
-    hud.room_name = room.name
+    hud.room_name = f'{floor_no}층 · {room.name}'
+    hud.floor, hud.node = floor, node
     hud.rooms_cleared = rooms_cleared
     hud.boss = boss
     hud.enemies = enemies
@@ -177,7 +252,12 @@ def render():
 
 
 # ---------- 방 ----------
-def enter_room(index, arena=False):
+def on_room_cleared():
+    """방을 처음 깼을 때 (보상 상자는 여기서)"""
+    pass
+
+
+def enter_room(index, arena=False, spawn=True):
     for o in game_world.world[game_world.OBJECT][:]:
         if o is not player:
             game_world.remove_object(o)
@@ -192,8 +272,8 @@ def enter_room(index, arena=False):
     player.min_x, player.max_x = 30, room.width - 30
     camera.snap(player.x, player.face_dir, player.y)
     global room_shadows
-    room_shadows = 9 if arena else 0              # 보스 싸움터에는 그림자가 안 나온다
-    if not arena:
+    room_shadows = 0 if (not arena and spawn) else 9    # 보스 싸움터·깬 방에는 그림자가 안 나온다
+    if not arena and spawn:
         spawn_enemies()
         spawn_shadows(announce=False)            # 이미 그림자 단계면 처음부터 섞여 나온다
 
@@ -262,6 +342,8 @@ def spawn_shadows(announce=True):
 
 
 def add_enemy(e):
+    if floor_no > 1:                                   # 층이 오를수록 체력이 많다
+        e.MAX_HP = e.hp = round(e.MAX_HP * floor_scale() * (config.FLOOR_BOSS_EXTRA if e is boss else 1))
     enemies.append(e)
     game_world.add_object(e, game_world.OBJECT)
     game_world.add_collision_pair('player:enemy', None, e)
@@ -312,7 +394,7 @@ def kill_enemy(enemy):
         run_shards += reward
         boss = None
         hud.show(f'누르미를 물리쳤다!  조각 +{int(reward)}  ·  {items.ITEMS[prize]["name"]} 획득', 2.5)
-        request_end('boss', 2.5)
+        boss_cleared(enemy.x)
         return
 
     nightmare.add(config.NIGHTMARE_PER_KILL * progress.stat('nightmare_mul'))
@@ -334,6 +416,23 @@ def collect_shard(shard):
 
 
 # ---------- 가위눌림 / 보스 ----------
+def boss_cleared(x):
+    """누르미를 잡으면: 그 자리에 다음 층으로 가는 문 (보스 방이든, 게이지 100 으로 끌려온 싸움터든)"""
+    global locked
+    locked = False
+    if node is not None:
+        node.cleared = True
+    floor.boss.cleared = True
+    for e in enemies[:]:
+        kill_enemy(e)
+    room.sealed = False
+    room.exit_open = True
+    x = max(200, min(room.width - 200, x))
+    y = room.terrain.ground_top(x - 10, x + 10)
+    room.doors = [{'dir': 'next', 'x': x, 'y': y, 'label': '다음 층', 'color': (255, 220, 140)}]
+
+
+
 def start_sleep_paralysis():
     global locked, boss_timer
     locked = True
@@ -343,6 +442,7 @@ def start_sleep_paralysis():
         game_world.remove_object(e)
     enemies.clear()
     enter_room(room.index, arena=True)           # 꿈이 일그러지며 같은 테마의 넓은 싸움터로
+    room.doors = []
     room.sealed = True
     room.exit_open = False
     boss_timer = config.NURUMI['spawn_delay']
@@ -379,7 +479,7 @@ def finish_run():
     new_items, converted = progress.add_items(brought)
     progress.last_result = {
         'reason': end_reason, 'gained': gained, 'kept': kept,
-        'rooms': rooms_cleared, 'stage': max_stage, 'total': progress.shards,
+        'rooms': rooms_cleared, 'stage': max_stage, 'total': progress.shards, 'floor': floor_no,
         'items': list(run_items), 'new_items': new_items, 'converted': converted,
     }
     from modes import result_mode
