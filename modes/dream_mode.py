@@ -43,7 +43,8 @@ max_stage = 0
 floor = None                   # 지금 층 지도 (objects/floor.py)
 node = None                    # 지금 있는 방 (층 지도의 칸)
 floor_no = 1                   # 몇 층
-theme_order = []               # 층마다 배경 테마 (층을 넘어가야 바뀐다)
+FLOOR_THEMES = [0, 3, 1, 2]    # 층마다 배경 테마 고정 (ROOMS 번호): 1층 구름 정원, 2층 물 위의 침실, 3층 별빛 도서관, 4층 시계탑 복도
+                               #   5층부터는 다시 처음부터 (층 안의 방 배치는 무작위)
 cutscene = None                # 눈 감기·층 카드 컷신 (도는 동안 게임은 멈춤)
 room_shadows = 0               # 이 방에 그림자가 어느 단계까지 나왔나 (단계가 오르는 순간 더 생긴다)
 locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
@@ -112,11 +113,7 @@ def init():
 def new_floor():
     """새 층 지도를 만들고 시작 방으로. 악몽 게이지는 층마다 처음부터"""
     global floor, locked, boss, boss_timer
-    global theme_order
-    if floor_no == 1:                                   # 이번 꿈의 층 테마 순서 (4 층마다 한 바퀴)
-        theme_order = list(range(len(ROOMS)))
-        random.shuffle(theme_order)
-    theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else theme_order[(floor_no - 1) % len(theme_order)]
+    theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else FLOOR_THEMES[(floor_no - 1) % len(FLOOR_THEMES)]
     floor = Floor(floor_no, theme)
     player.floor_guard = progress.has('def_20')             # 방어 20점: 층마다 한 번 버팀
     sound.music(sound.ROOM_BGM[theme])
