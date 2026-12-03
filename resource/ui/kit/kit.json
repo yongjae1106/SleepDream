@@ -48,10 +48,10 @@
    "left": 9,
    "right": 3,
    "inner": [
-    8,
+    9,
     3,
-    79,
-    11
+    77,
+    9
    ]
   },
   "boss_bar": {
@@ -65,22 +65,22 @@
    ]
   },
   "panel": {
-   "corner": 5
+   "corner": 4
   },
   "info": {
-   "corner": 2
+   "corner": 3
   },
   "slot": {
-   "corner": 6
+   "corner": 4
   },
   "tab_on": {
-   "corner": 1
+   "corner": 2
   },
   "tab_off": {
-   "corner": 1
+   "corner": 2
   },
   "row": {
-   "corner": 1
+   "corner": 2
   }
  }
 }
