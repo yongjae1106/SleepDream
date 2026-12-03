@@ -84,7 +84,7 @@ class Attack:
         p.timer += ft()
         if not p.slash_spawned and p.timer >= config.SLASH_FX_DELAY:   # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
-            game_world.add_object(FxSprite(config.COMBO[p.combo_step]['fx'], p.x, p.y, p.face_dir, follow=p,
+            game_world.add_object(FxSprite(p.combo_fx(p.combo_step), p.x, p.y, p.face_dir, follow=p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= config.ATTACK_DURATION or (p.in_attack_recovery() and p.dir != 0):
             # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
@@ -209,6 +209,7 @@ class Player:
         self.up_held = False
         self.stair = None               # 현실 집 계단 (아래 x, 아래 y, 위 x, 위 y, 디딤판). 모드가 연결
         self.on_stair = False
+        self.aura_t = 0.0               # 장비 이펙트(루프) 시간
         self.light = None               # (x, y) -> (r, g, b): 이 자리에서 받는 빛. 모드가 연결 (현실 집)
         self.stair_moving = False
         self.bounced = False            # 튕김 발판으로 뜬 중: 점프 키를 떼도 낮아지지 않는다
@@ -454,6 +455,7 @@ class Player:
 
     def update(self):
         dt = ft()
+        self.aura_t += dt
         self.dash_cd = max(0.0, self.dash_cd - dt)
         self.invincible = max(0.0, self.invincible - dt)
         self.drop_timer = max(0.0, self.drop_timer - dt)
@@ -522,12 +524,35 @@ class Player:
         return prev
 
     def draw(self):
+        aura = self.aura()
+        if aura:
+            self.draw_aura(aura[0])                 # 캐릭터 뒤
         if self.light is None:
             self._draw()
-            return
-        sprite_sheet.tint = self.light(self.x, self.y + config.PLAYER_H / 2)
-        self._draw()
-        sprite_sheet.tint = None
+        else:
+            sprite_sheet.tint = self.light(self.x, self.y + config.PLAYER_H / 2)
+            self._draw()
+            sprite_sheet.tint = None
+        if aura:
+            self.draw_aura(aura[1])                 # 캐릭터 앞
+
+    # ---------- 장비 이펙트 (스프라이트와 따로) ----------
+    @staticmethod
+    def pillow():
+        return progress.equipped.get('pillow')
+
+    def combo_fx(self, step):
+        fx = config.PILLOW_COMBO_FX.get(self.pillow())
+        return fx[step] if fx else config.COMBO[step]['fx']
+
+    def aura(self):
+        return None if self.is_dead else config.PILLOW_AURA.get(self.pillow())
+
+    def draw_aura(self, name):
+        from objects import fx_sprite
+        s = fx_sprite.load(name)
+        fx_sprite.draw_frame(s, int(self.aura_t * s.fps) % len(s.frames), self.x, self.y, self.face_dir,
+                             k=config.SLASH_FX_SCALE)
 
     def _draw(self):
         # 무적 중 깜빡임 (경직 중에는 항상 보임)

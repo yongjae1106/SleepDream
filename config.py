@@ -54,6 +54,14 @@ COMBO = [
     {'fx': 'effects/pillow_swing_2', 'dmg': 1.0, 'knock': 0},     # 2타: + 깃털·별
     {'fx': 'effects/pillow_swing_3', 'dmg': 1.5, 'knock': 40},    # 3타 마무리: 더 크게 + 솜 '퐁' — 더 세고 멀리 밀어냄
 ]
+# 베개마다 다른 콤보 이펙트 (없으면 COMBO 의 fx). 악몽 베개: 1·2타 악몽 색 휘두르기, 3타 누르미처럼 짓누르기
+PILLOW_COMBO_FX = {
+    'pillow_nightmare': ['effects/nightmare/swing_1', 'effects/nightmare/swing_2', 'effects/nightmare/press_3'],
+}
+# 장착하면 몸 주변에 따로 그리는 이펙트 (스프라이트와 별개, 발 기준 루프): (캐릭터 뒤 시트, 앞 시트)
+PILLOW_AURA = {
+    'pillow_nightmare': ('effects/outfit/nightmare_aura_back', 'effects/outfit/nightmare_aura_front'),
+}
 HITSTOP_FINISHER = 0.11                    # 3타 명중 시 히트스톱
 SHAKE_FINISHER = (8, 0.25)
 

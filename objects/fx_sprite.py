@@ -61,14 +61,16 @@ class FxSprite:
 
     def draw(self):
         s = self.sheet
-        i = min(len(s.frames) - 1, int(self.t * s.fps))
-        fx, fy = s.frames[i]
-        left, bottom = fx, s.sheet_h - fy - s.h
-        # 프레임 중심이 그려질 위치: pivot 이 (x, y) 에 오도록
-        k = self.scale
-        cx = self.x + self.face * self.ox - camera.offset + self.face * (s.w / 2 - s.pivot[0]) * k
-        cy = self.y + (s.pivot[1] - s.h / 2) * k - camera.offset_y
-        if self.face >= 0:
-            s.image.clip_draw(left, bottom, s.w, s.h, cx, cy, s.w * k, s.h * k)
-        else:
-            s.image.clip_composite_draw(left, bottom, s.w, s.h, 0, 'h', cx, cy, s.w * k, s.h * k)
+        draw_frame(s, min(len(s.frames) - 1, int(self.t * s.fps)), self.x, self.y, self.face, self.ox, self.scale)
+
+
+def draw_frame(s, i, x, y, face=1, ox=0, k=1):
+    """시트 s 의 i 번 프레임을 원점(pivot)이 월드 (x, y) 에 오게 그린다. ox: 바라보는 쪽으로 밀기, k: 정수 배율"""
+    fx, fy = s.frames[i]
+    left, bottom = fx, s.sheet_h - fy - s.h
+    cx = x + face * ox - camera.offset + face * (s.w / 2 - s.pivot[0]) * k     # 프레임 중심
+    cy = y + (s.pivot[1] - s.h / 2) * k - camera.offset_y
+    if face >= 0:
+        s.image.clip_draw(left, bottom, s.w, s.h, cx, cy, s.w * k, s.h * k)
+    else:
+        s.image.clip_composite_draw(left, bottom, s.w, s.h, 0, 'h', cx, cy, s.w * k, s.h * k)
