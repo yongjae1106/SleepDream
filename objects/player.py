@@ -356,7 +356,7 @@ class Player:
             return None
         x0 = self.x + self.face_dir * (14 - a['behind'])
         x1 = self.x + self.face_dir * (14 + a['reach'])
-        return min(x0, x1), self.y + 14, max(x0, x1), self.y + config.PLAYER_H
+        return min(x0, x1), self.y + 14, max(x0, x1), self.y + a['top']
 
     def get_bb(self):
         if self.is_dead:
@@ -593,7 +593,7 @@ class Player:
         """콤보 step 단계 공격 값: config.COMBO + 베개별 덮어쓰기(config.PILLOW_COMBO) + 기본값"""
         step = self.combo_step if step is None else step
         a = {'fx_delay': config.SLASH_FX_DELAY, 'active': config.ATTACK_ACTIVE, 'anim': config.ATTACK_DURATION,
-             'duration': config.ATTACK_DURATION, 'reach': config.ATTACK_RANGE, 'behind': 0, 'lock': False, 'fixed': False}
+             'duration': config.ATTACK_DURATION, 'reach': config.ATTACK_RANGE, 'behind': 0, 'lock': False, 'fixed': False, 'top': config.PLAYER_H}
         a.update(config.COMBO[step])
         over = config.PILLOW_COMBO.get(self.pillow())
         if over:
