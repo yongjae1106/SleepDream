@@ -5,86 +5,86 @@
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 1",
    "frame": {
-    "x": 20,
+    "x": 14,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 2",
    "frame": {
-    "x": 40,
+    "x": 28,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 3",
    "frame": {
-    "x": 60,
+    "x": 42,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
@@ -92,87 +92,87 @@
    "filename": "glint-orb 4",
    "frame": {
     "x": 0,
-    "y": 20,
-    "w": 20,
-    "h": 20
+    "y": 14,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 5",
    "frame": {
-    "x": 20,
-    "y": 20,
-    "w": 20,
-    "h": 20
+    "x": 14,
+    "y": 14,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 6",
    "frame": {
-    "x": 40,
-    "y": 20,
-    "w": 20,
-    "h": 20
+    "x": 28,
+    "y": 14,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 7",
    "frame": {
-    "x": 60,
-    "y": 20,
-    "w": 20,
-    "h": 20
+    "x": 42,
+    "y": 14,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
@@ -180,87 +180,43 @@
    "filename": "glint-orb 8",
    "frame": {
     "x": 0,
-    "y": 40,
-    "w": 20,
-    "h": 20
+    "y": 28,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   },
   {
    "filename": "glint-orb 9",
    "frame": {
-    "x": 20,
-    "y": 40,
-    "w": 20,
-    "h": 20
+    "x": 14,
+    "y": 28,
+    "w": 14,
+    "h": 14
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "sourceSize": {
-    "w": 20,
-    "h": 20
-   },
-   "duration": 50
-  },
-  {
-   "filename": "glint-orb 10",
-   "frame": {
-    "x": 40,
-    "y": 40,
-    "w": 20,
-    "h": 20
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 20,
-    "h": 20
-   },
-   "sourceSize": {
-    "w": 20,
-    "h": 20
-   },
-   "duration": 50
-  },
-  {
-   "filename": "glint-orb 11",
-   "frame": {
-    "x": 60,
-    "y": 40,
-    "w": 20,
-    "h": 20
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 20,
-    "h": 20
-   },
-   "sourceSize": {
-    "w": 20,
-    "h": 20
+    "w": 14,
+    "h": 14
    },
    "duration": 50
   }
@@ -271,15 +227,15 @@
   "image": "orb_bullet.png",
   "format": "RGBA8888",
   "size": {
-   "w": 80,
-   "h": 60
+   "w": 56,
+   "h": 42
   },
   "scale": "1",
   "frameTags": [
    {
     "name": "glint-orb",
     "from": 0,
-    "to": 11,
+    "to": 9,
     "direction": "forward"
    }
   ],
@@ -288,14 +244,14 @@
    "name": "Glint orb",
    "fps": 20,
    "loop": true,
-   "frames": 12,
+   "frames": 10,
    "frameSize": [
-    20,
-    20
+    14,
+    14
    ],
    "pivot": [
-    10,
-    10
+    7,
+    7
    ],
    "columns": 4
   }
