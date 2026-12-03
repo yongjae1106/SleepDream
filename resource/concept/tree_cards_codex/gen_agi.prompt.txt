@@ -1,0 +1,17 @@
+Image 1 is a pixel grid: 176x176 pixels, every pixel one 7x7 square. On a green checkerboard sits a flat
+placeholder of a tall game stat card: the light gray area is where the FRAME goes, a dark inner panel with an arched top,
+and a round dark socket at the bottom centre. Image 2 is a finished card of the same set: match its pixel style, frame thickness, chunkiness, shading and how muted its colors are exactly; only change the theme.
+
+Turn the light gray area into a HEAVY, chunky, sculpted pixel art frame for a dark fantasy roguelike stat card:
+- theme: sweeping pale gold blades and stiff feathers fanning out like a crown.
+- colors: muted ochre and old gold (like #a8874e, #6e5634, #d8c08a) with cream highlights. Dark, desaturated, moody; mostly one hue in 3-4 shades plus a little highlight. NOT vivid, NOT neon.
+- the frame is thick and monolithic, like carved relief: big readable shapes, strong dark outline, 3-4 step shading.
+- its outer silhouette can be broken and spiky (thorns, points, fins, plates) but stays INSIDE the gray area;
+  wherever the silhouette cuts inward, paint the green checkerboard there.
+- the top of the frame forms a tall arch above the panel.
+- the round socket at the bottom is part of the frame: a round button with a thick rim in the theme, its centre a flat
+  dark disc left EMPTY (no plus sign, no symbol).
+
+Rules: keep the dark inner panel exactly flat, empty and the same shape. Keep the card in the same place and size.
+Keep the green checkerboard everywhere outside the frame. Pixel art on EXACTLY this grid, every pixel one solid 7x7
+block aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text, no letters, no numbers.

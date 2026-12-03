@@ -1,0 +1,15 @@
+Image 1 is a pixel grid: 176x176 pixels, every pixel one 7x7 square. On a green checkerboard sits a flat
+placeholder of a tall game UI card (96x172 pixels): a light gray frame band, a cream name plate in the top band,
+a flat dark navy inner panel, and a round cream button sticking out at the bottom centre.
+Image 2 is a finished card of the same set: match its pixel style, frame thickness, shading and how muted its colors are, only change the theme.
+Repaint ONLY the light gray frame band, the cream name plate and the round bottom button as an ornate fantasy RPG stat card frame for "AGILITY":
+- colors: muted old gold and warm ochre (like #b89a62, #8a6c44, #e0cc9a). Keep the colors soft and desaturated, calm lo-fi night mood, NOT vivid, NOT neon.
+- ornaments: soft feather leaves rising along both sides and a small fan of feathers above the name plate. All ornaments stay INSIDE the gray band area, never outside the card rectangle and never over the navy panel.
+- the name plate stays a clean empty plate in a darker shade of the theme with a thin light border: NO text, NO letters on it.
+- the round bottom button becomes a round gem-like button in the theme colors with a light rim, its centre a flat
+  slightly darker disc left EMPTY (no plus sign, no symbol: the game draws it).
+- 2-3 step shading, dark outline around the card.
+
+Rules: keep the navy inner panel exactly flat, empty and the same size. Keep the card exactly the same size and position.
+Keep the green checkerboard everywhere outside the card. Pixel art on EXACTLY this grid, every pixel one solid 7x7
+block aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text, no letters, no numbers.

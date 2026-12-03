@@ -30,13 +30,13 @@ hits = []                 # 이번 화면에서 마우스가 닿을 수 있는 �
 
 # 패널 ([능력치] 탭은 카드 5장이 들어가게 크게)
 PANEL = (W / 2 - 400, H / 2 - 250, W / 2 + 400, H / 2 + 250)
-PANEL_TREE = (W / 2 - 530, H / 2 - 336, W / 2 + 530, H / 2 + 336)
+PANEL_TREE = (W / 2 - 530, H / 2 - 256, W / 2 + 530, H / 2 + 336)
 X1, Y1, X2, Y2 = PANEL
 
-# [능력치] 카드 (PixelLab, tools/tree_cards.py): 192x344, 그림 속 좌표 (위가 0)
+# [능력치] 카드 (Codex, tools/tree_cards_codex.py): 5장 모두 같은 틀 192x344, 그림 속 좌표 (위가 0, px)
 CARD_W, CARD_H, CARD_GAP = 192, 344, 16
-CARD_LABEL = {'atk': 105, 'agi': 96, 'spd': 80, 'mag': 75, 'def': 57}           # 이름표 가운데 y
-CARD_INNER = {'atk': (118, 298), 'agi': (109, 277), 'spd': (94, 288), 'mag': (102, 287), 'def': (81, 300)}
+CARD_NAME = 64                     # 이름 y (안쪽 칸 아치 안)
+CARD_BTN, CARD_BTN_R = 320, 24     # 아래 둥근 + 소켓 가운데 y, 반지름
 _cards = {}
 
 
@@ -51,10 +51,10 @@ def card_image(tid):
 def stat_lines(tid, n):
     """카드에 쓰는 지금 능력치 (찍은 점수 n)"""
     return {'atk': [f'공격력 +{n}'],
-            'agi': [f'치명 +{n}%', f'치명피해 +{3 * n}%'],
-            'spd': [f'이동 +{1.5 * n:g}%', f'대시 쿨 -{1.5 * n:g}%'],
-            'mag': [f'스킬 쿨 -{1.5 * n:g}%', f'스킬피해 +{2 * n}%'],
-            'def': [f'체력 +{n // 5}', f'무적 +{0.02 * n:.2f}초']}[tid]
+            'agi': [f'치명타 +{n}%', f'치명타 대미지 +{3 * n}%'],
+            'spd': [f'이동 속도 +{1.5 * n:g}%', f'대시 재사용 -{1.5 * n:g}%'],
+            'mag': [f'스킬 재사용 -{1.5 * n:g}%', f'스킬 대미지 +{2 * n}%'],
+            'def': [f'최대 체력 +{n // 5}', f'무적 +{0.02 * n:.2f}초']}[tid]
 
 
 def init():
@@ -228,38 +228,39 @@ def draw_tree():
         cx = x0 + CARD_W / 2
         sel = i == cursor
         if sel:                                              # 고른 카드: 아래에 트리 색 화살표
-            ay = top - CARD_H - 50
+            ay = top - CARD_H - 10
             for d in range(7):
                 fill_rect(cx - d - 1, ay - d * 2 - 2, cx + d + 1, ay - d * 2, t['color'])
         card_image(tid).draw(int(cx), int(top - CARD_H / 2))
-        draw_text(t['name'], cx, top - CARD_LABEL[tid], 15 if tid == 'def' else 18, (255, 250, 235), 'center')
-        iy0, iy1 = (top - v for v in CARD_INNER[tid])        # 안쪽 칸 위·아래 (화면 좌표)
+        draw_text(t['name'], cx, top - CARD_NAME, 19, (240, 232, 222), 'center')
         full = pts >= stats_tree.TREE_MAX
-        draw_text(f'{pts}', cx - 4, iy0 - 22, 26, t['color'] if pts else (150, 140, 180), 'right')
-        draw_text(f'/{stats_tree.TREE_MAX}', cx - 2, iy0 - 26, 15, (190, 180, 215))
+        draw_text(f'{pts}', cx - 2, top - 96, 26, t['color'] if pts else (150, 140, 180), 'right')
+        draw_text(f'/{stats_tree.TREE_MAX}', cx, top - 100, 15, (170, 162, 190))
         for j, ln in enumerate(stat_lines(tid, pts)):
-            size = 13
-            while size > 9 and text_width(ln, size) > 88:          # 안쪽 칸을 넘지 않게
+            size = 14
+            while size > 10 and text_width(ln, size) > 136:          # 안쪽 칸을 넘지 않게
                 size -= 1
-            draw_text(ln, cx, iy0 - 50 - j * 16, size, (235, 230, 250) if pts else (150, 140, 180), 'center')
-        hits.append((x0 + 40, iy0 - 80, x0 + CARD_W - 40, iy0, f'{t["name"]} ({pts}/{stats_tree.TREE_MAX})', t['color'],
-                     f'한 점마다 {t["per_desc"]}', None))
-        # 특수 능력 아이콘 2x2 (5·10 / 20·30)
+            draw_text(ln, cx, top - 126 - j * 18, size, (225, 220, 235) if pts else (140, 132, 165), 'center')
+        hits.append((x0 + 24, top - 152, x0 + CARD_W - 24, top - 48, f'{t["name"]} ({pts}/{stats_tree.TREE_MAX})',
+                     t['color'], f'한 점마다 {t["per_desc"]}', None))
+        # 특수 능력 아이콘 2x2 (5·10 / 20·30), 아이콘 64px
         for k, (need, (aid, name, desc)) in enumerate(t['tiers'].items()):
-            ix = cx + (-24 if k % 2 == 0 else 24)
-            iy = iy1 + 72 - (k // 2) * 48
+            ix = cx + (-35 if k % 2 == 0 else 35)
+            iy = top - 192 - (k // 2) * 70
             on = pts >= need
-            fill_rect(ix - 20, iy - 20, ix + 20, iy + 20, (10, 12, 43))
-            line_rect(ix - 20, iy - 20, ix + 20, iy + 20, t['color'] if on else (70, 66, 110))
-            draw_icon(f'ui/icons/ability_{aid}', ix, iy, 1.0 if on else 0.3, 0.5)
-            draw_text(f'{need}', ix + 19, iy - 13, 11, (255, 250, 235) if on else (130, 120, 165), 'right')
-            hits.append((ix - 20, iy - 20, ix + 20, iy + 20, f'{name} ({t["name"]} {need}점{"" if on else " 필요"})',
+            fill_rect(ix - 33, iy - 33, ix + 33, iy + 33, (12, 12, 24))
+            line_rect(ix - 33, iy - 33, ix + 33, iy + 33, t['color'] if on else (60, 56, 82))
+            draw_icon(f'ui/icons/ability_{aid}', ix, iy, 1.0 if on else 0.3)
+            draw_text(f'{need}', ix + 31, iy - 23, 14, (255, 250, 235) if on else (130, 120, 165), 'right')
+            hits.append((ix - 33, iy - 33, ix + 33, iy + 33, f'{name} ({t["name"]} {need}점{"" if on else " 필요"})',
                          t['color'] if on else (170, 160, 200), desc, None))
-        # [+] 찍기 버튼
-        by = top - CARD_H - 24
-        nine('tab_off' if full else 'tab_on', cx - 52, by - 16, cx + 52, by + 16)
-        draw_text('최대' if full else '+ 찍기', cx, by, 17, (150, 140, 180) if full else (255, 255, 255), 'center')
-        hits.append((cx - 52, by - 16, cx + 52, by + 16, f'{t["name"]} 한 점 찍기', t['color'],
+        # 아래 둥근 + 버튼 (카드 그림에 포함, + 만 그림)
+        by = top - CARD_BTN
+        pc = (120, 110, 150) if full else (255, 250, 235)
+        fill_rect(cx - 10, by - 2, cx + 10, by + 2, pc)
+        fill_rect(cx - 2, by - 10, cx + 2, by + 10, pc)
+        r = CARD_BTN_R
+        hits.append((cx - r, by - r, cx + r, by + r, f'{t["name"]} 한 점 찍기' + (' (최대)' if full else ''), t['color'],
                      f'다음 포인트 {price}  ·  한 점마다 {t["per_desc"]}', tid))
 
 

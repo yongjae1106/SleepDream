@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel grid: 176x176 pixels, every pixel one 7x7 square. On a green checkerboard sits a flat\nplaceholder of a tall game UI card (96x172 pixels): a light gray frame band, a cream name plate in the top band,\na flat dark navy inner panel, and a round cream button sticking out at the bottom centre.\nImage 2 is a finished card of the same set: match its pixel style, frame thickness, shading and how muted its colors are, only change the theme.\nRepaint ONLY the light gray frame band, the cream name plate and the round bottom button as an ornate fantasy RPG stat card frame for \"AGILITY\":\n- colors: muted old gold and warm ochre (like #b89a62, #8a6c44, #e0cc9a). Keep the colors soft and desaturated, calm lo-fi night mood, NOT vivid, NOT neon.\n- ornaments: soft feather leaves rising along both sides and a small fan of feathers above the name plate. All ornaments stay INSIDE the gray band area, never outside the card rectangle and never over the navy panel.\n- the name plate stays a clean empty plate in a darker shade of the theme with a thin light border: NO text, NO letters on it.\n- the round bottom button becomes a round gem-like button in the theme colors with a light rim, its centre a flat\n  slightly darker disc left EMPTY (no plus sign, no symbol: the game draws it).\n- 2-3 step shading, dark outline around the card.\n\nRules: keep the navy inner panel exactly flat, empty and the same size. Keep the card exactly the same size and position.\nKeep the green checkerboard everywhere outside the card. Pixel art on EXACTLY this grid, every pixel one solid 7x7\nblock aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text, no letters, no numbers.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\gen_agi.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\gen_agi.png.raw.png",
+  "raw_bytes": 1623578,
+  "elapsed_seconds": 55.299,
+  "model": null,
+  "session_id": "01a23c52-85ca-7810-84bd-ff122910c714",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\read_atk.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

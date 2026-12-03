@@ -8,7 +8,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'resource/concept/tree_cards'
-OUT = ROOT / 'resource/ui/tree'
+OUT = ROOT / 'resource/concept/tree_cards/clean'   # (예전 PixelLab 판, 게임은 tree_cards_codex.py 결과를 씀)
 # 글자 상자 (x0, y0, x1, y1) — 이름표 판 안쪽
 BOX = {'atk': (64, 97, 128, 114), 'agi': (64, 89, 128, 104), 'spd': (60, 71, 131, 89),
        'mag': (68, 67, 124, 83), 'def': (79, 52, 113, 62)}

@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel grid: 176x176 pixels, every pixel one 7x7 square. On a green checkerboard sits a flat\nplaceholder of a tall game stat card: the light gray area is where the FRAME goes, a dark inner panel with an arched top,\nand a round dark socket at the bottom centre.\n\nTurn the light gray area into a HEAVY, chunky, sculpted pixel art frame for a dark fantasy roguelike stat card:\n- theme: dark crimson briar: thick twisted thorny vines and curved claw spikes.\n- colors: muted maroon and dark wine red (like #7a3a44, #4e2430, #b0707a) with bone-white highlights. Dark, desaturated, moody; mostly one hue in 3-4 shades plus a little highlight. NOT vivid, NOT neon.\n- the frame is thick and monolithic, like carved relief: big readable shapes, strong dark outline, 3-4 step shading.\n- its outer silhouette can be broken and spiky (thorns, points, fins, plates) but stays INSIDE the gray area;\n  wherever the silhouette cuts inward, paint the green checkerboard there.\n- the top of the frame forms a tall arch above the panel.\n- the round socket at the bottom is part of the frame: a round button with a thick rim in the theme, its centre a flat\n  dark disc left EMPTY (no plus sign, no symbol).\n\nRules: keep the dark inner panel exactly flat, empty and the same shape. Keep the card in the same place and size.\nKeep the green checkerboard everywhere outside the frame. Pixel art on EXACTLY this grid, every pixel one solid 7x7\nblock aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text, no letters, no numbers.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\gen_atk.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\gen_atk.png.raw.png",
+  "raw_bytes": 1631415,
+  "elapsed_seconds": 46.454,
+  "model": null,
+  "session_id": "01a23c56-19b6-77b1-b6f7-00faa93922c4",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\tree_cards_codex\\ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
