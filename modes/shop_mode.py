@@ -30,11 +30,11 @@ hits = []                 # 이번 화면에서 마우스가 닿을 수 있는 �
 
 # 패널 ([능력치] 탭은 카드 5장이 들어가게 크게)
 PANEL = (W / 2 - 400, H / 2 - 250, W / 2 + 400, H / 2 + 250)
-PANEL_TREE = (W / 2 - 530, H / 2 - 256, W / 2 + 530, H / 2 + 336)
+PANEL_TREE = (W / 2 - 550, H / 2 - 256, W / 2 + 550, H / 2 + 336)
 X1, Y1, X2, Y2 = PANEL
 
 # [능력치] 카드 (Codex, tools/tree_cards_codex.py): 5장 모두 같은 틀 192x344, 그림 속 좌표 (위가 0, px)
-CARD_W, CARD_H, CARD_GAP = 192, 344, 16
+CARD_W, CARD_H, CARD_GAP = 192, 344, 20     # 카드 상자 (그림은 가시가 나간 만큼 더 큼 216x352, 가운데 같음)
 CARD_NAME = 64                     # 이름 y (안쪽 칸 아치 안)
 CARD_BTN, CARD_BTN_R = 320, 24     # 아래 둥근 + 소켓 가운데 y, 반지름
 _cards = {}

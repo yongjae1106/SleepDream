@@ -3,7 +3,7 @@
     python tools/tree_cards_codex.py ref|gen|read [id...]
 - 내가 먼저 같은 틀(바깥 크기·안쪽 남색 칸·이름표 자리)을 격자 위에 깔고, Codex 는 테두리 띠만 트리 무늬로 칠한다.
 - 읽은 뒤 바깥 경계·안쪽 칸은 틀대로 다시 덮어 5장이 정확히 같게. 1 도트 = 2px (UI 키트와 같음).
-결과: resource/ui/tree/<id>_card.png (192x344). 작업: resource/concept/tree_cards_codex/
+결과: resource/ui/tree/<id>_card.png (216x352: 카드 상자 192x344 + 가시가 나가는 여유). 작업: resource/concept/tree_cards_codex/
 """
 import colorsys
 import sys
@@ -143,13 +143,22 @@ def desat(rgb, k):
     return out
 
 
+MX, MY = 6, 2                       # 상자 밖으로 나간 가시·장식을 살리는 여유 (도트): 그림 = (CW+2MX)x(CH+2MY)
+
+
+def pad(a, v=0):
+    out = np.full((CH + 2 * MY, CW + 2 * MX) + a.shape[2:], v, a.dtype)
+    out[MY:MY + CH, MX:MX + CW] = a
+    return out
+
+
 def read(ids):
     from sprite_gen.frames import extract as ex
     for tid in ids:
         src = Image.open(WORK / f'gen_{tid}.png').convert('RGBA')
         pitch = (src.width / S, src.height / S)
         dots = np.asarray(ex.grid_snap_downscale(src, pitch, phase=ex._best_phase(src, pitch)).convert('RGB'))[:S, :S]
-        card = dots[OY:OY + CH, OX:OX + CW].copy()
+        card = dots[OY - MY:OY + CH + MY, OX - MX:OX + CW + MX].copy()
         px = card.astype(int)
         r, g, b = px[..., 0], px[..., 1], px[..., 2]
         green = np.zeros(card.shape[:2], bool)
@@ -158,26 +167,27 @@ def read(ids):
         green |= (g > r + 40) & (g > b + 40) & (r < 160)
         gray = np.abs(px - np.array(GRAY)).sum(-1) < 24          # 칠하지 않고 남은 회색도 지움
         card = desat(card, SAT)
-        t = template()
-        keep = inner_mask() | outline_of(inner_mask())           # 안쪽 칸은 틀 그대로
+        t = pad(template())
+        inner = pad(inner_mask())
+        keep = inner | outline_of(inner)                         # 안쪽 칸은 틀 그대로
         card[keep] = t[keep]
-        d = button_dist()                                        # 소켓 가운데 원은 한 색 (+ 는 게임이 그림)
-        card[d < BTN_R - 3] = NAVY
-        alpha = card_mask() & ~((green | gray) & ~keep & ~(d < BTN_R - 3))
+        sock = pad(button_dist() < BTN_R - 3)                    # 소켓 가운데 원은 한 색 (+ 는 게임이 그림)
+        card[sock] = NAVY
+        alpha = ~((green | gray) & ~keep & ~sock)
         rgba = np.dstack([card, np.where(alpha, 255, 0).astype(np.uint8)])
         rgba[~alpha] = 0
         img = Image.fromarray(rgba)
         img.save(WORK / f'read_{tid}.png')
         OUT.mkdir(parents=True, exist_ok=True)
-        img.resize((CW * 2, CH * 2), Image.NEAREST).save(OUT / f'{tid}_card.png')
-        print('read', tid)
+        img.resize((img.width * 2, img.height * 2), Image.NEAREST).save(OUT / f'{tid}_card.png')
+        print('read', tid, img.size)
 
 
 def preview():
     ims = [Image.open(OUT / f'{t}_card.png') for t in THEMES if (OUT / f'{t}_card.png').exists()]
-    W = Image.new('RGBA', (200 * len(ims), 344), (25, 29, 59, 255))
+    W = Image.new('RGBA', (230 * len(ims), 352), (25, 29, 59, 255))
     for i, im in enumerate(ims):
-        W.paste(im, (i * 200, 0), im)
+        W.paste(im, (i * 230, 0), im)
     W.save(WORK / 'preview.png')
 
 
