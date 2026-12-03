@@ -34,6 +34,7 @@ boss = None
 run_shards = 0.0
 rooms_cleared = 0
 max_stage = 0
+room_shadows = False           # 이 방에 그림자가 이미 나왔나 (뒤척임이 되는 순간 한 번 생긴다)
 locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
 boss_timer = 0.0
 end_reason = None       # 'wake' / 'boss' / 'dead'
@@ -141,6 +142,8 @@ def update():
 
     if nightmare.stage == 3 and not locked:
         start_sleep_paralysis()
+    if not room_shadows and not locked and nightmare.stage >= config.SHADOW_STAGE and end_reason is None:
+        spawn_shadows()
     update_boss_spawn(dt)
 
     if not locked and not room.exit_open and not enemies:
@@ -188,16 +191,20 @@ def enter_room(index, arena=False):
     player.riding = None
     player.min_x, player.max_x = 30, room.width - 30
     camera.snap(player.x, player.face_dir, player.y)
+    global room_shadows
+    room_shadows = arena                          # 보스 싸움터에는 그림자가 안 나온다
     if not arena:
         spawn_enemies()
 
 
 def spawn_enemies():
+    global room_shadows
+    room_shadows = nightmare.stage >= config.SHADOW_STAGE
     marks = getattr(room.level, 'spawns', None)
     if marks:                                     # 고정 방: 지도에 표시한 자리
         surfs = room.terrain.surfaces(0)
         for x, y, kind in marks:
-            if kind == 'shadow' and nightmare.stage < 2:
+            if kind == 'shadow' and nightmare.stage < config.SHADOW_STAGE:
                 kind = 'sheep'
             cls = Shadow if kind == 'shadow' else Sheep
             # 표시한 자리 바로 아래(같은 높이 포함)의 가장 높은 면: 공중의 그림자 자리가 양으로 바뀌어도 허공에 뜨지 않게
@@ -215,10 +222,34 @@ def spawn_enemies():
     count = random.randint(*config.ROOM_ENEMY_COUNT)
     for _ in range(count):
         kind = Sheep
-        if nightmare.stage >= 2 and random.random() < config.SHADOW_RATIO:
+        if nightmare.stage >= config.SHADOW_STAGE and random.random() < config.SHADOW_RATIO:
             kind = Shadow
         for x, surface in room.pick_spawns(1, kind.W):
             add_enemy(kind(x, surface, room.terrain, nightmare, player))
+
+
+def spawn_shadows():
+    """방에 있는 동안 뒤척임이 되면: 이 방에 나올 그림자를 지금 바로 (지도에 표시한 그림자 자리, 없으면 몇 마리 무작위)"""
+    global room_shadows
+    room_shadows = True
+    marks = [(x, y) for x, y, kind in (getattr(room.level, 'spawns', None) or []) if kind == 'shadow']
+    n = 0
+    if marks:
+        surfs = room.terrain.surfaces(0)
+        for x, y in marks:
+            below = [sf for sf in surfs if sf[0] <= x <= sf[1] and sf[2] <= y + 1]
+            surface = max(below, key=lambda sf: sf[2]) if below else (x - 60, x + 60, y)
+            e = Shadow(x, surface, room.terrain, nightmare, player)
+            e.y = y
+            add_enemy(e)
+            n += 1
+    else:
+        count = max(1, round(random.randint(*config.ROOM_ENEMY_COUNT) * config.SHADOW_RATIO))
+        for x, surface in room.pick_spawns(count, Shadow.W):
+            add_enemy(Shadow(x, surface, room.terrain, nightmare, player))
+            n += 1
+    if n:
+        hud.show('그림자가 나타났다', 1.2)
 
 
 def add_enemy(e):

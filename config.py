@@ -112,7 +112,8 @@ STAGES = [
     ('가위눌림', 100, 3.0),
 ]
 STAGE_SPEED_MULT = 1.2                     # 뒤척임 이상: 적 속도 +20%
-SHADOW_RATIO = 0.4                         # 악몽 이상: 그림자 비율
+SHADOW_STAGE = 1                           # 이 단계(뒤척임)부터 그림자(유령)가 나온다. 그 단계가 되는 순간 지금 방에도 바로 생긴다
+SHADOW_RATIO = 0.4                         # 그림자 비율 (지도 없는 방)
 
 # ---------- 방 ----------
 ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
