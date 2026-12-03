@@ -2,7 +2,7 @@
 import random
 
 from pico2d import clear_canvas, get_events, update_canvas
-from sdl2 import SDL_KEYDOWN, SDL_QUIT, SDLK_ESCAPE, SDLK_UP
+from sdl2 import SDL_KEYDOWN, SDL_KEYUP, SDL_QUIT, SDLK_ESCAPE, SDLK_TAB, SDLK_UP
 
 import camera
 import config
@@ -178,6 +178,7 @@ def finish():
 
 def pause():
     player.reset_input()
+    hud.show_bag = False
 
 
 def resume():
@@ -193,6 +194,9 @@ def handle_events():
             from modes import pause_mode
             game_framework.push_mode(pause_mode)
             return
+        if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key == SDLK_TAB:
+            hud.show_bag = event.type == SDL_KEYDOWN          # 누르고 있는 동안 장비·장신구 창
+            continue
         if event.type == SDL_KEYDOWN and event.key == SDLK_UP and room.exit_open and end_reason is None \
                 and player.on_ground and not player.is_dead:
             door = room.at_door(player.x, player.y)

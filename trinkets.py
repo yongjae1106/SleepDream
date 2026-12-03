@@ -19,11 +19,11 @@ TRINKETS = {
     'shard_pouch': {'name': '별 조각 주머니', 'rarity': 'common', 'desc': '꿈 조각 +30%', 'stats': {'shard_mul': 1.3}},
     'warm_milk': {'name': '따뜻한 우유', 'rarity': 'common', 'desc': '방을 깰 때마다 체력 1 회복', 'stats': {'heal_on_clear': 1}},
     'moon_ring': {'name': '달빛 반지', 'rarity': 'rare', 'desc': '3타 마무리 대미지 +40%', 'stats': {'finisher_mul': 1.4}},
-    'firefly_jar': {'name': '반딧불 병', 'rarity': 'rare', 'desc': '적을 쓰러뜨리면 10% 확률로 체력 1 회복', 'stats': {'kill_heal_chance': 0.1}},
-    'thorn_doll': {'name': '가시 인형', 'rarity': 'rare', 'desc': '맞으면 주변 적에게 공격력 x2 대미지', 'stats': {'thorns': 1}},
-    'nightmare_charm': {'name': '악몽 부적', 'rarity': 'rare', 'desc': '공격력 +6, 악몽 게이지 +30% 빨리', 'stats': {'atk': 6, 'nightmare_mul': 1.3}},
+    'firefly_jar': {'name': '반딧불 병', 'rarity': 'rare', 'desc': '처치 시 10% 확률로 체력 1 회복', 'stats': {'kill_heal_chance': 0.1}},
+    'thorn_doll': {'name': '가시 인형', 'rarity': 'rare', 'desc': '맞으면 주변 적에게 공격력 x2', 'stats': {'thorns': 1}},
+    'nightmare_charm': {'name': '악몽 부적', 'rarity': 'rare', 'desc': '공격력 +6, 악몽 게이지 +30%', 'stats': {'atk': 6, 'nightmare_mul': 1.3}},
     'cloud_shoes': {'name': '구름 신발', 'rarity': 'epic', 'desc': '공중에서 한 번 더 점프', 'stats': {'air_jumps': 1}},
-    'sheep_fluff': {'name': '양털 베개솜', 'rarity': 'epic', 'desc': '쓰러지면 한 번, 체력 2 로 다시 일어난다', 'stats': {'revive': 1}},
+    'sheep_fluff': {'name': '양털 베개솜', 'rarity': 'epic', 'desc': '쓰러지면 한 번 체력 2로 부활', 'stats': {'revive': 1}},
 }
 
 RARITY_WEIGHT = {'common': 64, 'rare': 28, 'epic': 8}

@@ -208,6 +208,7 @@ class HUD:
         self.skill_cd = [0.0, 0.0]
         self.floor = None                 # 층 지도 (objects/floor.py), 지금 방
         self.node = None
+        self.show_bag = False             # TAB 을 누르고 있는 동안: 장비·장신구 창
 
     def show(self, text, duration=1.5):
         self.message = text
@@ -227,7 +228,6 @@ class HUD:
         # 조각
         draw_shard_icon(36, H - 70)
         draw_text(f'{int(self.shards)}', 52, H - 70, 22, (220, 240, 255))
-        self.draw_trinkets()
 
         # 악몽 게이지
         gx, gw = W / 2 - 220, 440
@@ -266,8 +266,10 @@ class HUD:
         self.draw_skills()
 
         # 조작 안내 (미니맵 아래)
-        draw_text('←→ 이동  ↑/C 점프(↓+점프 내려가기)  Z 공격  X 대시  A·S 스킬  SPACE(2초) 깨어나기  ESC 일시정지',
+        draw_text('←→ 이동  ↑ 점프·문  Z 공격  X 대시  A·S 스킬  TAB 장비  SPACE(2초) 깨어나기  ESC 일시정지',
                   W / 2, 18, 15, (220, 220, 230), 'center')
+        if self.show_bag:
+            self.draw_bag()
 
     def draw_skills(self):
         """왼쪽 아래 스킬 2칸: 아이콘, 키, 재사용 대기(어둡게 덮고 남은 초)"""
@@ -286,20 +288,64 @@ class HUD:
                     fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
+        # X: 대시 (아이콘 대신 글자), 재사용 대기
+        p = self.player
+        x1, y1 = 24 + 2 * 78, 70
+        x2, y2 = x1 + 66, y1 + 66
+        nine('slot', x1, y1, x2, y2)
+        draw_text('대시', (x1 + x2) / 2, (y1 + y2) / 2, 18, (225, 220, 250), 'center')
+        if p.dash_cd > 0:
+            full = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
+            fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, p.dash_cd / full), (10, 8, 20), 170)
+            draw_text(f'{p.dash_cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
+        draw_text('X', x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')
 
-    def draw_trinkets(self):
-        """이번 꿈에서 주운 장신구 (조각 아래 줄): 아이콘, 같은 것은 x개수"""
+    def draw_bag(self):
+        """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 (현실 교환소에서 바꾼다) + 이번 꿈의 장신구 (아이콘·이름·효과·개수)"""
+        import items
         import progress
         import trinkets
+        W, H = config.SCREEN_W, config.SCREEN_H
+        fill_rect(0, 0, W, H, (8, 6, 20), 150)
+        x1, y1, x2, y2 = 90, 70, W - 90, H - 60
+        nine('panel', x1, y1, x2, y2)
+        draw_text('장비', x1 + 40, y2 - 42, 26, (255, 240, 200))
+        draw_text('TAB 을 떼면 닫힌다', x2 - 40, y2 - 42, 16, (200, 195, 220), 'right')
+
+        # 왼쪽: 장비 (세트·베개) + 지금 능력치
+        lx = x1 + 40
+        y = y2 - 110
+        for slot in items.SLOTS:
+            iid = progress.equipped[slot]
+            it = items.ITEMS[iid]
+            nine('slot', lx, y - 34, lx + 68, y + 34)
+            draw_icon(items.icon(iid), lx + 34, y)
+            draw_text(f'{items.SLOT_NAMES[slot]} · {it["name"]}', lx + 84, y + 12, 20, items.RARITY_COLORS[it['rarity']])
+            draw_text(it['desc'], lx + 84, y - 14, 16, (225, 220, 240))
+            y -= 92
+        draw_text(f'공격력 {self.player.atk}    최대 체력 {self.player.max_hp}', lx, y + 10, 18, (240, 235, 255))
+        draw_text('잠옷·베개는 현실 교환소에서 바꾼다', lx, y - 20, 14, (180, 175, 205))
+
+        # 오른쪽: 장신구
+        rx = x1 + 470
+        fill_rect(rx - 24, y1 + 30, rx - 22, y2 - 70, (120, 105, 160))
         counts = {}
         for t in progress.trinkets:
             counts[t] = counts.get(t, 0) + 1
-        x = 44                                       # 아이콘은 줄이지 않는다 (도트 굵기 그대로)
-        for t, n in counts.items():
-            draw_icon(trinkets.icon(t), x, config.SCREEN_H - 122)
-            if n > 1:
-                draw_text(f'x{n}', x + 18, config.SCREEN_H - 142, 16, (255, 255, 255))
-            x += 58
+        draw_text(f'장신구  ({len(progress.trinkets)})', rx, y2 - 84, 20, (255, 240, 200))
+        if not counts:
+            draw_text('아직 없다 — 방을 깨면 나오는 상자에서', rx, y2 - 130, 16, (190, 185, 215))
+            return
+        cols, cw, rh = 2, 330, 74
+        for i, (t, n) in enumerate(counts.items()):
+            tx = rx + (i % cols) * cw
+            ty = y2 - 140 - (i // cols) * rh
+            if ty < y1 + 30:
+                break
+            info = trinkets.TRINKETS[t]
+            draw_icon(trinkets.icon(t), tx + 30, ty)
+            draw_text(info['name'] + (f'  x{n}' if n > 1 else ''), tx + 70, ty + 12, 18, items.RARITY_COLORS[info['rarity']])
+            draw_text(info['desc'], tx + 70, ty - 12, 14, (225, 220, 240))
 
     def draw_floor_map(self):
         """층 지도 (방 지도 왼쪽): 가 본 방(밝게)·보이는 방(테두리)·지금 방(하늘색)·보스 방(빨강)·문으로 이어진 길"""
