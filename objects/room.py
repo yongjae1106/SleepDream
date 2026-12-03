@@ -644,5 +644,3 @@ class RealityRoom:
         draw_shard_icon(38, H - 40)
         draw_text(f'꿈 조각 {progress.shards}', 54, H - 40, 24, (240, 235, 255))
         draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 32, H - 76, 18, (220, 210, 240))
-        draw_text('←→ 이동   ↑↓ 계단   C 점프   SPACE 잠들기(2층 침대)   Z 교환소(1층 노점)   ESC 일시정지',
-                  W / 2, 18, 15, (250, 240, 225), 'center')

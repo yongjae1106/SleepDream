@@ -251,7 +251,6 @@ class HUD:
         n = len(self.enemies)
         draw_text(f'남은 적 {n}' if n else '적 없음', W - 30, H - 86, 16,
                   (255, 190, 190) if n else (200, 255, 200), 'right')
-        fill_rect(0, 0, W, 34, (15, 12, 30), 150)          # 하단 띠: 무늬 있는 바닥 위에서도 안내가 읽히게
         self.draw_minimap()
         self.draw_floor_map()
 
@@ -269,9 +268,6 @@ class HUD:
 
         self.draw_skills()
 
-        # 조작 안내 (미니맵 아래)
-        draw_text('←→ 이동  ↑ 점프·문  Z 공격  X 대시  A·S 스킬  TAB 장비  SPACE(2초) 깨어나기  ESC 일시정지',
-                  W / 2, 18, 15, (220, 220, 230), 'center')
         if self.show_bag:
             self.draw_bag()
 
