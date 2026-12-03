@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is my approved home screen: keep EVERYTHING exactly as it is - same composition, same lighthouse cottage, same colors and palette, same sky, moon, clouds, village, sea, fences, grass and cobblestone band, same bed, ladder, lamps, door and window, same pixel grid. Do not repaint or recolor anything else.\n\nAdd ONLY one thing: a small indoor market stall (a little shop booth) on the GROUND FLOOR, standing on the wooden floor in the empty space between the arched door and the ladder (roughly centered under the lower hanging lamp). It is a low wooden counter with a small striped cloth awning on two thin wooden posts, a few small goods on the counter (a couple of jars, a small pillow, a tiny scale or bundle), and a small blank hanging sign board (no letters). Its top must stay well below the upper floor beam. Size: about as tall as a person, about 1/4 of the ground floor width.\n\nColor the stall to MATCH THIS SCENE'S palette: counter and posts in the same muted dark reddish-brown timber as the house beams, awning stripes in dusty mauve-violet and muted slate teal (no bright red/white), goods in desaturated tones with only tiny warm orange-amber highlights where the lamp light hits. Same dark outline style and same shading as the rest of the house. It must look like it belongs in the picture, calm and desaturated.\n\nPixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur. No text, no people.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village4.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village4.png.raw.png",
+  "raw_bytes": 1773126,
+  "elapsed_seconds": 52.178,
+  "model": null,
+  "session_id": "01a23a44-1b69-7620-8521-71e834e22c82",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village3_grid.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
