@@ -79,7 +79,7 @@ class Lance:
 def on_screen(e, margin=20):
     """적의 몸이 지금 화면 안에 조금이라도 들어와 있나"""
     x1, y1, x2, y2 = e.get_bb()
-    L, B = camera.offset, camera.offset_y
+    L, B = camera.x, camera.y                   # 지금 카메라 (offset 은 그리는 동안에만 채워진다)
     return x2 > L - margin and x1 < L + config.SCREEN_W + margin and y2 > B - margin and y1 < B + config.SCREEN_H + margin
 
 
@@ -91,21 +91,20 @@ class Starfall:
         self.t = 0.0
         self.hits = list(config.STARFALL_HIT_TIMES)
         n, W = config.STARFALL_STARS, config.SCREEN_W
-        left = camera.offset
+        left = camera.x                                      # 지금 보이는 화면 왼쪽 (offset 은 그릴 때만)
         slots = [left + 60 + (i + random.uniform(0.15, 0.85)) * (W - 60) / n for i in range(n)]
         random.shuffle(slots)
         # (나올 때, x) — 화면 가로에 고르게, 순서는 섞어서
         self.stars = sorted((i * config.STARFALL_SPAN / n + random.uniform(0, 0.08), x) for i, x in enumerate(slots))
 
     def ground(self, x):
-        """별이 닿을 높이: 주인공 발 높이 근처(위 160px ~ 아래 420px)에서 그 x 의 첫 면 (발판 포함).
-        주인공이 높은 층에 있으면 그 층에 떨어진다 (맨 아래 바닥까지 내려가지 않게). 없으면 주인공 발 높이"""
+        """별이 닿을 높이 (카메라 기준): 화면 위에서 그 x 로 떨어지다 처음 만나는 면 (발판 포함, 화면 안에서만).
+        화면 안에 면이 없으면 화면 아래 가장자리 조금 위"""
         p = self.ctx.player
         t = getattr(p, 'terrain', None)
-        y = t.land(x - 6, x + 6, p.y + 160, p.y - 420) if t is not None else None
-        if y is None or y < camera.offset_y + 20:                 # 화면 아래로 벗어나면
-            y = p.y
-        return y
+        top, bottom = camera.y + config.SCREEN_H - 120, camera.y + 30
+        y = t.land(x - 6, x + 6, top, bottom) if t is not None else None
+        return y if y is not None else bottom
 
     def update(self):
         self.t += game_framework.frame_time
