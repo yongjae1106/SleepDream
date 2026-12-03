@@ -209,6 +209,7 @@ class Player:
         self.up_held = False
         self.stair = None               # 현실 집 계단 (아래 x, 아래 y, 위 x, 위 y). 모드가 연결
         self.on_stair = False
+        self.light = None               # (x, y) -> (r, g, b): 이 자리에서 받는 빛. 모드가 연결 (현실 집)
         self.stair_moving = False
         self.bounced = False            # 튕김 발판으로 뜬 중: 점프 키를 떼도 낮아지지 않는다
         self.riding = None              # 타고 있는 움직이는 발판 (objects.terrain.Mover)
@@ -507,6 +508,14 @@ class Player:
         return True
 
     def draw(self):
+        if self.light is None:
+            self._draw()
+            return
+        sprite_sheet.tint = self.light(self.x, self.y + config.PLAYER_H / 2)
+        self._draw()
+        sprite_sheet.tint = None
+
+    def _draw(self):
         # 무적 중 깜빡임 (경직 중에는 항상 보임)
         if self.invincible > 0 and self.sm.cur not in (Hit, Dead) and int(self.invincible * 12) % 2:
             return

@@ -3,12 +3,16 @@ import json
 import os
 
 from pico2d import get_time, load_image
+from sdl2 import SDL_SetTextureColorMod
 
 import camera
 import config
 
 _cache = {}
 
+
+# 조명: (r, g, b) 0~255 를 곱해 그린다 (None = 그대로). 현실 집에서 주인공이 주변 불빛을 받게 (Player.light)
+tint = None
 
 class SpriteSheet:
     def __init__(self, json_path):
@@ -38,10 +42,14 @@ class SpriteSheet:
         sy = feet_y - self.baseline + h / 2 - camera.offset_y
         if opacity < 1.0:
             self.image.opacify(opacity)
+        if tint is not None:
+            SDL_SetTextureColorMod(self.image.texture, *tint)
         if face_dir == self.facing:
             self.image.clip_draw(left, bottom, w, h, sx, sy)
         else:
             self.image.clip_composite_draw(left, bottom, w, h, 0, 'h', sx, sy, w, h)
+        if tint is not None:
+            SDL_SetTextureColorMod(self.image.texture, 255, 255, 255)
         if opacity < 1.0:
             self.image.opacify(1.0)
 

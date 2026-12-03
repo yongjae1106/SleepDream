@@ -542,6 +542,24 @@ BED_X = 823                         # 2층 침대
 SHOP_X = 702                        # 1층 노점
 INTERACT_RANGE = 110
 HINT_COLOR = (250, 236, 210)
+# 주인공 조명: 밤의 어두운 청보라 바탕빛 + 가까운 불빛(등불·창)의 따뜻한 빛. 색을 곱해 그린다 (sprite_sheet.tint)
+AMBIENT = (136, 138, 182)
+LIGHTS = [  # (x, y, 닿는 거리, 더하는 빛) — 그림 속 불빛 자리
+    (572, 505, 300, (115, 82, 30)),     # 2층 가운데 매단 등불
+    (708, 290, 260, (115, 82, 30)),     # 1층 노점 위 등불
+    (865, 210, 170, (70, 48, 14)),      # 1층 창
+]
+
+
+def reality_light(x, y):
+    c = list(AMBIENT)
+    for lx, ly, r, add in LIGHTS:
+        d = math.hypot(x - lx, y - ly)
+        if d < r:
+            k = (1 - d / r) ** 1.5
+            for i in range(3):
+                c[i] += add[i] * k
+    return tuple(min(255, int(v)) for v in c)
 
 
 class RealityRoom:
