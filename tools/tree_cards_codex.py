@@ -174,6 +174,14 @@ def read(ids):
         sock = pad(button_dist() < BTN_R - 3)                    # 소켓 가운데 원은 한 색 (+ 는 게임이 그림)
         card[sock] = NAVY
         alpha = ~((green | gray) & ~keep & ~sock)
+        # 소켓 원: 아래가 그림 끝에 눌려 납작하게 나옴 -> 위 절반(멀쩡함)을 아래로 뒤집어 동그랗게
+        ring = pad(button_dist() < BTN_R + 1.5)
+        cy = MY + BODY                                           # 원 가운데 (행 cy-1 과 cy 가 대칭)
+        for y in range(cy, card.shape[0]):
+            src_y = 2 * cy - 1 - y
+            row = ring[y]
+            card[y, row] = card[src_y, row]
+            alpha[y, row] = alpha[src_y, row]
         rgba = np.dstack([card, np.where(alpha, 255, 0).astype(np.uint8)])
         rgba[~alpha] = 0
         img = Image.fromarray(rgba)
