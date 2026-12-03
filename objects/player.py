@@ -90,7 +90,7 @@ class Attack:
         a = p.attack_spec()
         if not p.slash_spawned and p.timer >= a['fx_delay']:          # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
-            sound.play('press' if a['fixed'] else 'swing')
+            sound.play('press' if a['fixed'] else 'swing3' if p.combo_step == len(config.COMBO) - 1 else 'swing')
             game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=None if a['fixed'] else p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= a['duration'] or (p.in_attack_recovery() and p.dir != 0):
