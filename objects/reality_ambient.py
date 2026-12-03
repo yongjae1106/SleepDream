@@ -15,6 +15,7 @@ from objects.ui import fill_ellipse, fill_rect
 H = config.SCREEN_H
 K = 2                                   # pixelfx 1px -> 게임 2px
 CLOUD_SPEED = 9                         # 구름 흐르는 속도 (px/s)
+SEA = (966, 394, 1280, 506)             # 바다 (그림 좌표, tools/reality_layers.py 와 같게)
 
 # 하늘의 어두운 곳 (그림에서 고른 자리, 그림 좌표)
 STARS = [(62, 26), (74, 150), (190, 186), (194, 10), (382, 62), (534, 18), (698, 18), (818, 42), (946, 38),
@@ -74,6 +75,34 @@ class RealityAmbient:
         img.opacify(0.55 + 0.45 * (0.5 + 0.5 * math.sin(t * 1.6)))
         img.draw_to_origin(0, 0)
         img.opacify(1.0)
+
+    def draw_sea(self):
+        """바다 물결: 물 도트(reality_sea.png)를 2px 줄마다 좌우로 조금씩 밀어서 그린다 (줄마다 박자가 달라 일렁임).
+        그리는 칸은 바다 사각형 안으로만 (밀린 만큼 원본에서 옆을 가져온다)"""
+        from objects.room import bg_image
+        img = bg_image('reality_sea')
+        t = get_time()
+        x1, y1, x2, y2 = SEA
+        w, h = img.w, img.h
+        for row in range(0, h, 2):
+            y = y1 + row                                       # 그림 좌표 (위가 0)
+            depth = row / h                                    # 아래(가까운 물)일수록 크게
+            dx = int(round((1 + 2 * depth) * math.sin(t * 1.3 + row * 0.21) + math.sin(t * 2.9 + row * 0.53))) * 2
+            sx, dw = (dx, w - dx) if dx >= 0 else (0, w + dx)
+            dest_x = x1 if dx >= 0 else x1 - dx
+            img.clip_draw_to_origin(sx, h - row - 2, dw, 2, dest_x, H - y - 2)
+        # 달빛 반사 위 반짝임: 짧게 켜졌다 꺼지는 점 (자리는 1.2초마다 바뀜)
+        for i in range(6):
+            n = int(t / 1.2 + i * 0.37)
+            rnd = random.Random(n * 31 + i)
+            u = (t / 1.2 + i * 0.37) % 1.0
+            if u > 0.35:
+                continue
+            gx = int(rnd.uniform(1170, 1250)) // 2 * 2
+            gy = H - int(rnd.uniform(404, 470)) // 2 * 2
+            fill_rect(gx, gy, gx + 2, gy + 2, (255, 250, 225), int(255 * (1 - u / 0.35)))
+            if u < 0.12:
+                fill_rect(gx - 2, gy, gx + 4, gy + 2, (230, 235, 255), 120)
 
     def draw_front(self):
         """집 위: 반딧불, 일렁이는 불빛"""

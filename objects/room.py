@@ -642,6 +642,7 @@ class RealityRoom:
         self.ambient.draw_clouds()
         self.ambient.draw_beam()
         bg_image('reality_fg').draw_to_origin(0, 0)
+        self.ambient.draw_sea()                   # 바다 물결
         self.ambient.draw_front()
 
         # 상호작용 안내

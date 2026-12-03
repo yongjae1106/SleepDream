@@ -26,6 +26,7 @@ HOUSE = [(180, 300), (180, 145), (196, 140), (196, 112), (205, 90), (210, 50), (
          (575, 76), (600, 84), (650, 98), (700, 113), (750, 130), (800, 147), (850, 165), (900, 190), (950, 222),
          (978, 240), (984, 300)]
 BEAM = [(310, 66), (696, 38), (696, 70), (310, 100)]      # 등대 빛줄기 (구름 위에 따로 그린다)
+SEA = (966, 394, 1280, 506)                               # 바다 (그림 좌표 x1, y1, x2, y2): 물 도트만 떼어 줄마다 일렁이게
 
 
 def main():
@@ -86,6 +87,15 @@ def main():
     fg = np.zeros((H, W, 4), np.uint8)
     fg[..., :3] = a
     fg[..., 3] = np.where(sky, 0, 255)
+    # 바다: 사각형 안의 물 도트 (청회색, 섬·나무보다 밝음). 게임이 줄마다 좌우로 조금씩 밀어 일렁이게 그린다
+    x1, y1, x2, y2 = [v // 2 for v in SEA]
+    box = a[y1:y2, x1:x2]
+    bl = lum[y1:y2, x1:x2]
+    water = (box[..., 1] >= box[..., 0] + 6) & (bl >= 58)
+    sea = np.zeros(box.shape[:2] + (4,), np.uint8)
+    sea[water, :3] = box[water]
+    sea[water, 3] = 255
+    Image.fromarray(sea).resize((sea.shape[1] * 2, sea.shape[0] * 2), Image.NEAREST).save(OUT / 'reality_sea.png')
     for name, im in (('reality_sky', sky_img), ('reality_clouds', clouds), ('reality_beam', beam_img), ('reality_fg', fg)):
         Image.fromarray(im).resize((im.shape[1] * 2, H * 2), Image.NEAREST).save(OUT / f'{name}.png')
     # 확인: 하늘 영역(파랑)·구름(분홍)을 원본 위에
