@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a concept from my 2D side-scrolling pixel art game: use it ONLY for the pixel size and the soft night color mood. Do NOT reuse its house or layout. Image 2 is the player character (a sleepy boy in pajamas and a nightcap, about 120 px tall on a 1280x720 screen) - use it only for scale.\n\nDraw a NEW home screen: a wide 16:9 landscape image (1280x720), side view like a 2D platformer. Pixel art with crisp visible square pixels (each pixel a 2x2 screen block), no text.\n\nArt direction - the look of early-2000s Korean 2D online RPG town maps, translated into pixel art:\n- chunky, ROUNDED, slightly bulging organic building shapes, soft curves everywhere, no sharp realistic architecture;\n- thick soft DARK-BROWN outlines (not black) around every shape;\n- simple cel shading with only 2-3 tones per material, big clean flat areas, very little texture noise;\n- smooth cream/beige plaster walls with honey-colored wooden trim, posts and floor beams;\n- the background is simple and soft: big rounded clouds and rolling hills drawn with fewer details and lower contrast, as if slightly out of focus, clearly separated from the sharp foreground;\n- the ground: a bright rounded grass lip on top of a light blue-grey cobblestone wall made of rounded stones with a few tiny green sprouts.\n\nIt is NIGHT: a calm muted blue night sky, a big soft moon, a few stars, clouds faintly lit by moonlight; the house interior glows warm amber from hanging lamps and windows. Not too saturated.\n\nThe house is a CUTAWAY: the whole building seen from outside with its front wall removed, the inside shown as a cross-section. The house is a giant round Korean ONGGI earthenware jar: a bulging dark-brown glazed clay body with a simple wavy pattern, a small lid-shaped roof on top with a tiny chimney, round little windows.\nInterior kept SIMPLE with lots of plain wall: upper floor - a wooden bed and a small chest; ground floor - one small shop counter with a couple of glowing blue crystals; a wooden ladder between the floors; a hanging lamp on each floor. A rounded wooden door on one side.\n\nOutside: low round bushes, a short wooden fence, a small stack of smaller jars. The house's ground floor sits exactly on the flat walkable ground line, which runs across the whole bottom of the image. The house is about three times as tall as the character, slightly left of center, with open ground on both sides. Original design, not copied from any existing game.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\M_jar.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\M_jar.png.raw.png",
+  "raw_bytes": 1599691,
+  "elapsed_seconds": 58.086,
+  "model": null,
+  "session_id": "01a239da-7516-79a3-90d8-1b95c8b33754",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\J_burrow.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

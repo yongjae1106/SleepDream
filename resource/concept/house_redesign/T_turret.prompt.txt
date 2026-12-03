@@ -1,0 +1,11 @@
+Image 1 is a concept from my 2D side-scrolling pixel art game: use it ONLY as the reference for the rendering style (clean big flat areas, simple 2-3 tone cel shading, thick soft dark-brown outlines, glossy little highlights) and the night mood. Do NOT reuse its jar-shaped building. Image 2 is the player character (a sleepy boy in pajamas and a nightcap, about 120 px tall on a 1280x720 screen) - use it only for scale.
+
+Draw a NEW home screen: a wide 16:9 landscape image (1280x720), side view like a 2D platformer, in the look of early-2000s Korean 2D online RPG town maps translated into pixel art (crisp visible square pixels, each pixel a 2x2 screen block, no text).
+
+The building must clearly read as a real HOUSE: proper walls, a proper roof with eaves, a chimney, windows with frames, a front door, a foundation. Just drawn in a friendly chunky style: slightly rounded, softly bulging walls and a roof with soft curves and thick rounded edges, warm cream plaster walls with honey-colored wooden posts and beams. A two-storey plaster house with a rounded slate-blue roof and a small round TURRET on one corner with its own cone roof and a little flag, arched windows, wooden balcony rail on the upper floor.
+
+It is a CUTAWAY: the house is seen from outside but its front wall is removed, so the inside shows as a cross-section with a wooden middle floor. Interior kept SIMPLE with lots of plain wall: upper floor - a wooden bed and a small chest; ground floor - one small shop counter with a couple of glowing blue crystals; a wooden ladder between the floors; a hanging lamp on each floor.
+
+NIGHT: calm muted blue night sky, a soft moon, a few stars, rounded clouds faintly moonlit; distant rolling hills and trees simple and soft with low contrast; warm amber light inside. Not too saturated.
+
+Outside: a stone well, round bushes, a wooden fence. The ground across the whole bottom: a rounded grass lip on top of a light blue-grey cobblestone wall of rounded stones; the house's ground floor sits exactly on that flat line. The house is about three times as tall as the character, slightly left of center, with open ground on both sides. Original design, not copied from any existing game.

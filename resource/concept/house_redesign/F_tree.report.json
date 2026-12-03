@@ -1,0 +1,24 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is the player character of my 2D side-scrolling game (a sleepy boy in pajamas and a nightcap, about 120 px tall on a 1280x720 screen) - use it only for scale and for the pixel size.\n\nDraw the HOME screen of the game: a wide 16:9 landscape image (1280x720), side view like a 2D platformer. Art direction: the feel of early-2000s Korean online fantasy RPG town maps - bright saturated colors, a vivid blue sky with big fluffy white cumulus clouds, layered distant hills and forest, chunky slightly crooked hand-crafted fantasy architecture with thick dark outlines and bold shading. Adventurous fantasy, NOT cute or pastel, no kawaii decorations. Pixel art: crisp visible square pixels (each pixel a 2x2 screen block), no blur, no anti-aliasing, no text.\n\nThe house is a CUTAWAY: we see the whole building from outside but its front wall is removed, showing the inside as a cross-section with thick wooden floor beams and posts. The house is carved into the trunk of a huge ancient tree: thick gnarled bark walls with knots and roots spreading over the ground, a vast leafy green canopy above, a wooden balcony and a rope-and-plank stair outside.\nInside, two floors joined by a wooden ladder. Upper floor: a simple wooden bed with a blue blanket (where the boy sleeps and dreams), a lantern, an iron-bound wooden chest. Ground floor: a merchant's counter with shelves of potion bottles and glowing blue dream crystals, barrels and crates, a hanging oil lamp. A sturdy wooden door on one side.\n\nOutside: a forest clearing, mossy rocks, wild flowers, a wooden fence. Across the whole bottom of the image runs one flat walkable ground strip: a bright grass edge on top and a chunky grey stone wall below it; the house's ground floor sits exactly on that same flat line. The house is about two and a half to three times as tall as the character, slightly left of center, with open ground on both sides. Original design, not copied from any existing game.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\F_tree.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\F_tree.png.raw.png",
+  "raw_bytes": 2958301,
+  "elapsed_seconds": 65.627,
+  "model": null,
+  "session_id": "01a239c0-5a81-7f81-bd6a-6b2689490f4d",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

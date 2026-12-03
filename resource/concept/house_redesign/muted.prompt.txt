@@ -1,0 +1,12 @@
+Image 1 is a concept of the home screen of my 2D side-scrolling pixel art game. Image 2 is the player character (use it only for scale and pixel size).
+
+Redraw the SAME scene: the same house design, the same cutaway interior (bed, chest, ladder, merchant counter, door), the same layout and composition, the same flat walkable ground strip at the bottom. Keep it pixel art with crisp visible square pixels (each pixel a 2x2 screen block), no blur, no text.
+
+Change ONLY the color mood: it is far too saturated now. Make it soft and muted, like an early-2000s Korean online RPG field map on a mild afternoon:
+- sky: a pale, slightly hazy light cerulean blue, getting lighter and whiter toward the horizon (no deep pure blue);
+- clouds: big soft off-white clouds with gentle warm-grey shading;
+- distant hills, forest and buildings: desaturated olive, khaki and grey-green, faded into a light atmospheric haze, lower contrast the farther they are;
+- grass and leaves: yellowish olive and sage greens, not neon green;
+- wood: warm muted browns; walls: warm cream and beige; roofs: dusty muted tones (ochre, brick, slate) rather than pure red or pure blue;
+- stone wall at the bottom: soft warm grey with a light blue-grey tint;
+- gentle soft lighting, lower overall saturation and contrast, warm and nostalgic.

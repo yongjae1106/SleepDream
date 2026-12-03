@@ -1,0 +1,27 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Images 1 and 2 are the ART STYLE references. Match their pixel art exactly: LOW-RESOLUTION chunky pixel art with big clearly visible square pixels, a small limited palette, FLAT color areas with only 2-3 shades per material, no gradients, no soft blending, no painterly texture, crisp dark outlines, clean simple shapes - like a hand-made indie pixel art asset pack. Do NOT copy their buildings, characters, signs, text or layout - only the style.\n\nImage 3 is my approved house design: keep this SAME house (two storeys, slate roof with a dormer, chimney, a small round corner turret with a cone roof and a little flag, timber frame, upper balcony rail) and its cutaway interior (front wall removed: upper floor with a bed and a small chest, ground floor with one small shop counter holding a couple of glowing blue crystals, a wooden ladder between the floors, a hanging lamp on each floor, the door). Keep the interior uncluttered.\nImage 4 is the player character, for scale only (about 120 px tall on a 1280x720 screen).\n\nMake a wide 16:9 landscape image (1280x720), side view like a 2D platformer.\nSetting: a cozy fantasy VILLAGE street, not a forest. Behind the house: a row of other village houses and rooftops (gables, chimneys, a small bell tower) as darker flat shapes with a few warm lit windows, a town wall far away. Around the house: a cobblestone street, an iron street lamp, a stone well, a wooden fence, a flower box, a hanging shop sign with a crescent moon. Keep it tidy and readable, not crowded.\nNIGHT: a flat dark blue night sky with a few horizontal bands of slightly different blue, a pale moon, small square stars, flat night clouds; buildings in cool desaturated blue-grey night tones; warm yellow light only from lamps and windows.\nGround across the whole bottom: a flat walkable cobblestone/grass edge on top of a dark earth or stone band; the house's ground floor sits exactly on that line. The house slightly left of center, about three times as tall as the character. No text, no people.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_village_night.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_village_night.png.raw.png",
+  "raw_bytes": 1643686,
+  "elapsed_seconds": 57.399,
+  "model": null,
+  "session_id": "01a239ee-317e-7852-8b7f-c8d6fa53e674",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\style_user_ref.jpg",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\style_user_ref2.jpg",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_detail_night.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

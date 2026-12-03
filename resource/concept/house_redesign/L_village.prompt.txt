@@ -1,0 +1,9 @@
+Image 1 is my approved home screen concept (a small stone lighthouse cottage at night, cutaway). Keep its art style EXACTLY: the same pixel art rendering, outline weight, muted night palette, moon, soft moonlit clouds, the lighthouse tower with its warm beam, the timber frame, stone walls, the grass edge and cobblestone ground band.
+Image 2 is the player character: on the 1280x720 screen he is about 120 px tall.
+
+Redraw it as a wide 16:9 landscape image (1280x720) with these changes:
+1. The house is BIGGER and ROOMIER so the character fits comfortably inside: each of the two floors is about 210 px tall on screen (well over one and a half times his height, plenty of head room), and the cutaway interior is about 560 px wide. The house still stands left of center on the flat ground line; the lighthouse tower stays attached on the left and rises above the roof.
+2. Interior stays sparse: upper floor - a wooden bed and nothing else crowding it; ground floor - one small shop counter with a couple of glowing blue crystals; a wooden ladder between floors near the right; one hanging lamp per floor; the arched door on the ground floor. Floors are flat wooden planks the character can stand on.
+3. Background: behind the house, across the hills and along the shore on the right, a small VILLAGE - clusters of little houses with pitched roofs and a few warm lit windows, a small church/bell tower, all as soft desaturated night shapes with lower contrast than the foreground. Keep the calm sea and cliffs on the right.
+4. Pixel grid: draw everything on ONE uniform pixel grid where every pixel is exactly a 2x2 block of the 1280x720 image (a 640x360 pixel canvas scaled up 2x). Hard pixel edges, no anti-aliasing, no blur, no half pixels, no gradients inside a pixel.
+The ground across the whole bottom stays flat and walkable (grass edge over cobblestones). No text, no people.

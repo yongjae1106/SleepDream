@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is the current home screen of my 2D side-scrolling pixel art game (a cozy bedroom wall with a bed and a little lilac shop stall). Image 2 is the player character (a sleepy chibi boy in a yellow nightcap, about 120 px tall on screen). Keep EXACTLY this pixel art style: crisp pixel art with clearly visible square pixels (every pixel a 2x2 screen-pixel block), colored outlines, soft lo-fi pastel palette, no blur, no anti-aliasing, no text.\n\nDraw a NEW home screen, a wide 16:9 landscape image (1280x720), side view like a 2D platformer: a CUTAWAY house, the whole house seen from outside but with the front wall removed so we see inside it as a cross-section, standing in its garden. The house is a round cream-plaster cottage whose roof is a giant droopy yellow NIGHTCAP: a soft fabric cap with folds, its long tip flopping over to one side and ending in a big white pompom.\n\nInside the cutaway: two floors. Upper floor: a cozy bedroom with the boy's small wooden bed with a blue starry blanket, a small lamp hanging from the ceiling, a toy chest. Ground floor: a small dream-shard exchange counter with a lilac striped awning and glass jars of glowing blue crystals, a bookshelf. A wooden ladder joins the two floors. Wooden floor beams, posts and warm lamplight. A small round wooden front door on the side.\n\nOutside: a dreamy dusk sky, peach and lavender, with soft clouds and the first stars; low hedges, a little picket fence, a mailbox shaped like a moon. The ground across the whole bottom of the image is a flat walkable strip: a grass edge on top and pastel cobblestones below, the house's ground floor sits exactly on this same flat line. The house is about two and a half times as tall as the character, placed slightly left of center with open garden on both sides. Original design, not copied from any existing game.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\A_nightcap.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\A_nightcap.png.raw.png",
+  "raw_bytes": 1994542,
+  "elapsed_seconds": 52.379,
+  "model": null,
+  "session_id": "01a239b5-57dd-7791-9d57-12f3ce69d483",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\style_ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

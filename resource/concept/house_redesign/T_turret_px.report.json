@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is the ART STYLE and COLOR reference: match its pixel art rendering exactly - crisp hard-edged pixels with no smoothing, dark navy/charcoal outlines, dark slate-grey roofs with clean shingle rows, warm mid-brown timber framing with darker brown shading, cool grey stone walls drawn as neat blocks with dark mortar lines, flat clean shading with few tones per material and crisp highlight edges, a calm desaturated sky blue with off-white clouds that have soft grey-blue shading, background trees as flat muted teal-green silhouette shapes with only a couple of tones. Moderate detail, grounded and slightly realistic proportions, not chibi, not toy-like, not glossy, not rounded-cartoon. Do NOT copy image 1's buildings, sign, shield, weapons or layout - only its style and palette.\n\nImage 2 is my house concept: keep its house TYPE and general idea (a two-storey house with a small round corner turret) but redraw it completely in image 1's style, with proper grounded architecture.\nImage 3 is the player character, use it only for scale (about 120 px tall on a 1280x720 screen).\n\nMake a wide 16:9 landscape image (1280x720), side view like a 2D platformer, daytime. The house is a CUTAWAY: its front wall removed so the inside shows as a cross-section, two floors with a wooden middle floor and a ladder. Interior SPARSE: upper floor a simple bed and a small chest; ground floor one small shop counter with a couple of glowing blue crystals; a hanging lamp. Lots of plain wall, no clutter.\nThe ground across the whole bottom: a flat walkable top edge (grass or stone pavement) over a grey stone retaining wall like in image 1; the house's ground floor sits exactly on that flat line. The house is about three times as tall as the character, slightly left of center, with open ground on both sides. No text.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_turret_px.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_turret_px.png.raw.png",
+  "raw_bytes": 1713870,
+  "elapsed_seconds": 51.431,
+  "model": null,
+  "session_id": "01a239e5-3180-7e50-8dd6-45c7e0ac3c07",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\style_user_ref.jpg",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_turret.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

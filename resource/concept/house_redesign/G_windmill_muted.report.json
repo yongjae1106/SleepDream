@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a concept of the home screen of my 2D side-scrolling pixel art game. Image 2 is the player character (use it only for scale and pixel size).\n\nRedraw the SAME scene: the same house design, the same cutaway interior (bed, chest, ladder, merchant counter, door), the same layout and composition, the same flat walkable ground strip at the bottom. Keep it pixel art with crisp visible square pixels (each pixel a 2x2 screen block), no blur, no text.\n\nChange ONLY the color mood: it is far too saturated now. Make it soft and muted, like an early-2000s Korean online RPG field map on a mild afternoon:\n- sky: a pale, slightly hazy light cerulean blue, getting lighter and whiter toward the horizon (no deep pure blue);\n- clouds: big soft off-white clouds with gentle warm-grey shading;\n- distant hills, forest and buildings: desaturated olive, khaki and grey-green, faded into a light atmospheric haze, lower contrast the farther they are;\n- grass and leaves: yellowish olive and sage greens, not neon green;\n- wood: warm muted browns; walls: warm cream and beige; roofs: dusty muted tones (ochre, brick, slate) rather than pure red or pure blue;\n- stone wall at the bottom: soft warm grey with a light blue-grey tint;\n- gentle soft lighting, lower overall saturation and contrast, warm and nostalgic.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\G_windmill_muted.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\G_windmill_muted.png.raw.png",
+  "raw_bytes": 2660424,
+  "elapsed_seconds": 54.003,
+  "model": null,
+  "session_id": "01a239c8-9ffa-7d00-9633-91a8336fa796",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\G_windmill.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

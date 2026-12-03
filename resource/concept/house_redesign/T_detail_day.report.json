@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is the ART STYLE and COLOR reference: match its pixel art rendering and level of detail exactly - crisp hard-edged pixels, dark navy/charcoal outlines, dark slate roofs with clearly drawn individual shingle rows and ridge caps, warm brown timber with visible wood grain lines, plank seams and darker shaded undersides, plaster walls with subtle cracks and worn patches, cool grey stone blocks with dark mortar lines, chipped edges and a few lighter highlight stones, clean flat shading with crisp highlight edges. Do NOT copy image 1's buildings, sign, shield, weapons or layout - only its style, palette and detail density.\n\nImage 2 is my approved house design: redraw this SAME house (same shape, same corner turret with the flag, same dormer, chimney, balcony, ladder, bed, chest, counter with blue crystals, door, windows, same composition) in image 1's style, adding much more fine detail: shingle texture on every roof, wood grain on beams and posts, iron nails and brackets, window frames with sills and small panes, door planks and hinges, stone foundation blocks, small moss and ivy patches, plaster texture, a little rug under the bed, a few small details on the counter. Keep the interior uncluttered (do not add furniture).\nImage 3 is the player character, for scale only (about 120 px tall on a 1280x720 screen).\n\nWide 16:9 landscape (1280x720), side view 2D platformer, cutaway house (front wall removed). The ground across the whole bottom: flat walkable grass edge over a grey stone retaining wall with detailed blocks, the house's ground floor exactly on that line. Background: layered flat teal-green tree silhouettes and soft hills. No text. DAYTIME: calm desaturated sky blue with off-white clouds shaded in soft grey-blue, exactly like image 1's colors.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_detail_day.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_detail_day.png.raw.png",
+  "raw_bytes": 1874568,
+  "elapsed_seconds": 48.789,
+  "model": null,
+  "session_id": "01a239e8-3d55-7dd2-9303-5e44e271c8b6",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\style_user_ref.jpg",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\T_turret_px.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\player_ref.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
