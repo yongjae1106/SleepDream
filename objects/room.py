@@ -530,7 +530,7 @@ def d_color(c, k):
 # 배경: reality_house.png = 단면 등대 집 (resource/concept/house_redesign/L_village7, 640x360 도트를 2배)
 #   1층: 문·계단 아래 끝·노점(교환소)·창, 2층(오른쪽): 침대. 왼쪽은 지붕까지 트인 두 층 높이.
 #   좌표는 그림에서 잰 값 (화면 아래 기준, 발 높이)
-REALITY_FLOOR = 112                 # 1층: 마루 들보 아래 풀밭 선에 발이 닿게 (사용자 확인으로 맞춤)
+REALITY_FLOOR = 106                 # 1층: 마루 들보 아래 풀밭 선에 발이 닿게 (사용자 확인으로 맞춤)
 REALITY_UPPER = 361                 # 2층 마루 윗면 (발이 마루에 1px 묻히게)
 UPPER_BOTTOM = 336                  # 2층 마루(들보) 아랫면 = 그 아래 1층 천장
 UPPER_X = (589, 936)                # 2층 마루: 계단 꼭대기 ~ 오른쪽 벽
