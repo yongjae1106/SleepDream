@@ -98,10 +98,14 @@ class Starfall:
         self.stars = sorted((i * config.STARFALL_SPAN / n + random.uniform(0, 0.08), x) for i, x in enumerate(slots))
 
     def ground(self, x):
+        """별이 닿을 높이: 주인공 발 높이 근처(위 160px ~ 아래 420px)에서 그 x 의 첫 면 (발판 포함).
+        주인공이 높은 층에 있으면 그 층에 떨어진다 (맨 아래 바닥까지 내려가지 않게). 없으면 주인공 발 높이"""
         p = self.ctx.player
         t = getattr(p, 'terrain', None)
-        y = t.ground_top(x - 6, x + 6) if t is not None else p.y
-        return y if y > camera.offset_y + 40 else p.y            # 땅이 화면 아래로 벗어나면 주인공 발 높이에
+        y = t.land(x - 6, x + 6, p.y + 160, p.y - 420) if t is not None else None
+        if y is None or y < camera.offset_y + 20:                 # 화면 아래로 벗어나면
+            y = p.y
+        return y
 
     def update(self):
         self.t += game_framework.frame_time
