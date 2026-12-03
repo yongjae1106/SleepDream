@@ -1,0 +1,27 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is my home screen: keep the same composition and the same things - the cutaway two-storey lighthouse cottage of the same size and shape (roof, timber frame, stone side columns, lighthouse tower with beam at the upper left), the arched door, the market stall with striped awning, the bed, the two hanging lamps, a lit window, the village on the hills and shore behind, the sea, moon, clouds, fences, grass and cobblestone band. Same chunky pixel art.\n\n1) STAIRCASE DIRECTION: the staircase must rise from LOWER-LEFT to UPPER-RIGHT.\n   - Ground floor from left to right: arched door, then the bottom of the staircase right after the door, the staircase climbs diagonally up to the RIGHT (about 45-50 degrees, chunky wooden steps on a solid wooden stringer, thin wooden handrail on the front, dark closed wooden triangle under it), then the market stall and the window on the right part of the ground floor under the upper floor.\n   - The upper floor exists ONLY to the RIGHT of the staircase top: it starts exactly where the top step ends (top step exactly level with the upper floor surface, no gap) and goes to the right inner wall. The bed stands on this upper floor near the right wall.\n   - Above the staircase and above the door (the left part of the house) there is NO upper floor: it is open, double height, up to the roof, so a person walking up the stairs has head room.\n2) COLORS: use images 2, 3 and 4 ONLY for color and atmosphere (do not copy their houses or composition). Slightly LOWER the saturation compared to image 1 and match their palette: deep muted slate-teal and blue-grey night sky and hills with misty depth, dusty mauve-purple clouds, a pale cool moon, dark weathered desaturated brown wood (not bright orange-brown), cool grey-violet stone, dark muted green-teal grass, the interior wall a dim muted grey-violet in shadow (not bright), and warm orange-amber ONLY in the lit window, the lamps, the lighthouse light and their soft glow. Calm, moody, not too dark, not grey and washed out.\n\nPixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur. No text, no people.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village7.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village7.png.raw.png",
+  "raw_bytes": 1785723,
+  "elapsed_seconds": 59.336,
+  "model": null,
+  "session_id": "01a23a53-088f-74c0-821b-fec2506af085",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\L_village6_grid.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref1.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref2.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\house_redesign\\color_ref3.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

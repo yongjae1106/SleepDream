@@ -1,0 +1,10 @@
+Image 1 is my home screen: keep EVERYTHING exactly the same (house size and shape, lighthouse tower, roof, bed, lamps, door, market stall, sky, village, sea, fences, grass, cobblestones, colors, pixel grid) EXCEPT the staircase, the upper floor's right part and the window.
+
+Fix the staircase so it actually connects to the upper floor:
+- The staircase now rises toward the upper-LEFT: its bottom step is on the ground floor right next to the RIGHT inner stone wall, and it climbs diagonally up and to the LEFT at about 45 degrees.
+- Its TOP step is exactly level with the top surface of the upper floor and touches the upper floor's right end, so a person walks off the top step straight onto the upper floor with no gap and no height difference.
+- The upper floor ends there; to the RIGHT of it, between the end of the upper floor and the right wall, it is OPEN (no floor) above the whole staircase so a person climbing has head room.
+- Remove the little railing on the upper floor. Keep a simple thin wooden handrail along the front of the stairs. Chunky wooden steps on a solid wooden stringer, dark closed wooden triangle under the stairs, same palette as the house timber.
+- Move the window so the stairs do not cover it (for example to the left, between the stall and the stairs, a bit higher) or drop it if there is no room.
+
+Pixel art on ONE uniform grid, each pixel exactly a 2x2 block of the 1280x720 image, hard edges, no anti-aliasing, no blur. No text, no people.

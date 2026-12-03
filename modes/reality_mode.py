@@ -6,7 +6,7 @@ import camera
 import game_framework
 import game_world
 from objects.player import Player
-from objects.room import BED_X, LADDER, REALITY_UPPER, RealityRoom
+from objects.room import BED_X, REALITY_UPPER, STAIR, RealityRoom
 
 player = None
 room = None
@@ -17,8 +17,8 @@ def init():
     game_world.clear()
     camera.reset()
     player = Player(combat=False)
-    player.x, player.y = BED_X + 90, REALITY_UPPER       # 2층 침대 옆에서 시작
-    player.ladder = LADDER
+    player.x, player.y = BED_X - 90, REALITY_UPPER       # 2층 침대 옆에서 시작
+    player.stair = STAIR
     room = RealityRoom(player)
     player.terrain = room.terrain
     game_world.add_object(room, game_world.BACKGROUND)

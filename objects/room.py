@@ -527,18 +527,19 @@ def d_color(c, k):
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-# 배경: reality_house.png = 단면 등대 집 (resource/concept/house_redesign/L_village4, 640x360 도트를 2배)
-#   1층: 문·노점(교환소)·창, 2층: 침대, 사다리로 오르내린다. 좌표는 그림에서 잰 값 (화면 아래 기준)
-REALITY_FLOOR = 94                  # 1층 마루 = 집 밖 풀밭 높이
-REALITY_UPPER = 318                 # 2층 마루 윗면
-UPPER_BOTTOM = 306                  # 2층 마루(들보) 아랫면 = 1층 천장
-WALL_X = (256, 870)                 # 집 안쪽 벽 (돌기둥 안쪽 면)
-LADDER_HOLE = (664, 712)            # 2층 마루의 사다리 구멍: 여기만 한 방향 발판 (사다리로 오르내림)
-LADDER = (688, REALITY_FLOOR, REALITY_UPPER)    # 사다리 가운데 x, 아래 끝, 위 끝
-# 2층 천장: 둥근 지붕 안쪽을 계단 모양 칸으로 (x1, x2, 천장 아랫면 y). 가장자리는 서 있는 머리(318+118)보다 조금 위
-ROOF = [(256, 300, 440), (300, 345, 480), (345, 765, 515), (765, 820, 480), (820, 870, 440)]
-BED_X = 405                         # 2층 침대
-SHOP_X = 520                        # 1층 노점
+# 배경: reality_house.png = 단면 등대 집 (resource/concept/house_redesign/L_village7, 640x360 도트를 2배)
+#   1층: 문·계단 아래 끝·노점(교환소)·창, 2층(오른쪽): 침대. 왼쪽은 지붕까지 트인 두 층 높이.
+#   좌표는 그림에서 잰 값 (화면 아래 기준, 발 높이)
+REALITY_FLOOR = 114                 # 1층 마루 = 집 밖 풀밭 높이
+REALITY_UPPER = 354                 # 2층 마루 윗면
+UPPER_BOTTOM = 336                  # 2층 마루(들보) 아랫면 = 그 아래 1층 천장
+UPPER_X = (589, 936)                # 2층 마루: 계단 꼭대기 ~ 오른쪽 벽
+WALL_X = (248, 936)                 # 집 안쪽 벽 (돌기둥 안쪽 면)
+STAIR = (359, REALITY_FLOOR, 605, REALITY_UPPER)   # 계단: 아래 끝 (x, y) -> 위 끝 (x, y), 45도. 1층에선 앞을 지나간다
+# 천장: 둥근 지붕 안쪽을 계단 모양 칸으로 (x1, x2, 천장 아랫면 y). 2층 벽 쪽은 서 있는 머리(354+118)보다 조금 위
+ROOF = [(248, 300, 470), (300, 360, 520), (360, 880, 560), (880, 912, 500), (912, 936, 476)]
+BED_X = 823                         # 2층 침대
+SHOP_X = 702                        # 1층 노점
 INTERACT_RANGE = 110
 HINT_COLOR = (250, 236, 210)
 
@@ -546,17 +547,16 @@ HINT_COLOR = (250, 236, 210)
 class RealityRoom:
     def __init__(self, player):
         self.player = player
-        t = Terrain(W, REALITY_FLOOR, platforms=[(LADDER_HOLE[0], LADDER_HOLE[1], REALITY_UPPER)])
+        t = Terrain(W, REALITY_FLOOR)
         top = config.SCREEN_H
         t.solids += [(0, 0, WALL_X[0], top), (WALL_X[1], 0, W, top),                           # 좌우 벽
-                     (WALL_X[0], UPPER_BOTTOM, LADDER_HOLE[0], REALITY_UPPER),                   # 2층 마루
-                     (LADDER_HOLE[1], UPPER_BOTTOM, WALL_X[1], REALITY_UPPER)]
+                     (UPPER_X[0], UPPER_BOTTOM, UPPER_X[1], REALITY_UPPER)]                     # 2층 마루
         t.solids += [(x1, y1, x2, top) for x1, x2, y1 in ROOF]                                 # 지붕
         self.terrain = t
 
     def _near(self, x, floor):
         p = self.player
-        return not p.climbing and abs(p.y - floor) < 2 and abs(p.x - x) < INTERACT_RANGE
+        return not p.on_stair and abs(p.y - floor) < 2 and abs(p.x - x) < INTERACT_RANGE
 
     @property
     def near_bed(self):
@@ -576,12 +576,12 @@ class RealityRoom:
         if self.near_bed:
             draw_text('SPACE: 잠들기', BED_X, REALITY_UPPER + 160, 22, HINT_COLOR, 'center')
         if self.near_shop:
-            draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, REALITY_FLOOR + 170, 22, HINT_COLOR, 'center')
+            draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, REALITY_FLOOR + 180, 22, HINT_COLOR, 'center')
 
         # 상태
         nine('info', 16, H - 98, 330, H - 18, 0.9)
         draw_shard_icon(38, H - 40)
         draw_text(f'꿈 조각 {progress.shards}', 54, H - 40, 24, (240, 235, 255))
         draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 32, H - 76, 18, (220, 210, 240))
-        draw_text('←→ 이동   ↑↓ 사다리   C 점프   SPACE 잠들기(2층 침대)   Z 교환소(1층 노점)   ESC 일시정지',
+        draw_text('←→ 이동   ↑↓ 계단   C 점프   SPACE 잠들기(2층 침대)   Z 교환소(1층 노점)   ESC 일시정지',
                   W / 2, 18, 15, (250, 240, 225), 'center')
