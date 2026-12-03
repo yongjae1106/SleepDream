@@ -528,6 +528,10 @@ class Shockwave:
             if x1 - 20 <= self.x <= x2 + 20 and y1 < self.y + 110 and y2 > self.y:
                 self.hit.add(e)
                 damage(e, round(player.atk * stats_tree.SHOCKWAVE_DMG * power_mul()), self.x - self.face * 40)
+        if room.terrain.blocked(self.x, self.y + 24):              # 벽·턱에 막히면 흩어진다
+            game_world.add_object(Ring(self.x, self.y + 40, (230, 220, 255), 50, 0.25), game_world.EFFECT)
+            game_world.remove_object(self)
+            return
         if self.t >= stats_tree.SHOCKWAVE_TIME or not (0 < self.x < room.width):
             game_world.remove_object(self)
 

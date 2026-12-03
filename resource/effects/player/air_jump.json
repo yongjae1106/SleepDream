@@ -1,0 +1,391 @@
+{
+ "frames": [
+  {
+   "filename": "air-jump 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 1",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 2",
+   "frame": {
+    "x": 160,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 3",
+   "frame": {
+    "x": 240,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 4",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 5",
+   "frame": {
+    "x": 80,
+    "y": 48,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 6",
+   "frame": {
+    "x": 160,
+    "y": 48,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 7",
+   "frame": {
+    "x": 240,
+    "y": 48,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 8",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 9",
+   "frame": {
+    "x": 80,
+    "y": 96,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 10",
+   "frame": {
+    "x": 160,
+    "y": 96,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 11",
+   "frame": {
+    "x": 240,
+    "y": 96,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 12",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 13",
+   "frame": {
+    "x": 80,
+    "y": 144,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 14",
+   "frame": {
+    "x": 160,
+    "y": 144,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  },
+  {
+   "filename": "air-jump 15",
+   "frame": {
+    "x": 240,
+    "y": 144,
+    "w": 80,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 80,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 80,
+    "h": 48
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "air-jump.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 320,
+   "h": 192
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "air-jump",
+    "from": 0,
+    "to": 15,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "spawn/air-jump",
+   "name": "Air jump",
+   "fps": 30,
+   "loop": false,
+   "frames": 16,
+   "frameSize": [
+    80,
+    48
+   ],
+   "pivot": [
+    40,
+    16
+   ],
+   "columns": 4
+  }
+ }
+}

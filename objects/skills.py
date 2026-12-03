@@ -70,6 +70,11 @@ class Lance:
                 game_world.add_object(Ring(tip, self.y, (220, 210, 255), 40, 0.25), game_world.EFFECT)
                 game_world.remove_object(self)
                 return
+        terrain = getattr(self.ctx.player, 'terrain', None)
+        if terrain is not None and terrain.blocked(tip, self.y):           # 벽에 막히면 부서진다
+            game_world.add_object(Ring(tip, self.y, (220, 210, 255), 30, 0.2), game_world.EFFECT)
+            game_world.remove_object(self)
+            return
         if self.travel > config.LANCE_RANGE:
             game_world.remove_object(self)
 

@@ -456,6 +456,8 @@ class Player:
         self.jump_buffer = 0.0
         if air:
             sound.play('jump')
+            # 공중 점프: 발밑에 구름 고리가 퍼진다 (pixelfx spawn/air-jump, 그 자리에 남음)
+            game_world.add_object(FxSprite('effects/player/air_jump', self.x, self.y, 1, scale=2), game_world.EFFECT)
             self.air_left -= 1
             self.vy = config.JUMP_SPEED * 0.9
             self.bounced = False

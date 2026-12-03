@@ -110,6 +110,13 @@ class Terrain:
             out += [(m.x1, m.x2, m.y, m) for m in self.movers]
         return out
 
+    def blocked(self, x, y):
+        """점 (x, y) 가 땅·벽 안이거나 비탈 면 아래인가 (날아가는 공격이 벽을 못 뚫게)"""
+        for sx1, sy1, sx2, sy2 in self.solids:
+            if sx1 <= x <= sx2 and sy1 <= y <= sy2:
+                return True
+        return any(top > y + 2 for top in self._slope_tops(x))
+
     def ground_top(self, x1, x2, below=None):
         """[x1, x2] 아래의 가장 높은 단단한 면 (바닥/칸 윗면, 발판 제외). below: 이 높이 이하만"""
         top = self.floor_y
