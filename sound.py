@@ -45,7 +45,7 @@ SFX = {
     'select': ['Select 1.wav'],                       # 메뉴 이동
     'confirm': ['Select 2.wav'],                      # 메뉴 결정 (구매·해금·시작)
     'pause': ['Pause.wav'],
-    'jelly_shoot': ['Skill Starfall attack.wav'],      # 별 해파리가 별 탄을 쏨 (임시: 별똥별 소리를 작게)
+    'jelly_shoot': ['Lasers.wav'],                    # 별 해파리가 탄을 쏨 (꿈빛 화살과 같은 소리)
 }
 # 효과음 크기 (0~128)
 VOLUME = {'step': 40, 'star_fall': 70, 'star_land': 80, 'star_hit': 90, 'swing': 90, 'swing3': 90, 'jump': 70, 'land': 70, 'shard': 60, 'hit': 90, 'sheep_attack': 70, 'jelly_shoot': 40}
