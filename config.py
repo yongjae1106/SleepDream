@@ -113,7 +113,9 @@ STAGES = [
 ]
 STAGE_SPEED_MULT = 1.2                     # 뒤척임 이상: 적 속도 +20%
 SHADOW_STAGE = 1                           # 이 단계(뒤척임)부터 그림자(유령)가 나온다. 그 단계가 되는 순간 지금 방에도 바로 생긴다
-SHADOW_RATIO = 0.4                         # 그림자 비율 (지도 없는 방)
+# 단계가 될 때마다(그 방에 있든 새 방에 들어가든) 지도 자리 말고 무작위 자리에 더 나오는 그림자 수: {단계: 수}
+SHADOW_EXTRA = {1: 3, 2: 4}
+SHADOW_SAFE_DIST = 320                     # 주인공에게서 이만큼 떨어진 곳에만 새 그림자
 
 # ---------- 방 ----------
 ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
