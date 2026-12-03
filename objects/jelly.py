@@ -124,7 +124,7 @@ class StarBullet:
         self.x, self.y, self.vx, self.vy = x, y, vx, vy
         self.terrain, self.target = terrain, target
         self.age = 0.0
-        self.t = random.random()                 # 애니메이션 위상 (탄마다 다르게 돌게)
+        self.t = random.random() * 1.2           # 반짝임 위상 (탄마다 다르게, 한 주기 1.2초)
 
     @property
     def sheet(self):

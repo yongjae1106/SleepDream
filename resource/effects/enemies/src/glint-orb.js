@@ -8,7 +8,7 @@ export const meta = {
   tags: ["projectiles", "bullet", "danmaku", "orb", "twinkle", "enemy", "loop"],
   size: [14, 14],
   origin: [7, 7],
-  duration: 0.5,
+  duration: 1.2,
   loop: true,
   fps: 20,
   bg: "dark",
@@ -20,7 +20,7 @@ const D = meta.duration;
 export function draw(p, t, o) {
   const C = fit(o.palette, 6), R = o.radius, u = t / D;
   // twinkle: a quick flare at the start of each loop, easing back down
-  const f = Math.pow(0.5 + 0.5 * Math.cos(u * TAU), 3);        // 1 at the flash, ~0 most of the loop
+  const f = Math.pow(0.5 + 0.5 * Math.cos(u * TAU), 8);        // 1 at the flash (about 0.25s), ~0 the rest of the loop
   const lift = Math.round(f * 2);                              // whole ball goes up to 2 shades brighter
   p.glow(-0.5, -0.5, R + 2 + f * 4, f > 0.3 ? C[4] : C[2], 0.25 + 0.55 * f);
   p.shade(-R - 2, -R - 2, 2 * R + 4, 2 * R + 4, (x, y, out) => {
