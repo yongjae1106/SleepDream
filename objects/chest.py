@@ -26,10 +26,15 @@ class Chest:
         self.on_open = on_open
         self.opened = opened
         self.reveal = None                 # 열 때 떠오르는 장신구 아이콘 이름
+        self.picked = False                # 장신구 획득 소리를 냈나
         self.t = 0.0
 
     def update(self):
         self.t += game_framework.frame_time
+        if self.opened and self.reveal and not self.picked and self.t >= 0.35:   # 장신구가 떠오를 때
+            self.picked = True
+            import sound
+            sound.play('pickup')
 
     def get_bb(self):
         return self.x - W / 2, self.y, self.x + W / 2, self.y + H

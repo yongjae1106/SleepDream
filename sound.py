@@ -30,8 +30,8 @@ SFX = {
     'dash': ['dash.wav'],                            # 대시
     'hurt': ['hurt.wav'],                            # 주인공이 맞음
     'hit': ['hit.wav'],                              # 적을 맞힘
-    'shard': ['Shared.wav'],                         # 꿈 조각 줍기, 보상 상자 열기
-    'pickup': ['Pick Up.wav'],                       # 떨어진 장비 줍기
+    'shard': ['Shared.wav'],                         # 꿈 조각 줍기, 보상 상자 열리는 순간
+    'pickup': ['Pick Up.wav'],                       # 장신구·장비 획득 (상자에서 장신구가 떠오를 때, 떨어진 장비 줍기)
     'fail': ['fail.wav'],                            # 교환소: 조각 부족·최대 레벨
     'sheep_attack': ['monster/sheep attack.wav'],    # 양 돌진 준비
     'sheep_die': ['monster/sheep death2.wav'],       # 양이 쓰러짐
