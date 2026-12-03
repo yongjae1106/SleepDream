@@ -21,6 +21,7 @@ class Jelly(Enemy):
     def __init__(self, x, surface, terrain, nightmare, target):
         super().__init__(x, surface, terrain, nightmare, target)
         self.min_x, self.max_x = 60, terrain.width - 60          # 떠다녀서 지형에 묶이지 않음
+        self.x = max(self.min_x, min(self.max_x, x))              # (부모가 발판 폭으로 자른 x 를 되돌림)
         self.side = random.choice((-1, 1))                       # 주인공의 어느 쪽 위에 머무나
         self.anim = random.random() * 10
         self.cool = random.uniform(1.0, C['shoot_cd'])            # 처음 쏘기까지 (한꺼번에 쏘지 않게)
@@ -65,6 +66,10 @@ class Jelly(Enemy):
 
         def inside(x, y):
             return t.blocked(x, y + cy) or t.blocked(x - self.W / 2, y + cy) or t.blocked(x + self.W / 2, y + cy)                 or t.blocked(x, y + 4) or t.blocked(x, y + self.H)
+        if inside(self.x, self.y):                                # 벽 속에서 시작했으면 그냥 빠져나온다
+            self.x = max(self.min_x, min(self.max_x, self.x + dx))
+            self.y = max(t.floor_y + 40, self.y + dy)
+            return
         nx = max(self.min_x, min(self.max_x, self.x + dx))
         if not inside(nx, self.y):
             self.x = nx
