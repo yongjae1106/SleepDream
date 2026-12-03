@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 160x160 pixels, every pixel one 8x8 green checker square,\ndivided by thin dark green lines into a 5x5 table of cells, each cell 32x32 pixels.\nImage 2 shows the icon art style to match exactly: chunky pixel art game icons, clear dark outline, few colors, 2-3 step shading.\n\nDraw ONE ability icon centred in each of the first 4 columns of every row, about 24-26 pixels across, never touching the\ncell lines. Each row has one color theme. Column 5 of every row stays EMPTY (only the checkerboard).\nrow 1, column 1 (red crimson theme): a heavy pillow smashing down with an impact star (finishing blow)\nrow 1, column 2 (red crimson theme): a cracked red heart with a sword-like glint (fight harder when low on health)\nrow 1, column 3 (red crimson theme): a forward-rushing crescent shockwave on the ground\nrow 1, column 4 (red crimson theme): a red fang / claw mark with a small skull (hunting instinct after a kill)\nrow 2, column 1 (gold yellow theme): a quick hand with speed lines (fast attacks)\nrow 2, column 2 (gold yellow theme): a target bullseye with a small star burst (critical hit stuns)\nrow 2, column 3 (gold yellow theme): two crossed pillows with motion blur (rapid combo)\nrow 2, column 4 (gold yellow theme): a glowing golden exclamation spark burst (guaranteed critical)\nrow 3, column 1 (mint teal theme): a dashing wind gust slicing through (dash damage)\nrow 3, column 2 (mint teal theme): a small cloud under a jumping shoe (double jump)\nrow 3, column 3 (mint teal theme): a long arrow-shaped wind trail (longer dash)\nrow 3, column 4 (mint teal theme): two stacked wind gusts / double chevrons (two dashes)\nrow 4, column 1 (violet lilac theme): a glowing violet light arrow\nrow 4, column 2 (violet lilac theme): music notes over a crescent moon (lullaby)\nrow 4, column 3 (violet lilac theme): a big falling golden star with a comet tail\nrow 4, column 4 (violet lilac theme): three small rune slots with the third one glowing (extra skill slot)\nrow 5, column 1 (steel blue theme): a soft round dream bubble shield\nrow 5, column 2 (steel blue theme): a small shield blocking a hit with a spark (block the first hit)\nrow 5, column 3 (steel blue theme): a heart with a bandage holding on (endure once)\nrow 5, column 4 (steel blue theme): a shield pushing back with outward shock arrows (knock enemies back)\n\nRules: pixel art on EXACTLY this grid, every pixel one solid 8x8 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text, no letters, no numbers. Keep the green checkerboard and the dark green cell lines in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ability_icons\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ability_icons\\gen.png.raw.png",
+  "raw_bytes": 1976453,
+  "elapsed_seconds": 84.483,
+  "model": null,
+  "session_id": "01a23c4a-edd2-7ea2-bf96-7330d2e7b644",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\ability_icons\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\trinkets\\read.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
