@@ -617,6 +617,8 @@ class RealityRoom:
                      (UPPER_X[0], UPPER_BOTTOM, UPPER_X[1], REALITY_UPPER)]                     # 2층 마루
         t.solids += [(x1, y1, x2, top) for x1, x2, y1 in ROOF]                                 # 지붕
         self.terrain = t
+        from objects.reality_ambient import RealityAmbient
+        self.ambient = RealityAmbient()
 
     def _near(self, x, floor):
         p = self.player
@@ -635,6 +637,7 @@ class RealityRoom:
 
     def draw(self):
         bg_image('reality_house').draw_to_origin(0, 0)
+        self.ambient.draw()                       # 반짝이는 별·반딧불·일렁이는 불빛·별똥별 (objects/reality_ambient.py)
 
         # 상호작용 안내
         if self.near_bed:
