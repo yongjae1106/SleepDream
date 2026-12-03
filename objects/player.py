@@ -288,9 +288,9 @@ class Player:
             return
         if down and event.key == SDLK_SPACE and (not self.on_ground or not self.can_wake()):
             return
+        if down and event.key == SDLK_z and self.attack_locked():
+            return                                      # 무거운 공격(악몽 베개 3타): 끝날 때까지 다시 공격 안 됨 (대시로는 끊을 수 있다)
         if down and event.key in (SDLK_z, SDLK_x):
-            if self.attack_locked():
-                return                                  # 무거운 공격: 후딜 동안 공격·대시 안 됨
             self.cancel_attack_recovery()               # 후딜 중 재공격/대시는 바로 나간다
         self.sm.handle_event(('INPUT', event))
 
@@ -387,7 +387,7 @@ class Player:
         return self.sm.cur is Attack and self.timer >= a['active'][1] and not a['lock']
 
     def attack_locked(self):
-        """후딜을 끊을 수 없는 공격(악몽 베개 3타)의 판정이 끝난 뒤 ~ 끝날 때까지"""
+        """무거운 공격(악몽 베개 3타) 중: 이동·재공격으로는 못 끊고 대시로만 끊는다"""
         return self.sm.cur is Attack and self.attack_spec()['lock']
 
     def can_cast(self):

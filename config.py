@@ -56,7 +56,7 @@ COMBO = [
 ]
 # 베개마다 다른 콤보 (COMBO 각 단계에 덮어쓰는 값). 없는 키는 기본값:
 #   fx_delay(SLASH_FX_DELAY), active(ATTACK_ACTIVE), anim(공격 동작 재생 시간), duration(ATTACK_DURATION),
-#   reach(ATTACK_RANGE, 몸 앞 14px 부터), behind(몸 뒤로도 닿는 거리), lock(후딜을 이동·공격·대시로 끊을 수 없음),
+#   reach(ATTACK_RANGE, 몸 앞 14px 부터), behind(몸 뒤로도 닿는 거리), lock(후딜을 이동·공격으로 끊을 수 없음, 대시로는 끊김),
 #   fixed(이펙트가 캐릭터를 따라가지 않고 나온 자리에 남음)
 # 악몽 베개: 1·2타 악몽 색 휘두르기, 3타 누르미처럼 위에서 떨어져 짓누르기 (늦게 떨어지고, 넓고, 세고, 후딜 있음)
 PILLOW_COMBO = {
