@@ -261,7 +261,7 @@ def update():
         nightmare.add(config.NIGHTMARE_PER_SEC * progress.stat('nightmare_mul') * dt)
     max_stage = max(max_stage, nightmare.stage)
 
-    if nightmare.stage == 3 and not locked:
+    if nightmare.stage == 3 and not locked and not floor.boss.cleared:   # 이 층 누르미를 이미 잡았으면 다시 안 부른다
         start_sleep_paralysis()
     if not locked and end_reason is None and nightmare.stage >= config.SHADOW_STAGE and room_shadows < min(nightmare.stage, 2):
         spawn_shadows()

@@ -145,6 +145,9 @@ NURUMI = {
     'hover': 330, 'move_speed': 300, 'follow_time': 1.6,      # hover: 가장 높은 발판(약 300)보다 위
     'warn': 0.8, 'fall_speed': 1700, 'ground_time': 1.3, 'rise_speed': 400,
     'rage_ratio': 0.5, 'rage_mult': 1.5, 'spawn_delay': 2.0,
+    # 쓸기: 부들부들 예고 -> U자로 내려와 바닥을 쓱 긁고 반대편으로 올라감
+    'sweep_chance': 0.35, 'sweep_chance_rage': 0.55, 'sweep_warn': 0.9, 'sweep_time': 1.25,
+    'sweep_dist': 950, 'sweep_low': 150,         # 쓸고 지나가는 가로 거리, 바닥에서 이만큼 아래면 닿으면 다친다
 }
 
 # ---------- 스킬 (이름·해금 비용·재사용 대기는 items.SKILLS) ----------

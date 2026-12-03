@@ -1,7 +1,9 @@
 # 보스 누르미: ENTER -> FOLLOW -> WARN(예고) -> FALL -> LAND -> RISE -> FOLLOW ...
+#   또는 FOLLOW -> SWEEP_WARN(부들부들 + 바닥에 빨간 줄) -> SWEEP(U자로 내려와 바닥을 쓱 긁고 반대편 위로) -> FOLLOW
 # HP 50% 이하 RAGE: 패턴 속도 ×1.5 (예고 시간은 고정)
 # 발판은 뚫고 지나가고, 바닥/블록 윗면에 찍는다.
 import math
+import random
 
 import camera
 import config
@@ -9,7 +11,7 @@ import game_world
 from objects.effect import Ring
 from objects.enemy import Enemy
 from objects import sprite_sheet
-from objects.ui import fill_ellipse
+from objects.ui import fill_ellipse, fill_rect
 
 C = config.NURUMI
 
@@ -48,7 +50,31 @@ class Nurumi(Enemy):
             step = C['move_speed'] * self.r * dt
             self.move(max(-step, min(step, dx)))
             if self.timer >= C['follow_time'] / self.r:
-                self.set_state('WARN')
+                chance = C['sweep_chance_rage'] if self.rage else C['sweep_chance']
+                if random.random() < chance and self.plan_sweep():
+                    self.set_state('SWEEP_WARN')
+                else:
+                    self.set_state('WARN')
+        elif self.state == 'SWEEP_WARN':
+            if self.timer >= C['sweep_warn']:
+                self.set_state('SWEEP')
+        elif self.state == 'SWEEP':
+            u = min(1.0, self.timer / (C['sweep_time'] / self.r))
+            x0, x1, low = self.sweep
+            self.x = x0 + (x1 - x0) * (u * u * (3 - 2 * u))
+            # U자: 양 끝은 떠 있는 높이, 가운데 대부분은 바닥에 붙어서 (sin 을 키워 바닥 구간을 넓힌다)
+            dip = min(1.0, 1.7 * math.sin(math.pi * u))
+            self.y = self.hover_y - (self.hover_y - low) * dip
+            if dip >= 1.0:
+                self.dust_t = getattr(self, 'dust_t', 0.0) + dt
+                if self.dust_t >= 0.06:
+                    self.dust_t = 0.0
+                    game_world.add_object(Ring(self.x - self.face * self.W / 3, low + 12, (230, 200, 255), 70, 0.3),
+                                          game_world.EFFECT)
+                    camera.shake(3, 0.1)
+            if u >= 1.0:
+                self.y = self.hover_y
+                self.set_state('FOLLOW')
         elif self.state == 'WARN':
             if self.timer >= C['warn']:
                 self.set_state('FALL')
@@ -68,12 +94,29 @@ class Nurumi(Enemy):
             if self.y == self.hover_y:
                 self.set_state('FOLLOW')
 
+    def plan_sweep(self):
+        """주인공 쪽으로 쓸고 지나갈 길 (x0, x1, 바닥 높이). 싸움터 끝에 막혀 너무 짧으면 False"""
+        t = self.target
+        d = 1 if t.x >= self.x else -1
+        x1 = max(self.min_x, min(self.max_x, self.x + d * C['sweep_dist']))
+        if abs(x1 - self.x) < 400:
+            d = -d
+            x1 = max(self.min_x, min(self.max_x, self.x + d * C['sweep_dist']))
+            if abs(x1 - self.x) < 400:
+                return False
+        self.face = d
+        low = self.terrain.floor_y
+        self.sweep = (self.x, x1, low)
+        return True
+
     @property
     def ground_y(self):
         """지금 위치 아래 찍을 면 (바닥/블록)"""
         return self.terrain.ground_top(self.x - self.W / 2 + 20, self.x + self.W / 2 - 20)
 
     def is_dangerous(self):
+        if self.state == 'SWEEP':
+            return self.y < self.sweep[2] + C['sweep_low']
         return self.state == 'FALL' or (self.state == 'LAND' and self.timer < 0.15)
 
     def take_hit(self, dmg, src_x):
@@ -95,10 +138,18 @@ class Nurumi(Enemy):
             fill_ellipse(x, gy + 2, rx + 10, 12, (255, 40, 40), 170)
         else:
             fill_ellipse(x, gy + 2, rx, 10, (0, 0, 0), 110)
+        if self.state == 'SWEEP_WARN' and int(self.timer * 10) % 2 == 0:     # 쓸고 지나갈 바닥에 빨간 줄
+            x0, x1, low = self.sweep
+            fill_rect(min(x0, x1) - self.W / 2, low, max(x0, x1) + self.W / 2, low + 8, (255, 40, 40), 150)
 
         if self.state == 'WARN':
             x += math.sin(self.timer * 70) * 4                      # 부들부들
             self.draw_hurt_or('warn', self.progress_frame('warn', self.timer / C['warn']), x=x)
+        elif self.state == 'SWEEP_WARN':
+            x += math.sin(self.timer * 90) * 6                      # 더 크게 부들부들 (쓸기 예고)
+            self.draw_hurt_or('warn', self.progress_frame('warn', self.timer / C['sweep_warn']), x=x)
+        elif self.state == 'SWEEP':
+            self.draw_hurt_or('fall', self.sheet.frame_at('fall', self.timer))
         elif self.state == 'FALL':
             self.draw_hurt_or('fall', self.sheet.frame_at('fall', self.timer))
         elif self.state == 'LAND':
