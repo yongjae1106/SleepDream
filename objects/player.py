@@ -207,7 +207,7 @@ class Player:
         self.drop_timer = 0.0
         self.down_held = False
         self.up_held = False
-        self.stair = None               # 현실 집 계단 (아래 x, 아래 y, 위 x, 위 y). 모드가 연결
+        self.stair = None               # 현실 집 계단 (아래 x, 아래 y, 위 x, 위 y, 디딤판). 모드가 연결
         self.on_stair = False
         self.light = None               # (x, y) -> (r, g, b): 이 자리에서 받는 빛. 모드가 연결 (현실 집)
         self.stair_moving = False
@@ -476,7 +476,7 @@ class Player:
         위층에서는 계단 쪽 끝으로 걸어가거나 위 끝에서 ↓ 를 누르면 내려간다."""
         if self.stair is None:
             return False
-        xb, yb, xt, yt = self.stair
+        xb, yb, xt, yt, steps = self.stair
         up = 1 if xt > xb else -1           # 계단을 오르는 x 방향
         if not self.on_stair:
             if self.sm.cur not in (Idle, Run) or not self.on_ground:
@@ -504,8 +504,22 @@ class Player:
             self.x, self.y = (xt, yt) if t >= 1 else (xb, yb)
             self.on_stair = False
         else:
-            self.y = yb + t * (yt - yb)
+            self.y = self.step_height(self.x, yb, steps)
         return True
+
+    @staticmethod
+    def step_height(x, y0, steps):
+        """x 에서 발이 딛는 높이: 지금 디딤판 윗면. 새 디딤판에 들어설 때 STEP_LIFT px 동안 발을 올려 딛는다"""
+        prev = y0
+        for sx, top in steps:
+            if x < sx:
+                return prev
+            k = (x - sx) / config.STEP_LIFT
+            if k < 1:
+                k = k * k * (3 - 2 * k)         # 부드럽게 한 칸 올라서기
+                return prev + (top - prev) * k
+            prev = top
+        return prev
 
     def draw(self):
         if self.light is None:
