@@ -1,0 +1,14 @@
+Image 1 is an empty pixel grid: 128x128 pixels, every pixel one 8x8 green checker square,
+divided by thin dark green lines into a 4x4 table of cells, each cell 32x32 pixels.
+Image 2 shows the art style to match: small game item icons, chunky pixel art, clear dark outline around every icon,
+few colors per icon, soft lilac / cream / pale blue dreamy palette with a few warm accents, simple 2-3 step shading.
+
+Draw ONE item icon centred in each cell, each icon about 26-28 pixels across, never touching the cell lines:
+Row 1 (top to bottom), left to right: 1) a necklace on a thin string with three colorful star-shaped candies (yellow, pink, mint); 2) a round fluffy white cotton-ball brooch with a small pink heart pin in the middle; 3) an anklet: a thin pale gold chain loop with a small white feather hanging from it; 4) a small brass wind-up pocket clock with a key on top and a pale face.
+Row 2 (top to bottom), left to right: 1) a round wrapped candy, swirly lilac and cream wrapper twisted at both ends, with a tiny star; 2) a lilac sleep mask with two closed sleepy eyes embroidered on it and a strap; 3) a small drawstring cloth pouch spilling glowing pale blue star shards; 4) a cream mug of warm milk with a little steam curl and a blue heart on the mug.
+Row 3 (top to bottom), left to right: 1) a silver ring set with a pale glowing crescent moon gem; 2) a small glass jar with a cork, three glowing yellow-green fireflies inside; 3) a small stitched rag doll with button eyes and dark purple thorns poking out of it; 4) a dark navy paper talisman charm with a red eye symbol and a frayed tassel.
+Row 4 (top to bottom), left to right: 1) a pair of small fluffy white cloud-shaped shoes with tiny wings; 2) a big puffy tuft of cream sheep wool with a tiny golden sparkle; 3) a closed treasure chest: dark wood with lilac-violet metal bands, a golden star lock, fills the cell; 4) the SAME chest opened: lid up, soft golden light and tiny stars coming out, fills the cell.
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 8x8 block aligned with the checkerboard,
+hard edges, no anti-aliasing, no blur, no text, no numbers. Every icon has a clear dark outline.
+Keep the green checkerboard and the dark green cell lines in every empty pixel.
