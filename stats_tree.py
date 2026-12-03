@@ -22,7 +22,7 @@ TREES = [
      'per': {'atk': 1},
      'tiers': {5: ('atk_5', '마무리 일격', '3타 마무리 대미지 +30%'),
                10: ('atk_10', '벼랑 끝', '체력이 35% 이하일 때 대미지 +15%'),
-               20: ('atk_20', '충격파', '3타가 주변에 충격파 (공격력 × 1)'),
+               20: ('atk_20', '충격파', '3타 때 앞으로 쭉 나가는 충격파 (공격력 × 1)'),
                30: ('atk_30', '사냥 본능', '적을 쓰러뜨리면 3초 동안 대미지 +25%')}},
     {'id': 'agi', 'name': '민첩', 'color': (250, 210, 110),
      'per_desc': '치명타 확률 +1%, 치명타 대미지 +3%',
@@ -63,7 +63,8 @@ SKILL_UNLOCK = {'lance': 'mag_5', 'lullaby': 'mag_10', 'starfall': 'mag_20', 'bu
 FINISHER_BONUS = 1.3      # atk_5
 LOW_HP_RATIO = 0.35       # atk_10
 LOW_HP_BONUS = 1.15
-SHOCKWAVE_RANGE = 180     # atk_20
+SHOCKWAVE_SPEED = 900     # atk_20: 3타 때 앞으로 쭉 나가는 충격파 (px/s)
+SHOCKWAVE_TIME = 0.7      #   날아가는 시간 (약 630px)
 SHOCKWAVE_DMG = 1.0
 FRENZY_TIME = 3.0         # atk_30
 FRENZY_BONUS = 1.25

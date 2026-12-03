@@ -502,14 +502,44 @@ def on_attack_hit(enemy):
 
 
 def on_finisher():
-    """3타가 나갈 때 (능력치 공격 20점: 주변 충격파)"""
+    """3타가 나갈 때 (능력치 공격 20점: 앞으로 쭉 나가는 충격파)"""
     if not progress.has('atk_20'):
         return
-    R = stats_tree.SHOCKWAVE_RANGE
-    game_world.add_object(Ring(player.x, player.y + 50, (255, 200, 170), R, 0.35), game_world.EFFECT)
-    for e in list(enemies):
-        if e.hittable() and abs(e.x - player.x) <= R and abs(e.y - player.y) < R:
-            damage(e, round(player.atk * stats_tree.SHOCKWAVE_DMG * power_mul()), player.x)
+    game_world.add_object(Shockwave(player.x + player.face_dir * 40, player.y, player.face_dir), game_world.EFFECT)
+
+
+class Shockwave:
+    """바닥을 따라 앞으로 미끄러져 나가는 충격파 (pixelfx projectiles/shock-crescent). 닿는 적마다 한 번씩"""
+
+    def __init__(self, x, y, face):
+        from objects.fx_sprite import load
+        self.sheet = load('effects/skills/shock_crescent')
+        self.x, self.y, self.face = x, y, face
+        self.t, self.hit = 0.0, set()
+
+    def update(self):
+        dt = game_framework.frame_time
+        self.t += dt
+        self.x += self.face * stats_tree.SHOCKWAVE_SPEED * dt
+        for e in list(enemies):
+            if e in self.hit or not e.hittable():
+                continue
+            x1, y1, x2, y2 = e.get_bb()
+            if x1 - 20 <= self.x <= x2 + 20 and y1 < self.y + 110 and y2 > self.y:
+                self.hit.add(e)
+                damage(e, round(player.atk * stats_tree.SHOCKWAVE_DMG * power_mul()), self.x - self.face * 40)
+        if self.t >= stats_tree.SHOCKWAVE_TIME or not (0 < self.x < room.width):
+            game_world.remove_object(self)
+
+    def draw(self):
+        from objects.fx_sprite import draw_frame
+        s = self.sheet
+        fade = min(1.0, (stats_tree.SHOCKWAVE_TIME - self.t) / 0.12)
+        if fade < 1.0:
+            s.image.opacify(max(0.0, fade))
+        draw_frame(s, int(self.t * s.fps) % len(s.frames), self.x, self.y, self.face, k=2)
+        if fade < 1.0:
+            s.image.opacify(1.0)
 
 
 def dash_hits():
