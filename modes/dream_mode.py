@@ -230,7 +230,7 @@ def add_enemy(e):
 
 # ---------- 전투 ----------
 def on_attack_hit(enemy):
-    combo = config.COMBO[player.combo_step]
+    combo = player.attack_spec()                       # 베개별 콤보 값 (악몽 베개 3타는 훨씬 세다)
     finisher = player.combo_step == len(config.COMBO) - 1
     mul = combo['dmg'] * (progress.stat('finisher_mul') if finisher else 1.0)
     damage(enemy, round(player.atk * mul), player.x, finisher, combo['knock'])

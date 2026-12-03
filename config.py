@@ -54,9 +54,17 @@ COMBO = [
     {'fx': 'effects/pillow_swing_2', 'dmg': 1.0, 'knock': 0},     # 2타: + 깃털·별
     {'fx': 'effects/pillow_swing_3', 'dmg': 1.5, 'knock': 40},    # 3타 마무리: 더 크게 + 솜 '퐁' — 더 세고 멀리 밀어냄
 ]
-# 베개마다 다른 콤보 이펙트 (없으면 COMBO 의 fx). 악몽 베개: 1·2타 악몽 색 휘두르기, 3타 누르미처럼 짓누르기
-PILLOW_COMBO_FX = {
-    'pillow_nightmare': ['effects/nightmare/swing_1', 'effects/nightmare/swing_2', 'effects/nightmare/press_3'],
+# 베개마다 다른 콤보 (COMBO 각 단계에 덮어쓰는 값). 없는 키는 기본값:
+#   fx_delay(SLASH_FX_DELAY), active(ATTACK_ACTIVE), anim(공격 동작 재생 시간), duration(ATTACK_DURATION),
+#   reach(ATTACK_RANGE, 몸 앞 14px 부터), behind(몸 뒤로도 닿는 거리), lock(후딜을 이동·공격·대시로 끊을 수 없음)
+# 악몽 베개: 1·2타 악몽 색 휘두르기, 3타 누르미처럼 위에서 떨어져 짓누르기 (늦게 떨어지고, 넓고, 세고, 후딜 있음)
+PILLOW_COMBO = {
+    'pillow_nightmare': [
+        {'fx': 'effects/nightmare/swing_1'},
+        {'fx': 'effects/nightmare/swing_2'},
+        {'fx': 'effects/nightmare/press_3', 'dmg': 4.0, 'knock': 90, 'fx_delay': 0.16, 'active': (0.24, 0.34),
+         'anim': 0.36, 'duration': 0.72, 'reach': 210, 'behind': 30, 'lock': True},
+    ],
 }
 # 장착하면 몸 주변에 따로 그리는 이펙트 (스프라이트와 별개, 발 기준 루프): (캐릭터 뒤 시트, 앞 시트)
 PILLOW_AURA = {

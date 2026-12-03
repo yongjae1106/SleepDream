@@ -82,17 +82,18 @@ class Attack:
     @staticmethod
     def do(p):
         p.timer += ft()
-        if not p.slash_spawned and p.timer >= config.SLASH_FX_DELAY:   # 베개가 앞으로 나오는 순간
+        a = p.attack_spec()
+        if not p.slash_spawned and p.timer >= a['fx_delay']:          # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
-            game_world.add_object(FxSprite(p.combo_fx(p.combo_step), p.x, p.y, p.face_dir, follow=p,
+            game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
-        if p.timer >= config.ATTACK_DURATION or (p.in_attack_recovery() and p.dir != 0):
+        if p.timer >= a['duration'] or (p.in_attack_recovery() and p.dir != 0):
             # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
             p.sm.handle_event(('DONE', 0))
 
     @staticmethod
     def draw(p):
-        p.draw_sprite('attack', p.progress_frame('attack', p.timer / config.ATTACK_DURATION))
+        p.draw_sprite('attack', p.progress_frame('attack', p.timer / p.attack_spec()['anim']))   # 끝나면 마지막 프레임 유지
 
 
 class Dash:
@@ -288,6 +289,8 @@ class Player:
         if down and event.key == SDLK_SPACE and (not self.on_ground or not self.can_wake()):
             return
         if down and event.key in (SDLK_z, SDLK_x):
+            if self.attack_locked():
+                return                                  # 무거운 공격: 후딜 동안 공격·대시 안 됨
             self.cancel_attack_recovery()               # 후딜 중 재공격/대시는 바로 나간다
         self.sm.handle_event(('INPUT', event))
 
@@ -328,10 +331,11 @@ class Player:
     def attack_bb(self):
         if self.sm.cur is not Attack:
             return None
-        if not (config.ATTACK_ACTIVE[0] <= self.timer <= config.ATTACK_ACTIVE[1]):
+        a = self.attack_spec()
+        if not (a['active'][0] <= self.timer <= a['active'][1]):
             return None
-        x0 = self.x + self.face_dir * 14
-        x1 = x0 + self.face_dir * config.ATTACK_RANGE
+        x0 = self.x + self.face_dir * (14 - a['behind'])
+        x1 = self.x + self.face_dir * (14 + a['reach'])
         return min(x0, x1), self.y + 14, max(x0, x1), self.y + config.PLAYER_H
 
     def get_bb(self):
@@ -379,7 +383,12 @@ class Player:
         return True
 
     def in_attack_recovery(self):
-        return self.sm.cur is Attack and self.timer >= config.ATTACK_ACTIVE[1]
+        a = self.attack_spec()
+        return self.sm.cur is Attack and self.timer >= a['active'][1] and not a['lock']
+
+    def attack_locked(self):
+        """후딜을 끊을 수 없는 공격(악몽 베개 3타)의 판정이 끝난 뒤 ~ 끝날 때까지"""
+        return self.sm.cur is Attack and self.attack_spec()['lock']
 
     def can_cast(self):
         """스킬은 서 있거나 달릴 때, 공격 후딜 중에만 쓸 수 있다 (대시·피격·깨어나기 중에는 불가)"""
@@ -541,9 +550,19 @@ class Player:
     def pillow():
         return progress.equipped.get('pillow')
 
+    def attack_spec(self, step=None):
+        """콤보 step 단계 공격 값: config.COMBO + 베개별 덮어쓰기(config.PILLOW_COMBO) + 기본값"""
+        step = self.combo_step if step is None else step
+        a = {'fx_delay': config.SLASH_FX_DELAY, 'active': config.ATTACK_ACTIVE, 'anim': config.ATTACK_DURATION,
+             'duration': config.ATTACK_DURATION, 'reach': config.ATTACK_RANGE, 'behind': 0, 'lock': False}
+        a.update(config.COMBO[step])
+        over = config.PILLOW_COMBO.get(self.pillow())
+        if over:
+            a.update(over[step])
+        return a
+
     def combo_fx(self, step):
-        fx = config.PILLOW_COMBO_FX.get(self.pillow())
-        return fx[step] if fx else config.COMBO[step]['fx']
+        return self.attack_spec(step)['fx']
 
     def aura(self):
         return None if self.is_dead else config.PILLOW_AURA.get(self.pillow())
