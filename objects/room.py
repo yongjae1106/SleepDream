@@ -530,9 +530,13 @@ def d_color(c, k):
 # 배경: reality_house.png = 단면 등대 집 (resource/concept/house_redesign/L_village4, 640x360 도트를 2배)
 #   1층: 문·노점(교환소)·창, 2층: 침대, 사다리로 오르내린다. 좌표는 그림에서 잰 값 (화면 아래 기준)
 REALITY_FLOOR = 94                  # 1층 마루 = 집 밖 풀밭 높이
-REALITY_UPPER = 318                 # 2층 마루 (한 방향 발판: 아래에서 뛰어 오르거나 ↓+점프로 내려감)
-UPPER_X = (256, 872)                # 2층 마루 좌우 끝
+REALITY_UPPER = 318                 # 2층 마루 윗면
+UPPER_BOTTOM = 306                  # 2층 마루(들보) 아랫면 = 1층 천장
+WALL_X = (256, 870)                 # 집 안쪽 벽 (돌기둥 안쪽 면)
+LADDER_HOLE = (664, 712)            # 2층 마루의 사다리 구멍: 여기만 한 방향 발판 (사다리로 오르내림)
 LADDER = (688, REALITY_FLOOR, REALITY_UPPER)    # 사다리 가운데 x, 아래 끝, 위 끝
+# 2층 천장: 둥근 지붕 안쪽을 계단 모양 칸으로 (x1, x2, 천장 아랫면 y). 가장자리는 서 있는 머리(318+118)보다 조금 위
+ROOF = [(256, 300, 440), (300, 345, 480), (345, 765, 515), (765, 820, 480), (820, 870, 440)]
 BED_X = 405                         # 2층 침대
 SHOP_X = 520                        # 1층 노점
 INTERACT_RANGE = 110
@@ -542,7 +546,13 @@ HINT_COLOR = (250, 236, 210)
 class RealityRoom:
     def __init__(self, player):
         self.player = player
-        self.terrain = Terrain(W, REALITY_FLOOR, platforms=[(UPPER_X[0], UPPER_X[1], REALITY_UPPER)])
+        t = Terrain(W, REALITY_FLOOR, platforms=[(LADDER_HOLE[0], LADDER_HOLE[1], REALITY_UPPER)])
+        top = config.SCREEN_H
+        t.solids += [(0, 0, WALL_X[0], top), (WALL_X[1], 0, W, top),                           # 좌우 벽
+                     (WALL_X[0], UPPER_BOTTOM, LADDER_HOLE[0], REALITY_UPPER),                   # 2층 마루
+                     (LADDER_HOLE[1], UPPER_BOTTOM, WALL_X[1], REALITY_UPPER)]
+        t.solids += [(x1, y1, x2, top) for x1, x2, y1 in ROOF]                                 # 지붕
+        self.terrain = t
 
     def _near(self, x, floor):
         p = self.player
