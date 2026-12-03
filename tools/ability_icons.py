@@ -18,6 +18,7 @@ import trinket_icons as ti      # noqa: E402
 ROOT = ti.ROOT
 WORK = ROOT / 'resource/concept/ability_icons'
 N, CELL, PX = 5, 32, 8
+SAT = float(__import__('os').environ.get('SAT', 0.6))   # 읽을 때 채도 배율 (카드와 맞춰 낮게)
 ROWS = [
     ('atk', 'red crimson theme', ['a heavy pillow smashing down with an impact star (finishing blow)',
                                   'a cracked red heart with a sword-like glint (fight harder when low on health)',
@@ -90,6 +91,11 @@ def read():
     r, g, b = px[..., 0], px[..., 1], px[..., 2]
     green |= (g > r + 40) & (g > b + 40) & (r < 140)
     dots[green] = 0
+    import colorsys
+    rgb = dots[..., :3]
+    for (yy, xx) in zip(*np.nonzero(dots[..., 3] > 0)):
+        h, l, s_ = colorsys.rgb_to_hls(*(rgb[yy, xx] / 255))
+        rgb[yy, xx] = [round(v * 255) for v in colorsys.hls_to_rgb(h, l, s_ * SAT)]
     Image.fromarray(dots).resize((D * 4, D * 4), Image.NEAREST).save(WORK / 'read.png')
     for r_i, (tid, _, descs) in enumerate(ROWS):
         for c_i, need in enumerate((5, 10, 20, 30)):
