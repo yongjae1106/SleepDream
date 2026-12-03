@@ -105,7 +105,7 @@ def init():
     game_world.add_collision_pair('player:chest', player, None)
 
     global cutscene
-    floor_no = 1
+    floor_no = config.START_FLOOR
     new_floor()
     cutscene = Cutscene(card=floor_card(), close=False, on_done=end_cutscene)   # 잠든 눈으로 시작 -> 카드 -> 눈을 뜸
 
