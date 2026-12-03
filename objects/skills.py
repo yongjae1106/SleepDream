@@ -2,7 +2,9 @@
 #   꿈빛 화살: 앞으로 날아가 첫 적에 명중
 #   자장가:   주변 적을 재운다 (적은 멈추고, 부딪혀도 다치지 않음)
 #   꿈 방울:  다음 피격 한 번을 막는다
-#   별똥별:   앞쪽에 별이 두 번 쏟아진다
+#   별똥별:   화면 곳곳에 큰 별이 쏟아지고 맵 전체의 적을 세 번 때린다 (쿨타임 길다)
+import random
+
 import camera
 import config
 import game_framework
@@ -75,21 +77,38 @@ class Lance:
 
 # ---------- 별똥별 ----------
 class Starfall:
-    """이펙트(별이 떨어지는 그림)와 대미지 타이밍(별이 닿는 순간 두 번)"""
+    """큰 별(effects/skills/big_star)을 화면 가로에 흩뿌려 시간차로 떨어뜨리고, 정해진 때마다 맵 전체의 적을 때린다"""
 
-    def __init__(self, ctx, x):
-        self.ctx, self.x = ctx, x
+    def __init__(self, ctx):
+        self.ctx = ctx
         self.t = 0.0
         self.hits = list(config.STARFALL_HIT_TIMES)
+        n, W = config.STARFALL_STARS, config.SCREEN_W
+        left = camera.offset
+        slots = [left + 60 + (i + random.uniform(0.15, 0.85)) * (W - 60) / n for i in range(n)]
+        random.shuffle(slots)
+        # (나올 때, x) — 화면 가로에 고르게, 순서는 섞어서
+        self.stars = sorted((i * config.STARFALL_SPAN / n + random.uniform(0, 0.08), x) for i, x in enumerate(slots))
+
+    def ground(self, x):
+        p = self.ctx.player
+        t = getattr(p, 'terrain', None)
+        y = t.ground_top(x - 6, x + 6) if t is not None else p.y
+        return y if y > camera.offset_y + 40 else p.y            # 땅이 화면 아래로 벗어나면 주인공 발 높이에
 
     def update(self):
         self.t += game_framework.frame_time
+        while self.stars and self.t >= self.stars[0][0]:
+            _, x = self.stars.pop(0)
+            game_world.add_object(FxSprite('effects/skills/big_star', x, self.ground(x), 1, scale=K), game_world.EFFECT)
         while self.hits and self.t >= self.hits[0]:
             self.hits.pop(0)
-            for e in list(self.ctx.enemies):
-                if e.hittable() and abs(e.x - self.x) <= config.STARFALL_HALF_W and e.y < self.ctx.player.y + 400:
-                    self.ctx.damage(e, round(self.ctx.player.atk * config.STARFALL_DMG), self.x)
-        if not self.hits:
+            camera.shake(*config.STARFALL_SHAKE)
+            dmg = round(self.ctx.player.atk * config.STARFALL_DMG)
+            for e in list(self.ctx.enemies):                    # 맵 전체
+                if e.hittable():
+                    self.ctx.damage(e, dmg, e.x)
+        if not self.hits and not self.stars:
             game_world.remove_object(self)
 
     def draw(self):
@@ -120,6 +139,4 @@ def cast(skill_id, ctx):
         if new:
             game_world.add_object(FxLoop('effects/skills/bubble', p, lambda: p.shield > 0, dy=-6), game_world.EFFECT)
     elif skill_id == 'starfall':
-        x = p.x + p.face_dir * config.STARFALL_AHEAD
-        game_world.add_object(FxSprite('effects/skills/starfall', x, p.y, 1, scale=K), game_world.EFFECT)
-        game_world.add_object(Starfall(ctx, x), game_world.EFFECT)
+        game_world.add_object(Starfall(ctx), game_world.EFFECT)
