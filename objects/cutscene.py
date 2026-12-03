@@ -11,8 +11,10 @@ import game_framework
 from objects.ui import draw_text, fill_rect
 
 W, H = config.SCREEN_W, config.SCREEN_H
-CLOSE_TIME = 0.55
-OPEN_TIME = 0.6
+CLOSE_TIME = 0.8           # 감기는 시간 (끝에 HOLD 만큼 다 감긴 채로)
+HOLD = 0.2
+OPEN_TIME = 0.8
+BLUR_LEVELS = (2, 4, 7, 11) # 감길수록 흐려진다 (PIL 가우스 반지름, 화면을 한 장 찍어서)
 CARD_TIME = 2.2
 BLACK = (6, 5, 14)
 LASH = (40, 30, 70)
@@ -25,16 +27,56 @@ def eyelids(k):
     half = H / 2
     for x in range(0, W, 8):
         u = (x + 4 - W / 2) / (W / 2)                    # -1 ~ 1
-        # 눈 모양(아몬드): 양옆이 먼저 감기고 가운데가 마지막까지 열려 있다
-        reach = half * min(1.0, k * (0.7 + 0.75 * u * u))
+        # 눈 모양(아몬드): 양옆이 먼저 감기고 가운데가 마지막에 닫힌다 (k = 1 이면 다 감김)
+        reach = half * min(1.0, k * (1.0 + 0.8 * u * u))
         reach = int(reach) // 2 * 2
-        if k >= 1:
+        if k >= 0.999:
             reach = int(half) + 2
         fill_rect(x, H - reach, x + 8, H, BLACK)          # 위 눈꺼풀
         fill_rect(x, 0, x + 8, reach, BLACK)              # 아래 눈꺼풀
         if 0 < reach < half:                             # 속눈썹 선
             fill_rect(x, H - reach - 2, x + 8, H - reach, LASH)
             fill_rect(x, reach, x + 8, reach + 2, LASH)
+
+
+_blur_n = [0]
+
+
+def snapshot_blurs():
+    """지금 화면(컷신을 그리기 직전)을 찍어 BLUR_LEVELS 단계로 흐린 그림들 (pico2d Image)"""
+    import ctypes
+    import os
+    import tempfile
+    import sdl2
+    import pico2d.pico2d as P2
+    from pico2d import load_image
+    from PIL import Image, ImageFilter
+    buf = ctypes.create_string_buffer(W * H * 4)
+    sdl2.SDL_RenderReadPixels(P2.renderer, None, sdl2.SDL_PIXELFORMAT_ABGR8888, buf, W * 4)
+    shot = Image.frombuffer('RGBA', (W, H), buf.raw, 'raw', 'RGBA', 0, 1).convert('RGB')
+    small = shot.resize((W // 2, H // 2))                   # 반으로 줄여 흐리면 빠르다
+    out = []
+    for i, r in enumerate(BLUR_LEVELS):
+        _blur_n[0] += 1
+        path = os.path.join(tempfile.gettempdir(), f'sleepdream_blur_{_blur_n[0] % 16}.png')
+        small.filter(ImageFilter.GaussianBlur(r / 2)).save(path, compress_level=1)   # 반 크기 그대로 (그릴 때 2배)
+        out.append(load_image(path))
+    return out
+
+
+def draw_blur(levels, b):
+    """b: 0 = 안 흐림, 1 = 가장 흐림. 단계 사이는 겹쳐서 부드럽게"""
+    if not levels or b <= 0:
+        return
+    x = b * len(levels)
+    i = min(len(levels) - 1, int(x))
+    if i > 0 or x >= 1:
+        base = levels[i - 1] if x < len(levels) else levels[-1]
+        base.draw(W / 2, H / 2, W, H)
+    top = levels[i]
+    top.opacify(min(1.0, x - i) if x < len(levels) else 1.0)
+    top.draw(W / 2, H / 2, W, H)
+    top.opacify(1.0)
 
 
 class Cutscene:
@@ -47,6 +89,7 @@ class Cutscene:
         self.open_ = open_
         self.phase = 'close' if close else ('card' if card else 'open')
         self.t = 0.0
+        self.blurs = None                  # 단계가 바뀌면 다시 찍는다
         if not close and on_closed:
             on_closed()
 
@@ -56,13 +99,15 @@ class Cutscene:
 
     def update(self):
         self.t += game_framework.frame_time
-        if self.phase == 'close' and self.t >= CLOSE_TIME:
+        if self.phase == 'close' and self.t >= CLOSE_TIME + HOLD:
             self.t = 0.0
+            self.blurs = None
             if self.on_closed:
                 self.on_closed()
             self.phase = 'card' if self.card else ('open' if self.open_ else 'done')
         elif self.phase == 'card' and self.t >= CARD_TIME:
             self.t = 0.0
+            self.blurs = None
             self.phase = 'open' if self.open_ else 'done'
         elif self.phase == 'open' and self.t >= OPEN_TIME:
             self.phase = 'done'
@@ -72,15 +117,23 @@ class Cutscene:
     def draw(self):
         with camera.screen_space():
             if self.phase == 'close':
-                k = self.t / CLOSE_TIME
-                eyelids(k * k * (3 - 2 * k))
+                if self.blurs is None:
+                    self.blurs = snapshot_blurs()
+                k = min(1.0, self.t / CLOSE_TIME)
+                k = k * k * (3 - 2 * k)
+                draw_blur(self.blurs, k)                    # 감길수록 흐려진다
+                eyelids(k)
             elif self.phase == 'card':
                 self.draw_card()
             elif self.phase == 'open':
-                k = 1 - self.t / OPEN_TIME
-                # 한 번 살짝 떴다 감았다 (졸린 눈) 뒤에 다 뜬다
+                if self.blurs is None:
+                    self.blurs = snapshot_blurs()
+                u = min(1.0, self.t / OPEN_TIME)
+                k = 1 - u
                 k = k * k * (3 - 2 * k)
-                eyelids(min(1.0, k + 0.25 * max(0.0, math.sin(min(1.0, self.t / OPEN_TIME) * math.pi * 2)) * (1 - self.t / OPEN_TIME)))
+                draw_blur(self.blurs, min(1.0, k * 1.3))   # 뜨면서 초점이 돌아온다
+                # 한 번 살짝 떴다 감았다 (졸린 눈) 뒤에 다 뜬다
+                eyelids(min(1.0, k + 0.25 * max(0.0, math.sin(u * math.pi * 2)) * (1 - u)))
 
     def draw_card(self):
         c = self.card
