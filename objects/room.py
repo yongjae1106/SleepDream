@@ -112,6 +112,7 @@ class Room:
         self.index = index
         self.data = ROOMS[index]
         self.exit_open = False
+        self.arena = arena
         if arena:
             self.level = level.arena(random.random())
         elif layout_seed is not None:
@@ -527,8 +528,41 @@ class Room:
         img.draw_to_origin(x, bottom)
         img.opacify(1.0)
 
+    def arena_folder(self):
+        """누르미 싸움터 바닥 그림 폴더 (tools/arena_floor.py 가 만든 arena_floor.png 가 있을 때)"""
+        art = self.data.get('art')
+        if not getattr(self, 'arena', False) or not art:
+            return None
+        folder = os.path.join(TILE_DIR, art)
+        return folder if os.path.exists(os.path.join(folder, 'arena_floor.png')) else None
+
+    def draw_arena(self, folder):
+        """싸움터: 테마 지도에서 잘라 온 평평한 땅 띠를 바닥 전체에 이어 붙이고, 발판은 테마 발판 그림으로"""
+        import json
+        img = bg_image('arena_floor', folder)
+        top = json.load(open(os.path.join(folder, 'arena_floor.json')))['top']
+        fy = self.terrain.floor_y
+        ox, oy = ambient.even(camera.offset), ambient.even(camera.offset_y)
+        x = 0
+        while x < self.width:
+            if camera.visible(x, x + img.w, bottom=fy - img.h, top=fy + top):
+                img.draw_to_origin(x - ox, fy + top - img.h - oy)
+            x += img.w
+        tops = piece_tops(folder)
+        for x1, x2, y in self.terrain.platforms:
+            w = int(x2 - x1)
+            name = next((f'{k}_{w}' for k in ('cloud', 'mover', 'crumble') if f'{k}_{w}' in tops), None)
+            if name is None or not camera.visible(x1, x2, bottom=y - 80, top=y):
+                continue
+            pimg = bg_image(name, folder)
+            pimg.draw_to_origin(ambient.even(x1 - camera.offset), ambient.even(y + tops[name] - pimg.h - camera.offset_y))
+
     def draw_terrain(self):
         t = self.terrain
+        af = self.arena_folder()
+        if af:
+            self.draw_arena(af)
+            return
         if self.cloud_garden:
             self.draw_fixed_land()
         elif self.level is not None and self.level.tiles and self.kit() is not None and 'ground' in self.kit():

@@ -8,7 +8,7 @@ import random
 import camera
 import config
 import game_world
-from objects.effect import Ring
+from objects.fx_sprite import FxSprite
 from objects.enemy import Enemy
 from objects import sprite_sheet
 from objects.ui import fill_ellipse, fill_rect
@@ -67,10 +67,10 @@ class Nurumi(Enemy):
             self.y = self.hover_y - (self.hover_y - low) * dip
             if dip >= 1.0:
                 self.dust_t = getattr(self, 'dust_t', 0.0) + dt
-                if self.dust_t >= 0.06:
+                if self.dust_t >= 0.07:                                   # 긁고 지나간 자리마다 바닥 부스러기
                     self.dust_t = 0.0
-                    game_world.add_object(Ring(self.x - self.face * self.W / 3, low + 12, (230, 200, 255), 70, 0.3),
-                                          game_world.EFFECT)
+                    game_world.add_object(FxSprite('effects/nurumi/ground_scrape', self.x - self.face * self.W / 3, low,
+                                                   self.face, scale=2), game_world.EFFECT)
                     camera.shake(3, 0.1)
             if u >= 1.0:
                 self.y = self.hover_y
@@ -82,8 +82,8 @@ class Nurumi(Enemy):
             ground = self.ground_y
             self.y = max(ground, self.y - C['fall_speed'] * dt)
             if self.y == ground:
-                game_world.add_object(Ring(self.x, ground + 10, (255, 200, 200), 160, 0.35),
-                                      game_world.EFFECT)
+                game_world.add_object(FxSprite('effects/nurumi/ground_slam', self.x, ground, 1, scale=2),
+                                      game_world.EFFECT)                          # 바닥이 부서진다 (pixelfx impacts/ground-break)
                 camera.shake(*config.SHAKE_BOSS_SLAM)
                 self.set_state('LAND')
         elif self.state == 'LAND':
