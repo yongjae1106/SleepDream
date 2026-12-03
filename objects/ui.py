@@ -276,7 +276,7 @@ class HUD:
         import items
         import progress
         for i, key in enumerate(('A', 'S')):
-            x1, y1 = 24 + i * 78, 70
+            x1, y1 = 24 + i * 78, 22
             x2, y2 = x1 + 66, y1 + 66
             nine('slot', x1, y1, x2, y2)
             sid = progress.skill_slots[i]
@@ -290,7 +290,7 @@ class HUD:
             draw_text(key, x1 + 12, y2 - 12, 16, KEY_COLOR, 'center')      # 칸 왼쪽 위에 키 (테두리 연보라 + 그림자)
         # X: 대시 (resource/ui/icons/skill_dash.png, tools/dash_icon.py), 재사용 대기
         p = self.player
-        x1, y1 = 24 + 2 * 78, 70
+        x1, y1 = 24 + 2 * 78, 22
         x2, y2 = x1 + 66, y1 + 66
         nine('slot', x1, y1, x2, y2)
         draw_icon('ui/icons/skill_dash', (x1 + x2) / 2, (y1 + y2) / 2)

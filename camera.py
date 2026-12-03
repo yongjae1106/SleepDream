@@ -20,8 +20,8 @@ _shake_total = 0.0
 FOLLOW_SPEED = 8.0  # 클수록 빨리 따라감
 LOOK_AHEAD = 120    # 바라보는 방향으로 조금 더 보여줌
 FOLLOW_SPEED_Y = 5.0
-FEET_ON_SCREEN = 150   # 주인공 발이 화면 아래에서 이만큼 위에 오게
-BELOW_FLOOR = 120      # 맨 아래 바닥 밑 땅도 이만큼 보이게 (카메라가 0 아래로 내려간다)
+FEET_ON_SCREEN = 210   # 주인공 발이 화면 아래에서 이만큼 위에 오게 (발 아래가 조금 더 보이게)
+BELOW_FLOOR = 180      # 맨 아래 바닥 밑 땅도 이만큼 보이게 (카메라가 0 아래로 내려간다)
 
 
 def reset(width=config.SCREEN_W, height=config.SCREEN_H):
