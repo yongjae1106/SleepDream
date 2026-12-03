@@ -234,6 +234,10 @@ class Player:
         self.shield = 0.0                   # 꿈 방울 남은 시간
         self.on_skill = lambda slot: None   # dream_mode 가 연결 (A·S 키)
         self.on_shield_pop = lambda: None
+        self.on_hurt = lambda: None         # 맞았을 때 (dream_mode: 가시 인형)
+        self.on_revive = lambda: None
+        self.revives = 0                    # 쓰러지면 다시 일어나는 횟수 (장신구)
+        self.air_left = 0                   # 공중 점프 남은 횟수 (장신구 구름 신발)
         self.reported = False
         self._sheet = None
 
@@ -326,6 +330,13 @@ class Player:
         self.knock_dir = 1 if self.x >= src_x else -1
         self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE + progress.stat('invuln_add')
         camera.shake(*config.SHAKE_PLAYER_HURT)
+        self.on_hurt()                              # 장신구 (가시 인형)
+        if self.hp == 0 and self.revives > 0:       # 장신구 (양털 베개솜): 한 번 다시 일어난다
+            import trinkets
+            self.revives -= 1
+            self.hp = min(self.max_hp, trinkets.REVIVE_HP)
+            self.invincible = 2.0
+            self.on_revive()
         self.sm.handle_event(('HP_ZERO', 0) if self.hp == 0 else ('HIT', 0))
 
     def attack_bb(self):
@@ -403,9 +414,17 @@ class Player:
             self.cancel_attack_recovery()               # 후딜 중 점프도 바로 나간다
         if self.jump_buffer <= 0 or self.sm.cur not in (Idle, Run):
             return
+        air = False
         if not (self.on_ground or self.coyote > 0):
-            return
+            if self.air_left <= 0:
+                return
+            air = True                              # 공중 점프 (장신구)
         self.jump_buffer = 0.0
+        if air:
+            self.air_left -= 1
+            self.vy = config.JUMP_SPEED * 0.9
+            self.bounced = False
+            return
         hw = config.PLAYER_W / 2
         if self.down_held and self.on_ground and self.terrain and                 self.terrain.on_platform(self.x - hw, self.x + hw, self.y):
             self.drop_timer = config.DROP_THROUGH_TIME      # ↓+점프: 발판 아래로
@@ -457,6 +476,7 @@ class Player:
             self.bounced = False
             self.on_ground = True
             self.coyote = config.COYOTE_TIME
+            self.air_left = int(progress.stat('air_jumps'))
         else:
             self.y = new_y
             self.on_ground = False

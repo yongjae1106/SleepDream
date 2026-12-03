@@ -12,6 +12,8 @@ equipped = dict(items.DEFAULT_EQUIP)   # 기본 장비 (테스트로 악몽 베�
 # 스킬: 해금한 스킬 id, A·S 칸에 장착한 스킬 (None = 비어 있음)
 skills_unlocked = set()
 skill_slots = [None] * items.SKILL_SLOTS
+# 장신구: 이번 꿈에서 주운 장신구 id (같은 것도 여러 번, 효과가 쌓인다). 꿈에 들어갈 때 비운다 (trinkets.py)
+trinkets = []
 
 
 # ---------- 장비 능력치 ----------
@@ -19,8 +21,9 @@ def stat(key):
     """장착한 장비들의 능력치 합. 더하는 값(atk, hp, invuln_add)은 합, 배율(*_mul)은 곱"""
     mul = key.endswith('_mul')
     total = 1.0 if mul else 0
-    for item_id in equipped.values():
-        v = items.ITEMS[item_id]['stats'].get(key)
+    from trinkets import TRINKETS
+    for st in [items.ITEMS[i]['stats'] for i in equipped.values()] + [TRINKETS[t]['stats'] for t in trinkets]:
+        v = st.get(key)
         if v is not None:
             total = total * v if mul else total + v
     return total

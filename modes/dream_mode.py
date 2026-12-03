@@ -20,6 +20,8 @@ from objects.player import AttackBox, Player
 from objects.room import ROOMS, Room
 from objects.shadow import Shadow
 from objects.floor import Floor
+from objects.chest import Chest
+import trinkets
 from objects.shard import Shard
 from objects.sheep import Sheep
 from objects.ui import HUD
@@ -74,6 +76,10 @@ def init():
     player.on_dead = lambda: request_end('dead')
     player.on_skill = cast_skill
     player.on_shield_pop = shield_pop
+    player.on_hurt = thorns
+    player.on_revive = lambda: (hud.show('양털 베개솜 덕분에 다시 일어났다!', 1.6),
+                                game_world.add_object(Ring(player.x, player.y + 60, (255, 250, 220), 90, 0.5), game_world.EFFECT))
+    progress.trinkets.clear()                      # 장신구는 한 판에서만
     attack_box = AttackBox(player, on_attack_hit)
     hud = HUD(player, nightmare)
 
@@ -87,6 +93,7 @@ def init():
     game_world.add_collision_pair('attack:enemy', attack_box, None)
     game_world.add_collision_pair('player:shard', player, None)
     game_world.add_collision_pair('player:item', player, None)
+    game_world.add_collision_pair('player:chest', player, None)
 
     floor_no = 1
     new_floor()
@@ -132,6 +139,8 @@ def enter_node(target, came=None):
     player.invincible = max(player.invincible, 0.8)       # 들어오자마자 맞지 않게
     if node.cleared:
         room.exit_open = True
+    if node.chest and not node.chest['opened']:          # 열지 않고 나간 상자는 그대로
+        add_chest(node.chest)
 
 
 def travel(door):
@@ -253,8 +262,66 @@ def render():
 
 # ---------- 방 ----------
 def on_room_cleared():
-    """방을 처음 깼을 때 (보상 상자는 여기서)"""
-    pass
+    """방을 처음 깼을 때: 보상 상자 (주인공 가까운 바닥), 장신구 효과 (따뜻한 우유)"""
+    heal = int(progress.stat('heal_on_clear'))
+    if heal and player.hp < player.max_hp:
+        player.hp = min(player.max_hp, player.hp + heal)
+        game_world.add_object(FloatText(player.x, player.y + 150, f'+{heal} ♥', (255, 160, 170), 20, 0.9), game_world.EFFECT)
+    if node is None or node.kind != 'normal':
+        return
+    # 주인공 옆, 같은 높이 근처의 바닥 (양쪽 160·100px 을 차례로 본다)
+    t = room.terrain
+    x, y = player.x + 160, player.y
+    for dx in (160, -160, 100, -100, 60, -60):
+        cx = max(120, min(room.width - 120, player.x + dx))
+        top = t.snap(cx - 30, cx + 30, player.y, up=40, down=120)
+        if top is not None:
+            x, y = cx, top
+            break
+    node.chest = {'x': x, 'y': y, 'opened': False}
+    add_chest(node.chest)
+
+
+def add_chest(info):
+    c = Chest(info['x'], info['y'], lambda chest: open_chest(info), info['opened'])
+    game_world.add_object(c, game_world.OBJECT)
+    game_world.add_collision_pair('player:chest', None, c)
+
+
+def open_chest(info):
+    """상자를 열면 장신구 하나: 바로 효과가 붙는다. 반환: 떠오를 아이콘 이름"""
+    info['opened'] = True
+    tid = trinkets.roll(random)
+    gain(tid)
+    t = trinkets.TRINKETS[tid]
+    hud.show(f'{t["name"]}  ·  {t["desc"]}', 2.2)
+    game_world.add_object(FloatText(info['x'], info['y'] + 140, t['name'], items.RARITY_COLORS[t['rarity']], 22, 1.4),
+                          game_world.EFFECT)
+    return trinkets.icon(tid)
+
+
+def gain(tid):
+    """장신구를 얻어 능력치를 바로 반영 (최대 체력이 늘면 그만큼 회복, 공격력, 다시 일어나기)"""
+    before = progress.max_hp()
+    progress.trinkets.append(tid)
+    player.atk = progress.attack()
+    grow = progress.max_hp() - before
+    if grow > 0:
+        player.max_hp += grow
+        player.hp = min(player.max_hp, player.hp + grow)
+    player.revives += trinkets.TRINKETS[tid]['stats'].get('revive', 0)
+    player.air_left = int(progress.stat('air_jumps')) if player.on_ground else player.air_left
+
+
+def thorns():
+    """가시 인형: 맞으면 주변 적에게 공격력 x2 (개수만큼)"""
+    n = progress.stat('thorns')
+    if not n:
+        return
+    game_world.add_object(Ring(player.x, player.y + 60, (255, 120, 150), trinkets.THORNS_RANGE, 0.35), game_world.EFFECT)
+    for e in list(enemies):
+        if e.hittable() and abs(e.x - player.x) <= trinkets.THORNS_RANGE and abs(e.y - player.y) < 220:
+            damage(e, round(player.atk * trinkets.THORNS_DMG * n), player.x)
 
 
 def enter_room(index, arena=False, spawn=True):
@@ -398,6 +465,9 @@ def kill_enemy(enemy):
         return
 
     nightmare.add(config.NIGHTMARE_PER_KILL * progress.stat('nightmare_mul'))
+    if player.hp < player.max_hp and random.random() < progress.stat('kill_heal_chance'):     # 장신구 (반딧불 병)
+        player.hp += 1
+        game_world.add_object(FloatText(player.x, player.y + 150, '+1 ♥', (255, 160, 170), 18, 0.8), game_world.EFFECT)
     if random.random() < items.DROP_CHANCE[min(nightmare.stage, 3)]:
         drop_item(roll_item(), enemy.x, enemy.y + enemy.H / 2)
     for _ in range(enemy.SHARDS):

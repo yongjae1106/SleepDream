@@ -227,6 +227,7 @@ class HUD:
         # 조각
         draw_shard_icon(36, H - 70)
         draw_text(f'{int(self.shards)}', 52, H - 70, 22, (220, 240, 255))
+        self.draw_trinkets()
 
         # 악몽 게이지
         gx, gw = W / 2 - 220, 440
@@ -285,6 +286,20 @@ class HUD:
                     fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
+
+    def draw_trinkets(self):
+        """이번 꿈에서 주운 장신구 (조각 아래 줄): 아이콘, 같은 것은 x개수"""
+        import progress
+        import trinkets
+        counts = {}
+        for t in progress.trinkets:
+            counts[t] = counts.get(t, 0) + 1
+        x = 44                                       # 아이콘은 줄이지 않는다 (도트 굵기 그대로)
+        for t, n in counts.items():
+            draw_icon(trinkets.icon(t), x, config.SCREEN_H - 122)
+            if n > 1:
+                draw_text(f'x{n}', x + 18, config.SCREEN_H - 142, 16, (255, 255, 255))
+            x += 58
 
     def draw_floor_map(self):
         """층 지도 (방 지도 왼쪽): 가 본 방(밝게)·보이는 방(테두리)·지금 방(하늘색)·보스 방(빨강)·문으로 이어진 길"""
@@ -366,13 +381,16 @@ def icon_image(name):
     return _icons[name]
 
 
-def draw_icon(name, x, y, opacity=1.0):
-    """화면 좌표 (x, y) 를 가운데로 아이콘(56px)을 그린다. 아이콘 그림이 아직 없으면 건너뛴다"""
+def draw_icon(name, x, y, opacity=1.0, scale=1.0):
+    """화면 좌표 (x, y) 를 가운데로 아이콘(56px)을 그린다. 아이콘 그림이 아직 없으면 건너뛴다. scale 0.5 = 작은 아이콘"""
     if not os.path.exists(os.path.join(config.RESOURCE_DIR, name + '.png')):
         return
     img = icon_image(name)
     if opacity < 1.0:
         img.opacify(opacity)
-    img.draw(int(x) // 2 * 2, int(y) // 2 * 2)
+    if scale == 1.0:
+        img.draw(int(x) // 2 * 2, int(y) // 2 * 2)
+    else:
+        img.draw(int(x) // 2 * 2, int(y) // 2 * 2, int(img.w * scale), int(img.h * scale))
     if opacity < 1.0:
         img.opacify(1.0)
