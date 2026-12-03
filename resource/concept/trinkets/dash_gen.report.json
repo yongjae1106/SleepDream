@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 32x32 pixels, every pixel one 16x16 green checker square.\nImage 2 shows the art style to match: small game skill icons, chunky pixel art, clear dark outline, few colors,\ndreamy lilac / cream / pale blue palette.\n\nDraw ONE skill icon centred on the grid, about 26-28 pixels across: a DASH icon — a fast sleepy pillow (or a white\npuffy pillow) shooting to the right with three lilac speed lines streaming behind it and a few tiny sparkles.\nClear silhouette that reads at small size, facing right.\n\nRules: pixel art on EXACTLY this grid, every pixel one solid 16x16 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. Clear dark outline. Keep the green checkerboard in every empty pixel.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\trinkets\\dash_gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\trinkets\\dash_gen.png.raw.png",
+  "raw_bytes": 1250384,
+  "elapsed_seconds": 43.306,
+  "model": null,
+  "session_id": "01a23ab0-5279-7610-9514-fba048d5948d",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\trinkets\\dash_ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\trinkets\\style.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

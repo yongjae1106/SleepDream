@@ -2,7 +2,7 @@
 import random
 
 from pico2d import clear_canvas, get_events, update_canvas
-from sdl2 import SDL_KEYDOWN, SDL_KEYUP, SDL_QUIT, SDLK_ESCAPE, SDLK_TAB, SDLK_UP
+from sdl2 import SDL_KEYDOWN, SDL_KEYUP, SDL_MOUSEMOTION, SDL_QUIT, SDLK_ESCAPE, SDLK_TAB, SDLK_UP
 
 import camera
 import config
@@ -194,6 +194,9 @@ def handle_events():
             from modes import pause_mode
             game_framework.push_mode(pause_mode)
             return
+        if event.type == SDL_MOUSEMOTION:                     # 장비 창 설명 상자용 (화면 아래가 0)
+            hud.mouse = (event.x, config.SCREEN_H - 1 - event.y)
+            continue
         if event.type in (SDL_KEYDOWN, SDL_KEYUP) and event.key == SDLK_TAB:
             hud.show_bag = event.type == SDL_KEYDOWN          # 누르고 있는 동안 장비·장신구 창
             continue

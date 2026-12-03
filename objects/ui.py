@@ -209,6 +209,7 @@ class HUD:
         self.floor = None                 # 층 지도 (objects/floor.py), 지금 방
         self.node = None
         self.show_bag = False             # TAB 을 누르고 있는 동안: 장비·장신구 창
+        self.mouse = (-1, -1)             # 마우스 화면 좌표 (아래가 0) — 장비 창에서 아이콘 위에 올리면 설명
 
     def show(self, text, duration=1.5):
         self.message = text
@@ -288,12 +289,12 @@ class HUD:
                     fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
             draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
-        # X: 대시 (아이콘 대신 글자), 재사용 대기
+        # X: 대시 (resource/ui/icons/skill_dash.png, tools/dash_icon.py), 재사용 대기
         p = self.player
         x1, y1 = 24 + 2 * 78, 70
         x2, y2 = x1 + 66, y1 + 66
         nine('slot', x1, y1, x2, y2)
-        draw_text('대시', (x1 + x2) / 2, (y1 + y2) / 2, 18, (225, 220, 250), 'center')
+        draw_icon('ui/icons/skill_dash', (x1 + x2) / 2, (y1 + y2) / 2)
         if p.dash_cd > 0:
             full = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
             fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, p.dash_cd / full), (10, 8, 20), 170)
@@ -301,50 +302,72 @@ class HUD:
         draw_text('X', x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')
 
     def draw_bag(self):
-        """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 (현실 교환소에서 바꾼다) + 이번 꿈의 장신구 (아이콘·이름·효과·개수).
-        반투명 작은 창 (뒤 게임 화면이 비쳐 보이게)"""
+        """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 + 이번 꿈의 장신구를 아이콘 칸으로만.
+        마우스를 아이콘 위에 올리면 이름·효과 설명 상자. 반투명 작은 창"""
         import items
         import progress
         import trinkets
         W, H = config.SCREEN_W, config.SCREEN_H
-        PW, PH = 1000, 420
-        x1, y1 = (W - PW) // 2, (H - PH) // 2 + 10
-        x2, y2 = x1 + PW, y1 + PH
-        fill_rect(0, 0, W, H, (8, 6, 20), 70)
-        nine('panel', x1, y1, x2, y2, 0.8)
-        draw_text('장비', x1 + 30, y2 - 34, 22, (255, 240, 200))
-
-        # 왼쪽: 장비 (세트·베개) + 지금 능력치
-        lx, y = x1 + 30, y2 - 96
-        for slot in items.SLOTS:
-            iid = progress.equipped[slot]
-            it = items.ITEMS[iid]
-            draw_icon(items.icon(iid), lx + 28, y)
-            draw_text(f'{items.SLOT_NAMES[slot]} · {it["name"]}', lx + 64, y + 11, 18, items.RARITY_COLORS[it['rarity']])
-            draw_text(it['desc'], lx + 64, y - 12, 14, (225, 220, 240))
-            y -= 74
-        draw_text(f'공격력 {self.player.atk}   최대 체력 {self.player.max_hp}', lx, y + 8, 16, (240, 235, 255))
-        draw_text('잠옷·베개는 현실 교환소에서', lx, y - 18, 14, (180, 175, 205))
-
-        # 오른쪽: 장신구 (두 줄씩)
-        rx = x1 + 384
-        fill_rect(rx - 20, y1 + 24, rx - 18, y2 - 24, (150, 135, 190), 160)
+        S, G = 64, 10                                    # 칸 크기, 칸 사이
+        COLS = 7
         counts = {}
         for t in progress.trinkets:
             counts[t] = counts.get(t, 0) + 1
-        draw_text(f'장신구 {len(progress.trinkets)}', rx, y2 - 34, 18, (255, 240, 200))
+        rows = max(1, (len(counts) + COLS - 1) // COLS)
+        PW = 40 + COLS * (S + G) - G
+        PH = 60 + S + 54 + rows * (S + G) - G + 30
+        x1, y1 = (W - PW) // 2, (H - PH) // 2 + 20
+        x2, y2 = x1 + PW, y1 + PH
+        fill_rect(0, 0, W, H, (8, 6, 20), 60)
+        nine('panel', x1, y1, x2, y2, 0.8)
+        hits = []                                        # (x1, y1, x2, y2, 제목, 색, 설명)
+
+        def slot(x, y, icon_name, title, color, desc, n=1):
+            nine('slot', x, y, x + S, y + S, 0.9)
+            draw_icon(icon_name, x + S / 2, y + S / 2)
+            if n > 1:
+                draw_text(f'x{n}', x + S - 6, y + 10, 14, (255, 255, 255), 'right')
+            hits.append((x, y, x + S, y + S, title, color, desc))
+
+        # 장비: 세트·베개 두 칸 + 능력치
+        draw_text('장비', x1 + 20, y2 - 26, 18, (255, 240, 200))
+        ey = y2 - 50 - S
+        for k, sl in enumerate(items.SLOTS):
+            iid = progress.equipped[sl]
+            it = items.ITEMS[iid]
+            slot(x1 + 20 + k * (S + G), ey, items.icon(iid), f'{items.SLOT_NAMES[sl]} · {it["name"]}',
+                 items.RARITY_COLORS[it['rarity']], it['desc'])
+        draw_text(f'공격력 {self.player.atk}   최대 체력 {self.player.max_hp}', x1 + 20 + 2 * (S + G) + 10, ey + S / 2,
+                  16, (240, 235, 255))
+
+        # 장신구
+        ty = ey - 34
+        draw_text(f'장신구 {len(progress.trinkets)}', x1 + 20, ty, 18, (255, 240, 200))
         if not counts:
-            draw_text('아직 없다 — 방을 깨면 나오는 상자에서', rx, y2 - 80, 14, (190, 185, 215))
-            return
-        cw, rh = 306, 58
+            draw_text('아직 없다 — 방을 깨면 나오는 상자에서', x1 + 120, ty, 14, (190, 185, 215))
         for i, (t, n) in enumerate(counts.items()):
-            tx, ty = rx + (i % 2) * cw, y2 - 86 - (i // 2) * rh
-            if ty < y1 + 30:
-                break
             info = trinkets.TRINKETS[t]
-            draw_icon(trinkets.icon(t), tx + 26, ty)
-            draw_text(info['name'] + (f' x{n}' if n > 1 else ''), tx + 60, ty + 11, 16, items.RARITY_COLORS[info['rarity']])
-            draw_text(info['desc'], tx + 60, ty - 11, 14, (225, 220, 240))
+            x = x1 + 20 + (i % COLS) * (S + G)
+            y = ty - 22 - S - (i // COLS) * (S + G)
+            slot(x, y, trinkets.icon(t), info['name'], items.RARITY_COLORS[info['rarity']], info['desc'], n)
+
+        # 마우스를 올린 칸: 테두리 + 설명 상자
+        mx, my = self.mouse
+        for hx1, hy1, hx2, hy2, title, color, desc in hits:
+            if hx1 <= mx < hx2 and hy1 <= my < hy2:
+                line_rect(hx1 - 2, hy1 - 2, hx2 + 2, hy2 + 2, (255, 240, 180))
+                self.tooltip(mx, my, title, color, desc)
+                break
+
+    def tooltip(self, mx, my, title, color, desc):
+        W = config.SCREEN_W
+        tw = max(len(title) * 17, len(desc) * 13) + 30
+        th = 64
+        tx = min(W - tw - 8, mx + 18)
+        ty = my - th - 12 if my - th - 12 > 8 else my + 18
+        nine('info', tx, ty, tx + tw, ty + th, 0.95)
+        draw_text(title, tx + 14, ty + th - 20, 18, color)
+        draw_text(desc, tx + 14, ty + 20, 14, (235, 230, 250))
 
     def draw_floor_map(self):
         """층 지도 (방 지도 왼쪽): 가 본 방(밝게)·보이는 방(테두리)·지금 방(하늘색)·보스 방(빨강)·문으로 이어진 길"""

@@ -1,0 +1,10 @@
+Image 1 is an empty pixel grid: 32x32 pixels, every pixel one 16x16 green checker square.
+Image 2 shows the art style to match: small game skill icons, chunky pixel art, clear dark outline, few colors,
+dreamy lilac / cream / pale blue palette.
+
+Draw ONE skill icon centred on the grid, about 26-28 pixels across: a DASH icon — a fast sleepy pillow (or a white
+puffy pillow) shooting to the right with three lilac speed lines streaming behind it and a few tiny sparkles.
+Clear silhouette that reads at small size, facing right.
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 16x16 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Clear dark outline. Keep the green checkerboard in every empty pixel.
