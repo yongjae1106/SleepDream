@@ -85,7 +85,7 @@ class Attack:
         a = p.attack_spec()
         if not p.slash_spawned and p.timer >= a['fx_delay']:          # 베개가 앞으로 나오는 순간
             p.slash_spawned = True
-            game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=p,
+            game_world.add_object(FxSprite(a['fx'], p.x, p.y, p.face_dir, follow=None if a['fixed'] else p,
                                            ox=config.SLASH_FX_OFFSET, scale=config.SLASH_FX_SCALE), game_world.EFFECT)
         if p.timer >= a['duration'] or (p.in_attack_recovery() and p.dir != 0):
             # 끝났거나, 후딜 중 이동 입력이 있으면 캔슬 (Idle 이 다음 프레임에 Run 으로 넘김)
@@ -554,7 +554,7 @@ class Player:
         """콤보 step 단계 공격 값: config.COMBO + 베개별 덮어쓰기(config.PILLOW_COMBO) + 기본값"""
         step = self.combo_step if step is None else step
         a = {'fx_delay': config.SLASH_FX_DELAY, 'active': config.ATTACK_ACTIVE, 'anim': config.ATTACK_DURATION,
-             'duration': config.ATTACK_DURATION, 'reach': config.ATTACK_RANGE, 'behind': 0, 'lock': False}
+             'duration': config.ATTACK_DURATION, 'reach': config.ATTACK_RANGE, 'behind': 0, 'lock': False, 'fixed': False}
         a.update(config.COMBO[step])
         over = config.PILLOW_COMBO.get(self.pillow())
         if over:
