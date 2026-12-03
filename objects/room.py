@@ -636,8 +636,13 @@ class RealityRoom:
         pass
 
     def draw(self):
-        bg_image('reality_house').draw_to_origin(0, 0)
-        self.ambient.draw()                       # 반짝이는 별·반딧불·일렁이는 불빛·별똥별 (objects/reality_ambient.py)
+        # 층으로 나눈 배경 (tools/reality_layers.py): 하늘 -> 별 -> 흘러가는 구름 -> 빛줄기 -> 집·마을·땅 -> 반딧불·불빛
+        bg_image('reality_sky').draw_to_origin(0, 0)
+        self.ambient.draw_sky()
+        self.ambient.draw_clouds()
+        self.ambient.draw_beam()
+        bg_image('reality_fg').draw_to_origin(0, 0)
+        self.ambient.draw_front()
 
         # 상호작용 안내
         if self.near_bed:

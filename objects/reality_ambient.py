@@ -1,4 +1,5 @@
-# 현실 집 배경을 살아 있게 (2026-12-03): 그림 한 장(reality_house.png) 위에 겹쳐 그리는 움직임
+# 현실 집 배경을 살아 있게 (2026-12-03): 층으로 나눈 배경(tools/reality_layers.py) 사이사이에 그리는 움직임
+#   하늘 -> 별·별똥별 -> 흘러가는 구름 -> 등대 빛줄기 -> 집·마을·땅 -> 반딧불·불빛
 #   반짝이는 별 (pixelfx nature/twinkle-star), 반딧불 (pixelfx critters/firefly) -> resource/effects/reality
 #   등대·등불·창의 일렁이는 불빛 (반투명 빛 덩어리), 가끔 지나가는 별똥별
 #   자리는 그림에서 잰 값 (그림 좌표: 왼쪽 위 0 -> 게임 좌표로 바꿔 씀)
@@ -13,6 +14,7 @@ from objects.ui import fill_ellipse, fill_rect
 
 H = config.SCREEN_H
 K = 2                                   # pixelfx 1px -> 게임 2px
+CLOUD_SPEED = 9                         # 구름 흐르는 속도 (px/s)
 
 # 하늘의 어두운 곳 (그림에서 고른 자리, 그림 좌표)
 STARS = [(62, 26), (74, 150), (190, 186), (194, 10), (382, 62), (534, 18), (698, 18), (818, 42), (946, 38),
@@ -46,13 +48,36 @@ class RealityAmbient:
     def update(self):
         pass
 
-    def draw(self):
+    def draw_sky(self):
+        """하늘 층 위·구름 아래: 반짝이는 별, 별똥별"""
         t = get_time()
         tw = load_fx('effects/reality/twinkle')
         for (x, y), ph, sp in zip(STARS, self.star_phase, self.star_speed):
             i = int((t * sp + ph) * tw.fps) % len(tw.frames)
             gx, gy = g(x, y)
             draw_frame(tw, i, gx, gy, k=K)
+        self.draw_shooting_star(t)
+
+    def draw_clouds(self):
+        """구름 층을 천천히 왼쪽으로 흘린다 (화면 폭으로 되감아 이어 붙임)"""
+        from objects.room import bg_image
+        img = bg_image('reality_clouds')
+        x = -int(get_time() * CLOUD_SPEED) % img.w // 2 * 2
+        img.draw_to_origin(x - img.w, 0)
+        img.draw_to_origin(x, 0)
+
+    def draw_beam(self):
+        """등대 빛줄기: 천천히 밝아졌다 어두워짐"""
+        from objects.room import bg_image
+        img = bg_image('reality_beam')
+        t = get_time()
+        img.opacify(0.55 + 0.45 * (0.5 + 0.5 * math.sin(t * 1.6)))
+        img.draw_to_origin(0, 0)
+        img.opacify(1.0)
+
+    def draw_front(self):
+        """집 위: 반딧불, 일렁이는 불빛"""
+        t = get_time()
         ff = load_fx('effects/reality/firefly')
         for (cx, cy, rx, ry), ph, sp, ph2 in self.flies:
             # 넓은 고리를 천천히 돌면서 (그 위에서 시트 자체가 작게 맴돌고 빛난다)
@@ -69,7 +94,6 @@ class RealityAmbient:
             for k in range(5):                                  # 다섯 겹: 가운데로 갈수록 밝게 (계단진 부드러운 빛)
                 rr = int(R * (1 - k * 0.18)) // 2 * 2
                 fill_ellipse(gx, gy, rr, rr, col, int(a * fl * 0.3))
-        self.draw_shooting_star(t)
 
     def draw_shooting_star(self, t):
         """6~12초마다 하늘 위쪽을 비스듬히 지나가는 별똥별 (0.7초)"""
