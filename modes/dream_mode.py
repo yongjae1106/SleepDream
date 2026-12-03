@@ -27,6 +27,7 @@ import trinkets
 import stats_tree
 from objects.shard import Shard
 from objects.sheep import Sheep
+from objects.jelly import Jelly
 from objects.ui import HUD
 
 player = None
@@ -420,15 +421,25 @@ def spawn_enemies():
                     y = surface[2]
             else:
                 surface = (x - 60, x + 60, y)
+            if cls is Sheep and jelly_here():         # 2층부터: 양 자리 몇 곳은 별 해파리 (그 위 공중)
+                cls, y = Jelly, y + config.JELLY['hover'] * 0.7
             e = cls(x, surface, room.terrain, nightmare, player)
-            e.y = y                                   # 그림자는 표시한 높이(공중)에 그대로
+            e.y = y                                   # 그림자·해파리는 표시한 높이(공중)에 그대로
             add_enemy(e)
         return
     count = random.randint(*config.ROOM_ENEMY_COUNT)
     for _ in range(count):
-        kind = Sheep
+        kind = Jelly if jelly_here() else Sheep
         for x, surface in room.pick_spawns(1, kind.W):
-            add_enemy(kind(x, surface, room.terrain, nightmare, player))
+            e = kind(x, surface, room.terrain, nightmare, player)
+            if kind is Jelly:
+                e.y += config.JELLY['hover'] * 0.7
+            add_enemy(e)
+
+
+def jelly_here():
+    """이 자리를 별 해파리로 할까 (JELLY_FROM_FLOOR 층부터, JELLY_SHARE 확률)"""
+    return floor_no >= config.JELLY_FROM_FLOOR and random.random() < config.JELLY_SHARE
 
 
 def spawn_shadows(announce=True):
@@ -468,6 +479,8 @@ def spawn_shadows(announce=True):
 def add_enemy(e):
     if floor_no > 1:                                   # 층이 오를수록 체력이 많다
         e.MAX_HP = e.hp = round(e.MAX_HP * floor_scale() * (config.FLOOR_BOSS_EXTRA if e is boss else 1))
+    if isinstance(e, Jelly):
+        e.floor_no = floor_no
     enemies.append(e)
     game_world.add_object(e, game_world.OBJECT)
     game_world.add_collision_pair('player:enemy', None, e)

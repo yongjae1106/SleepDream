@@ -1,0 +1,20 @@
+Image 1 is an empty pixel grid: 256x256 pixels, every pixel one 5x5 green checker square,
+divided by thin dark green lines into a 4x4 table of cells, each cell 64x64 pixels.
+Image 2 and image 3 show the game's art style to match: chunky cute pixel art, colored (not black) outlines, soft lo-fi
+night palette, few colors, 2-3 step shading.
+
+Draw a monster sprite sheet, side view facing RIGHT, the SAME character in every frame, same size and same place in each cell:
+a "star jellyfish" dream monster: a round translucent bell (soft periwinkle blue to lilac, lighter rim, a few tiny pale
+star speckles inside), two sleepy-but-mischievous eyes on the bell, a small glowing yellow star at the top of the bell,
+and 5-6 short wavy ribbon tentacles hanging below with tiny star tips. About 44 pixels wide and 52 pixels tall,
+the bell's centre about 22 pixels from the top of the cell, tentacles never touching the cell lines.
+
+Row 1, columns 1-4: floating idle loop: the bell gently squashes and stretches, tentacles wave (4 frames).
+Row 2, columns 1-4: shooting: frame 1 bell squeezes down and the top star glows brighter, frame 2 star glows big,
+  frame 3 bell puffs open wide (the moment it shoots), frame 4 settling back. Do NOT draw the bullets.
+Row 3, columns 1-2: hurt: bell squashed and tilted back, eyes squeezed shut (2 frames).
+Row 3 columns 3-4 and all of row 4 stay EMPTY (only the checkerboard).
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 5x5 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.
+No green in the character.

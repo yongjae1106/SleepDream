@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 256x256 pixels, every pixel one 5x5 green checker square,\ndivided by thin dark green lines into a 4x4 table of cells, each cell 64x64 pixels.\nImage 2 and image 3 show the game's art style to match: chunky cute pixel art, colored (not black) outlines, soft lo-fi\nnight palette, few colors, 2-3 step shading.\n\nDraw a monster sprite sheet, side view facing RIGHT, the SAME character in every frame, same size and same place in each cell:\na \"star jellyfish\" dream monster: a round translucent bell (soft periwinkle blue to lilac, lighter rim, a few tiny pale\nstar speckles inside), two sleepy-but-mischievous eyes on the bell, a small glowing yellow star at the top of the bell,\nand 5-6 short wavy ribbon tentacles hanging below with tiny star tips. About 44 pixels wide and 52 pixels tall,\nthe bell's centre about 22 pixels from the top of the cell, tentacles never touching the cell lines.\n\nRow 1, columns 1-4: floating idle loop: the bell gently squashes and stretches, tentacles wave (4 frames).\nRow 2, columns 1-4: shooting: frame 1 bell squeezes down and the top star glows brighter, frame 2 star glows big,\n  frame 3 bell puffs open wide (the moment it shoots), frame 4 settling back. Do NOT draw the bullets.\nRow 3, columns 1-2: hurt: bell squashed and tilted back, eyes squeezed shut (2 frames).\nRow 3 columns 3-4 and all of row 4 stay EMPTY (only the checkerboard).\n\nRules: pixel art on EXACTLY this grid, every pixel one solid 5x5 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.\nNo green in the character.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\jelly\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\jelly\\gen.png.raw.png",
+  "raw_bytes": 2549539,
+  "elapsed_seconds": 51.057,
+  "model": null,
+  "session_id": "01a23c6f-a13e-72c3-8761-ae5f4cae008d",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\jelly\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\player\\player_c.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\enemies\\shadow.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

@@ -135,6 +135,17 @@ SHADOW = {
     'hide_min': 0.8, 'chase_time': 5.0, 'vanish_time': 1.2,
 }
 
+# ---------- 적: 별 해파리 (2층부터, objects/jelly.py) ----------
+JELLY = {
+    'hp': 36, 'shards': 4, 'w': 70, 'h': 86,          # 스프라이트 약 88x104 (128px 칸)
+    'speed': 90, 'hover': 190, 'keep_x': 220,         # 주인공 머리 위 한쪽 (옆 keep_x, 위 hover) 으로 다가감
+    'detect': 750, 'shoot_cd': 2.8, 'windup': 0.45, 'recover': 0.4,
+    'ring': 8, 'spread': 0.28, 'extra_per_floor': 2,  # 원형 탄 수 (층마다 +2), 세 갈래 사이 각
+    'bullet_speed': 200, 'bullet_life': 4.0, 'bullet_r': 6,
+}
+JELLY_FROM_FLOOR = 2                # 이 층부터 나온다
+JELLY_SHARE = 0.35                  # 양 자리 중 이만큼이 별 해파리로
+
 # ---------- 보스: 누르미 ----------
 NURUMI = {
     'hp': 400, 'reward': 30, 'w': 250, 'h': 165,     # 스프라이트 약 275x180 (420x300 칸)
