@@ -3,7 +3,7 @@ import config
 import items
 import stats_tree
 
-shards = 999            # 테스트용 시작 조각 (원래 0)
+shards = 999999         # 테스트용 시작 조각 (원래 0)
 last_result = None
 
 # 장비: 가진 장비 id, 슬롯별 장착 id
