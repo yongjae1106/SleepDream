@@ -46,6 +46,9 @@ def draw_text(text, x, y, size=20, color=(255, 255, 255), align='left', shadow=T
     font.draw(x, y, text, color)
 
 
+KEY_COLOR = (186, 148, 202)     # 스킬·대시 칸의 키 글자: UI 테두리 연보라 (tools/ui_kit_simple.py LILAC)
+
+
 # ---------- 도형: 모두 camera.offset / offset_y 를 빼서 그린다 ----------
 def line(x1, y1, x2, y2, color, a=255):
     o, oy = camera.offset, camera.offset_y
@@ -288,7 +291,7 @@ class HUD:
                     full = items.SKILLS[sid]['cd'] * progress.stat('skill_cd_mul')
                     fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, cd / full), (10, 8, 20), 170)
                     draw_text(f'{cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
-            draw_text(key, x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')      # 칸 왼쪽 위 배지 위에 키
+            draw_text(key, x1 + 12, y2 - 12, 16, KEY_COLOR, 'center')      # 칸 왼쪽 위에 키 (테두리 연보라 + 그림자)
         # X: 대시 (resource/ui/icons/skill_dash.png, tools/dash_icon.py), 재사용 대기
         p = self.player
         x1, y1 = 24 + 2 * 78, 70
@@ -299,7 +302,7 @@ class HUD:
             full = config.DASH_COOLDOWN * progress.stat('dash_cd_mul')
             fill_rect(x1, y1, x2, y1 + (y2 - y1) * min(1.0, p.dash_cd / full), (10, 8, 20), 170)
             draw_text(f'{p.dash_cd:.1f}', (x1 + x2) / 2, (y1 + y2) / 2, 18, (255, 255, 255), 'center')
-        draw_text('X', x1 + 8, y2 - 8, 14, (30, 20, 50), 'center')
+        draw_text('X', x1 + 12, y2 - 12, 16, KEY_COLOR, 'center')
 
     def draw_bag(self):
         """TAB 을 누르고 있는 동안: 장착한 잠옷 세트·베개 + 이번 꿈의 장신구를 아이콘 칸으로만.
