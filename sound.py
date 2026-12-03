@@ -28,6 +28,13 @@ SFX = {
     'jump': ['jump1.wav'],                           # 뛰어오를 때
     'land': ['jump2.wav'],                           # 착지할 때
     'dash': ['dash.wav'],                            # 대시
+    'hurt': ['hurt.wav'],                            # 주인공이 맞음
+    'hit': ['hit.wav'],                              # 적을 맞힘
+    'shard': ['Shared.wav'],                         # 꿈 조각 줍기, 보상 상자 열기
+    'pickup': ['Pick Up.wav'],                       # 떨어진 장비 줍기
+    'fail': ['fail.wav'],                            # 교환소: 조각 부족·최대 레벨
+    'sheep_attack': ['monster/sheep attack.wav'],    # 양 돌진 준비
+    'sheep_die': ['monster/sheep death2.wav'],       # 양이 쓰러짐
     'step': ['Step 1.wav', 'Step 2.wav'],             # 발소리
     'lance': ['Lasers.wav'],                          # 꿈빛 화살
     'star_fall': ['Skill Starfall attack.wav'],       # 별똥별: 별 하나가 위에서 떨어지기 시작
@@ -39,7 +46,7 @@ SFX = {
     'pause': ['Pause.wav'],
 }
 # 효과음 크기 (0~128)
-VOLUME = {'step': 40, 'star_fall': 70, 'star_land': 80, 'star_hit': 90, 'swing': 90, 'swing3': 90, 'jump': 70, 'land': 70}
+VOLUME = {'step': 40, 'star_fall': 70, 'star_land': 80, 'star_hit': 90, 'swing': 90, 'swing3': 90, 'jump': 70, 'land': 70, 'shard': 60, 'hit': 90, 'sheep_attack': 70}
 MUSIC_VOLUME = 64
 
 _wav = {}

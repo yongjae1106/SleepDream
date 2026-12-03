@@ -338,6 +338,7 @@ class Player:
         self.knock_dir = 1 if self.x >= src_x else -1
         self.invincible = config.HIT_STUN + config.HIT_INVINCIBLE + progress.stat('invuln_add')
         camera.shake(*config.SHAKE_PLAYER_HURT)
+        sound.play('hurt')
         self.on_hurt()                              # 장신구 (가시 인형)
         if self.hp == 0 and self.revives > 0:       # 장신구 (양털 베개솜): 한 번 다시 일어난다
             import trinkets

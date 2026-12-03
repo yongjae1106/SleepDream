@@ -332,6 +332,7 @@ def add_chest(info):
 def open_chest(info):
     """상자를 열면 장신구 하나: 바로 효과가 붙는다. 반환: 떠오를 아이콘 이름"""
     info['opened'] = True
+    sound.play('shard')                                 # 상자 열기 = 조각 줍기와 같은 소리
     tid = trinkets.roll(random)
     gain(tid)
     t = trinkets.TRINKETS[tid]
@@ -473,6 +474,9 @@ def damage(enemy, dmg, src_x, finisher=False, knock=0):
         return
     enemy.sleep = 0.0                                  # 맞으면 깬다
     killed = enemy.take_hit(dmg, src_x)
+    sound.play('hit')
+    if killed and isinstance(enemy, Sheep):
+        sound.play('sheep_die')
     if not killed and knock and enemy is not boss:      # 보스는 밀리지 않는다
         enemy.move(knock if enemy.x >= src_x else -knock)
     if finisher:
@@ -520,6 +524,7 @@ def kill_enemy(enemy):
 def collect_shard(shard):
     global run_shards
     value = nightmare.shard_mult * progress.stat('shard_mul')      # 획득 시점의 단계 배율 x 장비
+    sound.play('shard')
     run_shards += value
     game_world.remove_object(shard)
     game_world.add_object(FloatText(shard.x, shard.y + 20, f'+{value:.3g}', (170, 220, 255), 16, 0.5),
@@ -619,6 +624,7 @@ def drop_item(item_id, x, y):
 
 
 def collect_item(drop):
+    sound.play('pickup')
     run_items.append(drop.item_id)
     game_world.remove_object(drop)
     it = items.ITEMS[drop.item_id]

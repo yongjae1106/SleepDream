@@ -53,6 +53,8 @@ class Sheep(Enemy):
             if not t.is_dead and abs(t.x - self.x) < C['detect'] and self.same_level() and self.timer > 0.5:
                 self.face = 1 if t.x > self.x else -1
                 self.set_state('WINDUP')
+                import sound
+                sound.play('sheep_attack')                  # 돌진 준비 (주인공 근처의 양만 여기 온다)
         elif self.state == 'WINDUP':
             if self.timer >= C['windup'] / self.speed_mult:
                 self.set_state('CHARGE')

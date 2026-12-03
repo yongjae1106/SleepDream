@@ -92,10 +92,12 @@ def act():
         key = UPGRADE_KEYS[cursor]
         name = config.UPGRADES[key]['name']
         if progress.is_maxed(key):
+            sound.play('fail')
             return f'{name}은(는) 이미 최대 레벨입니다'
         if progress.buy(key):
             sound.play('confirm')
             return f'{name} 강화 완료! (Lv.{progress.levels[key]})'
+        sound.play('fail')
         return '꿈 조각이 부족합니다'
     if tab == 1:
         sid = items.SKILL_ORDER[cursor]
@@ -105,6 +107,7 @@ def act():
         if progress.unlock_skill(sid):
             sound.play('confirm')
             return f'{sk["name"]} 해금!'
+        sound.play('fail')
         return '꿈 조각이 부족합니다'
     lst = equip_list()
     if not lst:
