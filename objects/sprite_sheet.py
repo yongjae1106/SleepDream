@@ -154,10 +154,25 @@ OUTFIT_BEHIND = set()                # 아주 큰 베개: 캐릭터(맨몸) 뒤�
 FREE_HAND = {'pillow_nightmare'}                    # 이 장비를 장착하면 대기·달리기에서 빈손 자세(몸 뒤에 매단다)
 
 
+def combo_sheet(name, outfit):
+    """장비가 (set_<세트>, pillow_<베개>) 이면 resource/player/sets/<세트>_<베개>.png (tools/export_combo_sheets.py).
+    player.json 과 같은 칸 배치. 없으면 None"""
+    sets = [i[4:] for i in outfit if i.startswith('set_')]
+    pillows = [i[7:] for i in outfit if i.startswith('pillow_')]
+    if len(sets) != 1 or len(pillows) != 1:
+        return None
+    path = os.path.join(config.RESOURCE_DIR, os.path.dirname(name), 'sets', f'{sets[0]}_{pillows[0]}.png')
+    return path if os.path.exists(path) else None
+
+
 def load_outfit(name, outfit):
     """name: 기본 시트(json 칸 정보), outfit: 장착한 장비 id 들. 같은 조합은 한 번만 만든다."""
     key = (name, outfit)
     if key not in _cache:
+        combo = combo_sheet(name, outfit)
+        if combo is not None:                      # 잠옷 세트 x 베개 조합 시트 (조합마다 통째로 그린 것)
+            _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), [combo])
+            return _cache[key]
         composed = compose_gen_outfit(name, outfit)
         if composed is not None:                   # 새 장비 그림(맨몸 위에 Codex 로 그린 것)이 다 있으면 그걸로
             _cache[key] = LayeredSheet(os.path.join(config.RESOURCE_DIR, name + '.json'), [composed])
