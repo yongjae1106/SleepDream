@@ -1,34 +1,42 @@
-// SleepDream: a small danmaku orb: a round bright bead with a dark rim, a white hot core, a soft halo breathing
-// round it and a tiny four-point twinkle crossing it now and then. Kept small so a ring of them stays readable.
+// SleepDream: a small danmaku energy orb that shimmers in itself: a white-hot heart breathing in and out,
+// a band of light swirling round inside the ball, a lit rim, a dark outline so it reads on any background,
+// and a soft halo pulsing with the heart. No rays, the ball itself glows.
 import { fit, TAU } from "../../core/index.js";
 
 export const meta = {
   name: "Glint orb",
-  desc: "A small enemy bullet: a round glowing bead with a dark rim, white core, breathing halo and a winking four-point twinkle.",
-  tags: ["projectiles", "bullet", "danmaku", "orb", "enemy", "sparkle", "loop"],
-  size: [16, 16],
-  origin: [8, 8],
-  duration: 0.5,
+  desc: "A small enemy energy orb that shimmers in itself: breathing white-hot heart, a light band swirling inside, lit rim, dark outline, pulsing halo.",
+  tags: ["projectiles", "bullet", "danmaku", "orb", "energy", "enemy", "loop"],
+  size: [20, 20],
+  origin: [10, 10],
+  duration: 0.6,
   loop: true,
   fps: 20,
   bg: "dark",
-  options: { palette: ["#4a1a3c", "#d04a7a", "#f4789a", "#ffc2d0", "#fff2f6"], radius: 3.5, seed: 1 },
+  options: { palette: ["#3a1030", "#a8305e", "#e0568a", "#ff9ab8", "#ffd6e2", "#ffffff"], radius: 4.6, seed: 1 },
 };
 
 const D = meta.duration;
 
 export function draw(p, t, o) {
-  const C = fit(o.palette, 5), R = o.radius, ph = (t / D) * TAU;
-  p.glow(0, 0, R + 4 + Math.sin(ph) * 1, C[1], 0.4);
-  p.disc(0, 0, R + 0.9, C[0], 1);          // dark rim
-  p.disc(0, 0, R, C[2], 1);
-  p.disc(-0.6, -0.6, R * 0.62, C[3], 1);
-  p.disc(-0.8, -0.8, R * 0.3, C[4], 1);    // hot core
-  // twinkle: four short rays poking out past the rim, flaring once per loop
-  const w = Math.max(0, Math.sin(ph));
-  const L = Math.round(w * 3);
-  for (let d = 1; d <= L; d++) {
-    const r = Math.ceil(R + 1) + d - 1, c = d === L ? C[3] : C[4];
-    p.dot(r, 0, c, 1); p.dot(-r - 1, 0, c, 1); p.dot(0, r, c, 1); p.dot(0, -r - 1, c, 1);
-  }
+  const C = fit(o.palette, 6), R = o.radius, ph = (t / D) * TAU;
+  const beat = 0.5 + 0.5 * Math.sin(ph);                       // 0..1, one breath per loop
+  p.glow(-0.5, -0.5, R + 4 + beat * 3, C[3], 0.35 + 0.3 * beat);
+  p.shade(-R - 3, -R - 3, 2 * R + 6, 2 * R + 6, (x, y, out) => {
+    const X = x + 0.5, Y = y + 0.5, r = Math.hypot(X, Y);     // centre between pixels: an even, round ball
+    if (r > R + 0.95) return;
+    if (r > R) { out.c = C[0]; out.a = 1; return; }           // dark outline
+    const d = r / R, a = Math.atan2(Y, X);
+    let k;
+    if (d < 0.16 + 0.2 * beat) k = 5;                         // white-hot heart, breathing
+    else if (d < 0.4 + 0.16 * beat) k = 4;
+    else if (d > 0.82) k = 3;                                 // lit rim
+    else k = 2;
+    // one band of light swirling round inside the ball
+    const band = Math.sin(a - ph * 2 + d * 4);
+    if (band > 0.75 && d >= 0.45 && d <= 0.85) k = Math.min(5, k + 1);
+    if (d > 0.82 && X + Y > 1.5) k = 2;                       // lower right of the rim in shade
+    out.c = C[k];
+    out.a = 1;
+  });
 }
