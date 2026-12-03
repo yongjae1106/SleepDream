@@ -10,10 +10,12 @@ from objects.room import BED_X, REALITY_UPPER, STAIR, RealityRoom, reality_light
 
 player = None
 room = None
+cutscene = None        # 잠들기: 눈이 감기는 컷신 뒤에 꿈으로
 
 
 def init():
-    global player, room
+    global player, room, cutscene
+    cutscene = None
     game_world.clear()
     camera.reset()
     player = Player(combat=False)
@@ -27,7 +29,8 @@ def init():
 
 
 def finish():
-    global player, room
+    global player, room, cutscene
+    cutscene = None
     game_world.clear()
     player = room = None
 
@@ -40,19 +43,32 @@ def resume():
     pass
 
 
+def fall_asleep():
+    """침대에서 SPACE: 눈이 감기고 -> 꿈 (층 카드부터는 dream_mode 가)"""
+    global cutscene
+    from objects.cutscene import Cutscene
+
+    def go():
+        from modes import dream_mode
+        game_framework.change_mode(dream_mode)
+    player.reset_input()
+    cutscene = Cutscene(card=None, open_=False, on_done=go)
+
+
 def handle_events():
     for event in get_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
             return
+        if cutscene is not None:
+            continue
         if event.type == SDL_KEYDOWN:
             if event.key == SDLK_ESCAPE:
                 from modes import pause_mode
                 game_framework.push_mode(pause_mode)
                 return
             if event.key == SDLK_SPACE and room.near_bed:
-                from modes import dream_mode
-                game_framework.change_mode(dream_mode)
+                fall_asleep()
                 return
             if event.key == SDLK_z and room.near_shop:
                 from modes import shop_mode
@@ -62,10 +78,15 @@ def handle_events():
 
 
 def update():
+    if cutscene is not None:
+        cutscene.update()
+        return
     game_world.update()
 
 
 def render():
     clear_canvas()
     game_world.render()
+    if cutscene is not None:
+        cutscene.draw()
     update_canvas()

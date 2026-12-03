@@ -21,6 +21,7 @@ from objects.room import ROOMS, Room
 from objects.shadow import Shadow
 from objects.floor import Floor
 from objects.chest import Chest
+from objects.cutscene import Cutscene
 import trinkets
 from objects.shard import Shard
 from objects.sheep import Sheep
@@ -41,6 +42,7 @@ floor = None                   # 지금 층 지도 (objects/floor.py)
 node = None                    # 지금 있는 방 (층 지도의 칸)
 floor_no = 1                   # 몇 층
 theme_order = []               # 층마다 배경 테마 (층을 넘어가야 바뀐다)
+cutscene = None                # 눈 감기·층 카드 컷신 (도는 동안 게임은 멈춤)
 room_shadows = 0               # 이 방에 그림자가 어느 단계까지 나왔나 (단계가 오르는 순간 더 생긴다)
 locked = False          # 가위눌림 (출구 봉쇄, 깨어나기 불가)
 boss_timer = 0.0
@@ -96,9 +98,10 @@ def init():
     game_world.add_collision_pair('player:item', player, None)
     game_world.add_collision_pair('player:chest', player, None)
 
+    global cutscene
     floor_no = 1
     new_floor()
-    hud.show('꿈속으로...  1층', 1.5)
+    cutscene = Cutscene(card=floor_card(), close=False, on_done=end_cutscene)   # 잠든 눈으로 시작 -> 카드 -> 눈을 뜸
 
 
 # ---------- 층 ----------
@@ -156,10 +159,26 @@ def travel(door):
 
 
 def next_floor():
-    global floor_no
-    floor_no += 1
-    new_floor()
-    hud.show(f'{floor_no}층', 1.5)
+    """눈이 감기고 -> 새 층을 만들고 -> 층 카드 -> 눈을 뜬다"""
+    global cutscene
+
+    def swap():
+        global floor_no
+        floor_no += 1
+        new_floor()
+        cutscene.card = floor_card()
+    player.reset_input()
+    cutscene = Cutscene(card=None, on_closed=swap, on_done=end_cutscene)
+
+
+def floor_card(sub=None):
+    return {'title': f'{floor_no}층', 'sub': sub or ROOMS[floor.theme]['name'], 'theme': floor.theme, 'floor': floor_no}
+
+
+def end_cutscene():
+    global cutscene
+    cutscene = None
+    player.reset_input()
 
 
 def floor_scale():
@@ -175,7 +194,8 @@ def next_room(current=None):
 
 
 def finish():
-    global player, attack_box, room, nightmare, hud, boss
+    global player, attack_box, room, nightmare, hud, boss, cutscene
+    cutscene = None
     game_world.clear()
     enemies.clear()
     player = attack_box = room = nightmare = hud = boss = None
@@ -195,6 +215,8 @@ def handle_events():
         if event.type == SDL_QUIT:
             game_framework.quit()
             return
+        if cutscene is not None:                      # 컷신 동안 입력 무시
+            continue
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             from modes import pause_mode
             game_framework.push_mode(pause_mode)
@@ -219,6 +241,9 @@ def update():
     global max_stage, end_timer, rooms_cleared, hitstop
 
     dt = game_framework.frame_time
+    if cutscene is not None:                       # 컷신 동안 게임은 멈춤
+        cutscene.update()
+        return
     camera.update_shake(dt)
     for i in range(len(skill_cd)):
         skill_cd[i] = max(0.0, skill_cd[i] - dt)
@@ -269,6 +294,8 @@ def update():
 def render():
     clear_canvas()
     game_world.render()
+    if cutscene is not None:
+        cutscene.draw()
     update_canvas()
 
 
