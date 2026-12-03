@@ -206,6 +206,9 @@ class Player:
         self.jump_buffer = 0.0
         self.drop_timer = 0.0
         self.down_held = False
+        self.up_held = False
+        self.ladder = None              # 현실 집 사다리 (가운데 x, 아래 y, 위 y). 모드가 연결
+        self.climbing = False
         self.bounced = False            # 튕김 발판으로 뜬 중: 점프 키를 떼도 낮아지지 않는다
         self.riding = None              # 타고 있는 움직이는 발판 (objects.terrain.Mover)
         self.dir = 0
@@ -262,6 +265,8 @@ class Player:
         if event.key == SDLK_DOWN:
             self.down_held = down
             return
+        if event.key == SDLK_UP:
+            self.up_held = down
         if event.key in (SDLK_UP, SDLK_c):
             if down:
                 self.jump_buffer = config.JUMP_BUFFER
@@ -287,6 +292,7 @@ class Player:
         self.pressed.clear()
         self.dir = 0
         self.down_held = False
+        self.up_held = False
         self.jump_buffer = 0.0
         self.sm.handle_event(('RESET', 0))
 
@@ -452,13 +458,52 @@ class Player:
         self.jump_buffer = max(0.0, self.jump_buffer - dt)
         self.combo_window = max(0.0, self.combo_window - dt)
         self.shield = max(0.0, self.shield - dt)
+        if self.climb(dt):
+            self.sm.update()
+            if self.dir:                    # 좌우로 움직이면 사다리에서 내린다 (떨어짐)
+                self.climbing = False
+                self.on_ground = False
+            else:
+                self.x = self.ladder[0]
+            return
         self.try_jump()
         self.sm.update()
         self.physics(dt)
 
+    # ---------- 사다리 (현실 집) ----------
+    def climb(self, dt):
+        """사다리를 타는 중이면 오르내리고 True. ↑ = 오르기, 위층에서 ↓ = 내려가기"""
+        if self.ladder is None:
+            return False
+        cx, yb, yt = self.ladder
+        if not self.climbing:
+            if self.sm.cur not in (Idle, Run) or abs(self.x - cx) > config.LADDER_REACH:
+                return False
+            if self.up_held and self.on_ground and yb - 1 <= self.y < yt - 1:
+                self.climbing = True
+            elif self.down_held and self.on_ground and yb + 1 < self.y <= yt + 1:
+                self.climbing = True
+            else:
+                return False
+            self.x, self.vy, self.anim = cx, 0.0, 0.0
+        self.jump_buffer = 0.0
+        self.on_ground = False
+        dy = (int(self.up_held) - int(self.down_held)) * config.CLIMB_SPEED * dt
+        self.y += dy
+        self.anim += abs(dy)
+        if self.y >= yt or self.y <= yb:    # 끝에 닿으면 그 층에 선다
+            self.y = yt if self.y >= yt else yb
+            self.climbing = False
+            self.on_ground = True
+            self.vy = 0.0
+        return True
+
     def draw(self):
         # 무적 중 깜빡임 (경직 중에는 항상 보임)
         if self.invincible > 0 and self.sm.cur not in (Hit, Dead) and int(self.invincible * 12) % 2:
+            return
+        if self.climbing:                   # 사다리 동작 그림이 없어 점프 두 프레임을 번갈아 쓴다
+            self.draw_sprite('jump', 1 + int(self.anim / config.CLIMB_FRAME_PX) % 2)
             return
         self.sm.draw()
 

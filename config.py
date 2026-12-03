@@ -33,7 +33,10 @@ JUMP_CUT = 0.45                            # 점프 키를 일찍 떼면 상승 
 MAX_FALL_SPEED = 1300
 COYOTE_TIME = 0.1                          # 발판에서 떨어진 직후에도 점프 허용
 JUMP_BUFFER = 0.12                         # 착지 직전에 누른 점프도 인정
-DROP_THROUGH_TIME = 0.25                   # ↓+점프로 발판 아래로 내려가는 동안 발판 무시
+DROP_THROUGH_TIME = 0.25
+CLIMB_SPEED = 260                          # 사다리 오르내리는 속도 (px/s, 현실 집)
+LADDER_REACH = 26                          # 사다리 가운데에서 이만큼 안이면 ↑↓로 잡는다
+CLIMB_FRAME_PX = 28                        # 이만큼 오를 때마다 프레임을 바꾼다                   # ↓+점프로 발판 아래로 내려가는 동안 발판 무시
 
 ATTACK_DURATION = 0.3
 ATTACK_ACTIVE = (0.10, 0.22)               # 히트박스가 켜지는 구간 (중간 프레임)

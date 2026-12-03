@@ -527,46 +527,51 @@ def d_color(c, k):
 
 
 # ---------- 현실 (한 화면, 카메라 고정) ----------
-REALITY_FLOOR = 88      # reality_bg.png: 걸레받이 128~102px 아래 마루. 침대·상점 바닥과 같은 높이에 선다
-BED_X = 220
-SHOP_X = 1040
+# 배경: reality_house.png = 단면 등대 집 (resource/concept/house_redesign/L_village4, 640x360 도트를 2배)
+#   1층: 문·노점(교환소)·창, 2층: 침대, 사다리로 오르내린다. 좌표는 그림에서 잰 값 (화면 아래 기준)
+REALITY_FLOOR = 94                  # 1층 마루 = 집 밖 풀밭 높이
+REALITY_UPPER = 318                 # 2층 마루 (한 방향 발판: 아래에서 뛰어 오르거나 ↓+점프로 내려감)
+UPPER_X = (256, 872)                # 2층 마루 좌우 끝
+LADDER = (688, REALITY_FLOOR, REALITY_UPPER)    # 사다리 가운데 x, 아래 끝, 위 끝
+BED_X = 405                         # 2층 침대
+SHOP_X = 520                        # 1층 노점
 INTERACT_RANGE = 110
+HINT_COLOR = (250, 236, 210)
 
 
 class RealityRoom:
     def __init__(self, player):
         self.player = player
-        self.terrain = Terrain(W, REALITY_FLOOR)
+        self.terrain = Terrain(W, REALITY_FLOOR, platforms=[(UPPER_X[0], UPPER_X[1], REALITY_UPPER)])
+
+    def _near(self, x, floor):
+        p = self.player
+        return not p.climbing and abs(p.y - floor) < 2 and abs(p.x - x) < INTERACT_RANGE
 
     @property
     def near_bed(self):
-        return abs(self.player.x - BED_X) < INTERACT_RANGE
+        return self._near(BED_X, REALITY_UPPER)
 
     @property
     def near_shop(self):
-        return abs(self.player.x - SHOP_X) < INTERACT_RANGE
+        return self._near(SHOP_X, REALITY_FLOOR)
 
     def update(self):
         pass
 
     def draw(self):
-        fy = REALITY_FLOOR
-        bg_image('reality_bg').draw_to_origin(0, 0)
-        bed, shop = bg_image('reality_bed'), bg_image('reality_shop')
-        # 왼쪽 아래 좌표를 짝수로: 배경의 2px 도트 격자와 어긋나지 않게
-        bed.draw_to_origin((BED_X - bed.w // 2) // 2 * 2, fy)
-        shop.draw_to_origin((SHOP_X - shop.w // 2) // 2 * 2, fy)
+        bg_image('reality_house').draw_to_origin(0, 0)
 
         # 상호작용 안내
         if self.near_bed:
-            draw_text('SPACE: 잠들기', BED_X, fy + bed.h + 22, 22, (60, 40, 90), 'center')
+            draw_text('SPACE: 잠들기', BED_X, REALITY_UPPER + 160, 22, HINT_COLOR, 'center')
         if self.near_shop:
-            draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, fy + shop.h + 22, 22, (60, 40, 90), 'center')
+            draw_text('Z: 교환소 (강화·스킬·장비)', SHOP_X, REALITY_FLOOR + 170, 22, HINT_COLOR, 'center')
 
         # 상태
         nine('info', 16, H - 98, 330, H - 18, 0.9)
         draw_shard_icon(38, H - 40)
         draw_text(f'꿈 조각 {progress.shards}', 54, H - 40, 24, (240, 235, 255))
         draw_text(f'최대 체력 {progress.max_hp()}   공격력 {progress.attack()}', 32, H - 76, 18, (220, 210, 240))
-        draw_text('←→ 이동   ↑/C 점프   SPACE 잠들기(침대)   Z 상점(교환소)   ESC 일시정지',
+        draw_text('←→ 이동   ↑↓ 사다리   C 점프   SPACE 잠들기(2층 침대)   Z 교환소(1층 노점)   ESC 일시정지',
                   W / 2, 18, 15, (250, 240, 225), 'center')
