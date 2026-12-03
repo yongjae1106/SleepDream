@@ -1,0 +1,11 @@
+{
+ "tool": "pixelfx (https://github.com/patch-gg/pixelfx) a841596",
+ "for": "악몽 베개(pillow_nightmare) 장착 시 3단 콤보 이펙트 (게임 미적용, 2026-12-03)",
+ "sheets": {
+  "swing_1": {"effect": "melee/pillow-swing", "opts": {"hit": 1, "light": 0, "palette": ["#251a4a","#3b2b6a","#5a4a95","#8c79c4","#cc9be2","#f2dcff","#ffffff"], "sparks": ["#ff9a9a","#e8384a","#b01e32","#5a0e1c"]}},
+  "swing_2": {"effect": "melee/pillow-swing", "opts": {"hit": 2, "light": 0, "palette": "swing_1 과 같음", "sparks": "swing_1 과 같음"}},
+  "press_3": {"effect": "melee/nightmare-press (직접 만듦, src/nightmare-press.js)", "opts": {"light": 0.6}}
+ },
+ "how": "node tools/render.mjs <effect> --sheet --no-actor --opts '<opts>' -> records/.../<name>.png/.json 을 여기로",
+ "note": "3타 = 누르미(보스)처럼 위에서 떨어져 바닥을 짓누르는 그림자 베개 (빨간 외눈·연보라 미소). 원점·크기는 pillow-swing 과 같은 게임 좌표 (타격 범위 x -8~52, y -59~-7). 미리보기: OUT=resource/concept/attack_fx/nightmare SHEET=sets/night_nightmare.png TOTAL=1.0 python tools/attack_fx_preview.py resource/effects/nightmare/swing_1.json swing_2.json press_3.json"
+}

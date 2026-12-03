@@ -9,6 +9,7 @@
 결과: resource/concept/attack_fx/preview.gif (실제 속도) + preview_slow.gif (4 배 느리게) + preview.png (프레임 나열)
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -18,13 +19,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 
-OUT = ROOT / 'resource/concept/attack_fx'
+OUT = ROOT / os.environ.get('OUT', 'resource/concept/attack_fx')        # 다른 폴더에: OUT=... (장비별 이펙트)
 L = json.loads((ROOT / 'resource/player/player.json').read_text(encoding='utf-8'))
-SHEET = Image.open(ROOT / 'resource/player' / L['sheet']).convert('RGBA')
+SHEET = Image.open(ROOT / 'resource/player' / os.environ.get('SHEET', L['sheet'])).convert('RGBA')   # 예: SHEET=sets/night_nightmare.png
 CELLS = L['states']['attack']['cells']
 BASE = L['baseline']
 FPS = 30
-TOTAL = 0.6
+TOTAL = float(os.environ.get('TOTAL', 0.6))
 W, H = 300, 200          # 한 칸 (게임 px)
 FEET = (100, 175)         # 칸 안의 발밑 자리
 

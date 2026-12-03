@@ -1,0 +1,721 @@
+{
+ "frames": [
+  {
+   "filename": "nightmare-press 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 1",
+   "frame": {
+    "x": 180,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 2",
+   "frame": {
+    "x": 360,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 3",
+   "frame": {
+    "x": 540,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 4",
+   "frame": {
+    "x": 720,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 5",
+   "frame": {
+    "x": 0,
+    "y": 114,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 6",
+   "frame": {
+    "x": 180,
+    "y": 114,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 7",
+   "frame": {
+    "x": 360,
+    "y": 114,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 8",
+   "frame": {
+    "x": 540,
+    "y": 114,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 9",
+   "frame": {
+    "x": 720,
+    "y": 114,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 10",
+   "frame": {
+    "x": 0,
+    "y": 228,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 11",
+   "frame": {
+    "x": 180,
+    "y": 228,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 12",
+   "frame": {
+    "x": 360,
+    "y": 228,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 13",
+   "frame": {
+    "x": 540,
+    "y": 228,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 14",
+   "frame": {
+    "x": 720,
+    "y": 228,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 15",
+   "frame": {
+    "x": 0,
+    "y": 342,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 16",
+   "frame": {
+    "x": 180,
+    "y": 342,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 17",
+   "frame": {
+    "x": 360,
+    "y": 342,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 18",
+   "frame": {
+    "x": 540,
+    "y": 342,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 19",
+   "frame": {
+    "x": 720,
+    "y": 342,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 20",
+   "frame": {
+    "x": 0,
+    "y": 456,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 21",
+   "frame": {
+    "x": 180,
+    "y": 456,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 22",
+   "frame": {
+    "x": 360,
+    "y": 456,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 23",
+   "frame": {
+    "x": 540,
+    "y": 456,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 24",
+   "frame": {
+    "x": 720,
+    "y": 456,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 25",
+   "frame": {
+    "x": 0,
+    "y": 570,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 26",
+   "frame": {
+    "x": 180,
+    "y": 570,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 27",
+   "frame": {
+    "x": 360,
+    "y": 570,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 28",
+   "frame": {
+    "x": 540,
+    "y": 570,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 29",
+   "frame": {
+    "x": 720,
+    "y": 570,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  },
+  {
+   "filename": "nightmare-press 30",
+   "frame": {
+    "x": 0,
+    "y": 684,
+    "w": 180,
+    "h": 114
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 180,
+    "h": 114
+   },
+   "sourceSize": {
+    "w": 180,
+    "h": 114
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "nightmare-press.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 900,
+   "h": 798
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "nightmare-press",
+    "from": 0,
+    "to": 30,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "melee/nightmare-press",
+   "name": "Nightmare press",
+   "fps": 30,
+   "loop": false,
+   "frames": 31,
+   "frameSize": [
+    180,
+    114
+   ],
+   "pivot": [
+    72,
+    94
+   ],
+   "columns": 5
+  }
+ }
+}
