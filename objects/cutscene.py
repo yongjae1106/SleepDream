@@ -21,12 +21,12 @@ CARD_TIME = 3.0
 #   8층 + 꼭대기를 한 조각씩 이어 그림 (첫 조각 512줄, 다음 조각마다 448줄). 층 높이 = 그 층 조각 가운데 (탑 밑에서 px)
 TOWER_IMAGE = 'giant_climb_card.png'
 TOWER_NAMES = ['구름 정원', '물 위의 침실', '별빛 도서관', '시계탑 복도', '???', '???', '???', '???']   # 5~8층은 아직 없음
-TOWER_TOP = 3930                  # 꼭대기 거대한 눈의 높이 (꼭대기 csl: 768 폭 하늘 틈 한 조각, 탑 그림 768x4096px)
+TOWER_TOP = 4220                  # 꼭대기 거대한 눈의 높이 (꼭대기 csa·csb: 768 폭, 하늘 틈 약 760x680, 탑 그림 768x4448px)
 # 마지막 층(8층)은 꼭대기 (그 층 조각 가운데가 아니라 눈 높이에 표시: 7층과 꼭대기 사이에 8층이 하나 더 보이지 않게)
 TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES[:-1])] + [(TOWER_TOP, TOWER_NAMES[-1])]
 FINAL_PAN = 1.6                   # 마지막 층(8층): 탑 꼭대기를 지나 하늘의 거대한 눈까지 더 올라가는 시간
 FINAL_EXTRA = 2.4                 #   그만큼 + 여운으로 장면을 늘림
-FINAL_VIEW = TOWER_TOP + 20       #   카메라가 멈추는 높이: 탑 꼭대기의 눈이 화면 가운데
+FINAL_VIEW = TOWER_TOP - 120      #   카메라가 멈추는 높이: 꼭대기 하늘 틈 전체가 화면에 (눈은 화면 위쪽)
 FINAL_LINE = '그것이 보고 있다'
 PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
 SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
@@ -261,14 +261,16 @@ class Cutscene:
             y = bottom + fy
             if not (-20 < y < H + 20):
                 continue
-            x = tx - (440 if fy >= TOWER_TOP else 260)                       # 탑(폭 약 340px)·꼭대기 하늘 틈(약 750px)에 안 겹치게
+            top = fy >= TOWER_TOP                       # 꼭대기 표시는 하늘 틈(폭 약 760px) 오른쪽에 (왼쪽 큰 제목과 안 겹치게)
+            x = tx + 410 if top else tx - 260
             on = i == cur and u >= 1.0
             col = (186, 148, 202) if i < cur else (255, 230, 150) if i == cur else (70, 64, 104)
-            fill_rect(x, y - 1, x + 50, y + 1, col, 160)                     # 탑 쪽으로 짧은 선
+            fill_rect(x - 50 if top else x, y - 1, x if top else x + 50, y + 1, col, 160)   # 탑 쪽으로 짧은 선
             fill_rect(x - 6, y - 6, x + 6, y + 6, col)
             if on and int(get_time() * 4) % 2:
                 fill_rect(x - 10, y - 10, x + 10, y + 10, (255, 230, 150), 90)
-            draw_text(f'{i + 1}층  {name}', x - 18, y, 18, col if i <= cur else (110, 100, 150), 'right')
+            draw_text(f'{i + 1}층  {name}', x + 18 if top else x - 18, y, 18, col if i <= cur else (110, 100, 150),
+                      'left' if top else 'right')
         if final:
             self.draw_dread(pan_end, fade)
         # 이번 층 이름 (다 올라간 뒤 떠오름). 마지막 층은 글자가 떨리고 한 줄이 더 떠오른다

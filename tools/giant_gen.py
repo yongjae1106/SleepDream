@@ -67,11 +67,36 @@ bottom. The tower narrows into a twisted needle that pierces a torn RIFT in the 
 of tiny stars, and in it an ENORMOUS half-open eye ringed by many smaller eyes, pale and calm, looking down. Stone
 fragments, stairs and roots drift loose around the rift. Only the void is dark. """ + _CT_COMMON,
     },
+    # csa·csb: 빨간 원만큼 큰 꼭대기 (2026-12-04). 768 폭, 두 조각(겹침 160줄)으로 하늘 틈 높이 약 700px
+    'csa': {
+        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 110,
+        'ovals': [(384, 420, 378, 300), (230, 300, 170, 110), (540, 300, 170, 110)],
+        'refs': ['giant_spire2'],
+        'prompt': """the summit of the same colossal dream tower, continuing SEAMLESSLY from the finished part at the bottom:
+the tower narrows into a twisted needle that pierces the sky, and above it the sky is TORN OPEN into a HUGE cosmic RIFT
+that fills the whole width: its ragged walls made of broken sky shards, crumbling stone galleries, stairs and drifting
+fragments, inside a deep indigo-violet void with faint nebulae and countless tiny stars. This is the LOWER part of the
+rift: pale root-like tentacles hang from its lower lip around the needle, many small eyes are set along its walls.
+Do NOT draw the big eye here. The rift is NOT closed at the top: its void and side walls run off the TOP edge of the
+picture (it continues in the next section). """ + _CT_COMMON,
+    },
+    'csb': {
+        'grid': (768, 512, 2), 'below': 'csa', 'overlap': 160,
+        'ovals': [(384, 150, 378, 190), (384, 260, 330, 170), (384, 340, 220, 110)],
+        'refs': ['giant_spire2'],
+        'prompt': """the UPPER part of the same HUGE cosmic rift. The bottom 160 rows are the finished lower part: continue
+EXACTLY from them, the same void, the same side walls rising straight up from where they leave the bottom rows. Do NOT
+draw a new lower edge, NO tentacles hanging here, NO tower needle. In the middle of this section ONE COLOSSAL EYE (the
+only big eye): half-open and calm, looking down, a huge pale lid with long lashes, a pale gold iris made of concentric
+rings of tiny star runes, a dark pupil. Small eyes continue along the walls. Then close the rift with a ragged, rounded-off
+upper edge of broken sky shards and stone fragments, a little open sky (green checkerboard) above it. """ + _CT_COMMON,
+    },
     # csl: 더 큰 꼭대기 (2026-12-04). 768x512 격자(도트 2px)에 하늘 틈 전체 + 거대한 눈 하나 (폭 약 750px)
     'csl': {
-        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 150,
-        'oval': (384, 318, 370, 178),          # 둥근 하늘 틈 (가운데 x, 가운데 y(아래가 0), 가로·세로 반지름): 위가 평평하게 잘리지 않게
-        'prompt_extra': ' The rift is a ROUND, closed OVAL shape with a rounded dome-shaped top edge, never cut off: leave open sky (green checkerboard) above and around it.',
+        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 110,
+        # 하늘 틈 실루엣: 격자를 거의 다 채우는 큰 덩어리 (타원 여러 개를 합침, 아래가 0). 위는 여백 12줄
+        'ovals': [(384, 300, 376, 196), (210, 360, 170, 136), (560, 365, 180, 134), (384, 400, 240, 98), (384, 190, 250, 90)],
+        'prompt_extra': ' The rift fills almost the WHOLE picture: a big IRREGULAR, naturally torn shape (not a perfect oval), its top edge closed and rounded off, never cut by the picture edge, a little open sky (green checkerboard) above it.',
         'refs': ['giant_spire2'],
         'prompt': None,                      # cs 와 같은 글 (아래에서 채움)
     },
@@ -201,8 +226,7 @@ def ref(name):
         g[gh - d.get('auto_top', gh):gh - d['overlap'], x0:x1] = GRAY
     for y0, y1, x0, x1 in d.get('tiers', []):
         g[gh - y1:gh - y0, x0:x1] = GRAY
-    if 'oval' in d:
-        ocx, ocy, orx, ory = d['oval']
+    for ocx, ocy, orx, ory in d.get('ovals', []):
         yy, xx = np.mgrid[0:gh, 0:gw]
         g[((xx - ocx) / orx) ** 2 + ((gh - 1 - yy - ocy) / ory) ** 2 <= 1] = GRAY
     Image.fromarray(g).resize((gw * px, gh * px), Image.NEAREST).save(w / 'ref.png')

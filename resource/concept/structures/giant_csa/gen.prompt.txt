@@ -1,0 +1,21 @@
+Image 1 is a pixel grid: 768x512 pixels, every pixel one 2x2 square, green checkerboard. The light gray
+shape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.
+Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
+The bottom 64 rows are ALREADY PAINTED (the finished part below): keep them exactly as they are and continue the structure upward from them without a seam.
+
+Paint over the placeholder: the summit of the same colossal dream tower, continuing SEAMLESSLY from the finished part at the bottom:
+the tower narrows into a twisted needle that pierces the sky, and above it the sky is TORN OPEN into a HUGE cosmic RIFT
+that fills the whole width: its ragged walls made of broken sky shards, crumbling stone galleries, stairs and drifting
+fragments, inside a deep indigo-violet void with faint nebulae and countless tiny stars. This is the LOWER part of the
+rift: pale root-like tentacles hang from its lower lip around the needle, many small eyes are set along its walls.
+Do NOT draw the big eye here. The rift is NOT closed at the top: its void and side walls run off the TOP edge of the
+picture (it continues in the next section). Muted lo-fi palette like image 3 (cream and lilac stone, periwinkle shadows, pale moss, a little pale gold).
+VERY fine detail for a large view: many tiny arched windows (1-2 pixels), tiny stairways and balconies, tiny plants.
+
+- Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:
+  ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.
+- Colored (not black) outline, soft 3-4 step shading.
+
+Rules: keep the green checkerboard everywhere outside the structure (the sky is NOT painted).
+Pixel art on EXACTLY this grid, every pixel one solid 2x2 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Moss is pale yellow-green, never the checker green.
