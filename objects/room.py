@@ -586,6 +586,33 @@ class Room:
         return d
 
     def draw_ldtk(self):
+        """LDtk 맵 땅: 불러올 때 땅 전체 모양을 한 장으로 미리 그린 조각들 (objects/ldtk_art.py). 맵 아래는 화면 끝까지 속 색"""
+        from objects import ldtk_art
+        L = self.level.ldtk
+        if 'chunks' not in L:
+            L['chunks'] = ldtk_art.chunks(L['cells'], L['folder'])
+        ox, oy = camera.offset, camera.offset_y
+        for x, y, img in L['chunks']:
+            if x + img.w < ox or x > ox + W or y + img.h < oy or y > oy + H:
+                continue
+            img.draw_to_origin(ambient.even(x - ox), ambient.even(y - oy))
+        if oy < 0:                                       # 맵 맨 아래 줄이 땅이면 그 밑도 화면 끝까지 속 색
+            rows, T = L['cells'], L['tile']
+            bottom = rows[-1]
+            inner = ldtk_art.PALETTES.get(L['folder'], ldtk_art.PALETTES['ldtk_cloud'])['inner']
+            i = 0
+            while i < len(bottom):
+                if bottom[i] not in 'eE':
+                    i += 1
+                    continue
+                j = i
+                while j < len(bottom) and bottom[j] in 'eE':
+                    j += 1
+                fill_rect(i * T, oy - 10, j * T, 0, inner)
+                i = j
+
+    def draw_ldtk_tiles(self):
+        """(예전) 칸마다 wang 타일을 붙이던 방식. 비탈·모서리가 부자연스러워 draw_ldtk 로 바꿈"""
         L = self.level.ldtk
         rows, T, folder = L['cells'], L['tile'], L['folder']
         nr, nc = len(rows), len(rows[0]) if rows else 0
