@@ -319,8 +319,9 @@ def load_map(name, mirror=False):
     return build_fixed(lines, name, mirror)
 
 
-def build_fixed(lines, name, mirror=False):
-    """칸 지도 글자 줄(위 줄부터) -> Level. 텍스트 지도와 LDtk 맵이 함께 쓴다"""
+def build_fixed(lines, name, mirror=False, tile=None):
+    """칸 지도 글자 줄(위 줄부터) -> Level. 텍스트 지도와 LDtk 맵이 함께 쓴다. tile: 칸 크기 (기본 TILE 40px)"""
+    TILE = tile or globals()['TILE']
     rows, cols = len(lines), max(len(ln) for ln in lines)
     if mirror:                                    # 글자를 거꾸로, 비탈 방향도 바꿔서
         swap = {'/': chr(92), chr(92): '/'}
@@ -384,10 +385,12 @@ def build_fixed(lines, name, mirror=False):
 
 
 # ---------------- LDtk 맵 (2026-12-04, docs/맵_개편_기획.md v4: 층 하나 = 이어진 큰 맵, 사용자가 LDtk로 설계) ----------------
-# resource/ldtk/SleepDream.ldtk. 칸 크기 40px = TILE.
+# resource/ldtk/SleepDream.ldtk. LDtk 칸 16px (타일 그림 원래 크기) -> 게임에서 2배 = 32px 칸 (LDTK_TILE, 2px 도트).
 #   Terrain (IntGrid) 값 -> 칸 지도 글자: 1 땅 e, 2 떠 있는 땅 E, 3 비탈 ↗ /, 4 비탈 ↘, 5 튕김 P, 6 꺼짐 ~, 7 움직이는 발판 H, 8 그 길 h
 #   Entities: Start(@), EnemySpot(땅 위 적 후보 w), FlyerSpot(공중 적 후보 g), ChestSpot, Stairs, BossZone
 LDTK_FILE = 'SleepDream.ldtk'
+LDTK_SCALE = 2                      # LDtk 1px = 게임 2px
+LDTK_TILE = 16 * LDTK_SCALE         # 새 맵의 칸 (32px). 텍스트 지도는 그대로 TILE(40px)
 LDTK_CHARS = {1: 'e', 2: 'E', 3: '/', 4: chr(92), 5: 'P', 6: '~', 7: 'H', 8: 'h'}
 
 
@@ -410,8 +413,9 @@ def load_ldtk(level_id, mirror=False):
     data = _ldtk()
     lv_json = next(lv for lv in data['levels'] if lv['identifier'] == level_id)
     layers = {li['__identifier']: li for li in (lv_json.get('layerInstances') or [])}
-    g = TILE
-    cw, ch = lv_json['pxWid'] // g, lv_json['pxHei'] // g
+    S = LDTK_SCALE
+    g = LDTK_TILE
+    cw, ch = lv_json['pxWid'] * S // g, lv_json['pxHei'] * S // g
     rows = [['.'] * cw for _ in range(ch)]                 # 위 줄부터 (LDtk 와 같은 순서)
     terrain = layers.get('Terrain')
     if terrain:
@@ -422,11 +426,12 @@ def load_ldtk(level_id, mirror=False):
     H = ch * g
     for e in (layers.get('Entities') or {}).get('entityInstances', []):
         kind = e['__identifier']
-        left = e['px'][0] - e['width'] * e['__pivot'][0]
-        top = e['px'][1] - e['height'] * e['__pivot'][1]
-        cx, cy = int((left + e['width'] / 2) // g), int((top + e['height'] - 1) // g)   # 발(아래 가운데) 칸
+        w, h = e['width'] * S, e['height'] * S
+        left = e['px'][0] * S - w * e['__pivot'][0]
+        top = e['px'][1] * S - h * e['__pivot'][1]
+        cx, cy = int((left + w / 2) // g), int((top + h - 1) // g)   # 발(아래 가운데) 칸
         if kind == 'BossZone':
-            boss = (left, H - (top + e['height']), left + e['width'], H - top)
+            boss = (left, H - (top + h), left + w, H - top)
             continue
         if not (0 <= cx < cw and 0 <= cy < ch):
             continue
@@ -441,7 +446,7 @@ def load_ldtk(level_id, mirror=False):
             chests.append((x, y))
         elif kind == 'Stairs':
             stairs = (x, y)
-    lv = build_fixed([''.join(r) for r in rows], 'ldtk:' + level_id, mirror)
+    lv = build_fixed([''.join(r) for r in rows], 'ldtk:' + level_id, mirror, tile=g)
     if mirror:
         W = cw * g
         chests = [(W - x, y) for x, y in chests]
