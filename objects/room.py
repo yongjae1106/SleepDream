@@ -132,6 +132,8 @@ class Room:
         self.arena = arena
         if arena:
             self.level = level.arena(random.random())
+        elif config.MAP_TEST:                          # 시험용: 맵 제작 툴로 만든 맵 (resource/maps/<이름>.json)
+            self.level = level.load_json_map(config.MAP_TEST, mirror)
         elif config.LDTK_TEST:                         # 시험용: LDtk 로 칠한 맵
             self.level = level.load_ldtk(config.LDTK_TEST, mirror)
         elif layout_seed is not None:
@@ -585,6 +587,32 @@ class Room:
                         q.append((rr, ii))
         return d
 
+    def draw_land(self):
+        """맵 제작 툴 맵의 땅: 불러올 때 땅 전체를 한 장으로 미리 그린 조각들 (objects/land_art.py). 맵 아래는 화면 끝까지 흙 속 색"""
+        from objects import land_art
+        L = self.level.land
+        if 'chunks' not in L:
+            L['chunks'] = land_art.chunks(L['cells'], L['theme'])
+        ox, oy = camera.offset, camera.offset_y
+        for x, y, img in L['chunks']:
+            if x + img.w < ox or x > ox + W or y + img.h < oy or y > oy + H:
+                continue
+            img.draw_to_origin(ambient.even(x - ox), ambient.even(y - oy))
+        if oy < 0:
+            rows, T = L['cells'], L['tile']
+            bottom = rows[-1]
+            col = land_art.THEMES[L['theme']]['dirt']
+            i = 0
+            while i < len(bottom):
+                if bottom[i] not in 'eE':
+                    i += 1
+                    continue
+                j = i
+                while j < len(bottom) and bottom[j] in 'eE':
+                    j += 1
+                fill_rect(i * T, oy - 10, j * T, 0, col)
+                i = j
+
     def draw_ldtk(self):
         """LDtk 맵 땅: 불러올 때 땅 전체 모양을 한 장으로 미리 그린 조각들 (objects/ldtk_art.py). 맵 아래는 화면 끝까지 속 색"""
         from objects import ldtk_art
@@ -740,7 +768,9 @@ class Room:
         if af:
             self.draw_arena(af)
             return
-        if getattr(self.level, 'ldtk', None):
+        if getattr(self.level, 'land', None):
+            self.draw_land()
+        elif getattr(self.level, 'ldtk', None):
             self.draw_ldtk()
         elif self.cloud_garden:
             self.draw_fixed_land()

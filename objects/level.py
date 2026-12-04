@@ -462,3 +462,39 @@ def load_ldtk(level_id, mirror=False):
     if stairs:
         lv.door = stairs
     return lv
+
+
+# ---------------- 맵 제작 툴로 만든 맵 (2026-12-04, tools/map_editor.py -> resource/maps/<이름>.json) ----------------
+MAP_TILE = 32                       # 칸 32px (1 도트 = 2px, 땅 그림 objects/land_art.py)
+
+
+def load_json_map(name, mirror=False):
+    """맵 제작 툴 맵 -> Level. 칸은 칸 지도 글자 그대로 (e 땅, E 떠 있는 땅, 비탈 두 가지, P 튕김, ~ 꺼짐),
+    물건: @ 시작, D 문(다음 층), w 적 스폰(땅), g 적 스폰(공중), C 상자 자리.
+    lv.chests (상자 자리), lv.land (그리기: 칸 지도·칸 크기·테마)"""
+    import json
+    import os
+    import config
+    with open(os.path.join(config.RESOURCE_DIR, 'maps', name + '.json'), encoding='utf-8') as f:
+        d = json.load(f)
+    rows = [list(r.ljust(d['cols'], '.')[:d['cols']]) for r in d['tiles']]
+    nr = len(rows)
+    chests = []
+    for ch, c, r in d.get('objects', []):
+        if not (0 <= r < nr and 0 <= c < d['cols']):
+            continue
+        if ch == 'C':
+            chests.append((c * MAP_TILE + MAP_TILE / 2, (nr - 1 - r) * MAP_TILE))
+        else:
+            rows[r][c] = ch                              # 칸 지도 글자: 물건 칸은 빈 칸이어야 한다 (그 칸 바닥 = 서는 높이)
+    lines = [''.join(r) for r in rows]
+    lv = build_fixed(lines, 'map:' + name, mirror, tile=MAP_TILE)
+    draw_lines = [''.join(ch if ch in 'eE/' + chr(92) else '.' for ch in ln) for ln in lines]
+    if mirror:
+        W = d['cols'] * MAP_TILE
+        chests = [(W - x, y) for x, y in chests]
+        swap = {'/': chr(92), chr(92): '/'}
+        draw_lines = [''.join(swap.get(c, c) for c in ln[::-1]) for ln in draw_lines]
+    lv.chests = chests
+    lv.land = {'cells': draw_lines, 'tile': MAP_TILE, 'theme': d.get('theme', 'grass')}
+    return lv

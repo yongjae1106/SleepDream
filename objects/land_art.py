@@ -178,3 +178,29 @@ def tile_previews(theme='grass'):
         'slope_down': ['....', B + '...', 'e' + B + '..', 'eeee'],
     }
     return {k: render(v, theme) for k, v in shapes.items()}
+
+
+CHUNK = 512                   # 게임에서 미리 그린 그림 조각 크기 (px)
+_n = [0]
+
+
+def chunks(rows, theme='grass'):
+    """칸 지도 -> 2배로 키운 땅 그림 조각들 [(월드 x 왼쪽, 월드 y 아래, pico2d 그림)] (게임용)"""
+    import os
+    import tempfile
+    from PIL import Image
+    from pico2d import load_image
+    art = render(rows, theme)
+    big = Image.fromarray(art).resize((art.shape[1] * 2, art.shape[0] * 2), Image.NEAREST)
+    Wp, Hp = big.size
+    out = []
+    _n[0] += 1
+    for top in range(0, Hp, CHUNK):
+        for left in range(0, Wp, CHUNK):
+            piece = big.crop((left, top, min(Wp, left + CHUNK), min(Hp, top + CHUNK)))
+            if piece.getbbox() is None:
+                continue
+            path = os.path.join(tempfile.gettempdir(), f'sleepdream_land_{_n[0] % 4}_{top}_{left}.png')
+            piece.save(path, compress_level=1)
+            out.append((left, Hp - (top + piece.size[1]), load_image(path)))
+    return out
