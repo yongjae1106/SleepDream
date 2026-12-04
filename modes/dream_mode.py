@@ -118,6 +118,7 @@ def new_floor():
     global floor, locked, boss, boss_timer
     theme = config.ONLY_ROOM if config.ONLY_ROOM is not None else FLOOR_THEMES[(floor_no - 1) % len(FLOOR_THEMES)]
     floor = Floor(floor_no, theme)
+    room.rift_stage = floor_no                            # 먼 하늘의 최종 보스 흔적: 층이 오를수록 커진다
     player.floor_guard = progress.has('def_20')             # 방어 20점: 층마다 한 번 버팀
     sound.music(sound.ROOM_BGM[theme])
     nightmare.value = 0.0

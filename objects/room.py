@@ -36,6 +36,8 @@ ROOMS = [
 ]
 
 FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
+RIFT_STAGES = 8         # 먼 하늘의 최종 보스 흔적 단계 수 (resource/effects/sky/rift_<n>)
+RIFT_PARALLAX = 0.05    # 그 흔적은 먼 배경보다도 느리게 (아주 먼 하늘)
 MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
 FAR_PARALLAX_Y = 0.06   # 위아래로는 먼 배경이 아주 조금만 움직인다 (배경 그림이 화면 한 장 높이라)
 MID_PARALLAX_Y = 0.15
@@ -105,6 +107,8 @@ class Room:
         self.terrain = Terrain(W, 120)
         self.level = None
         self.doors = []                   # [{'dir', 'x', 'y', 'label', 'color'}] 층 지도의 이웃 방으로 가는 문 (dream_mode 가 정함)
+        self.rift_stage = 0               # 먼 하늘의 최종 보스 흔적 단계 (몇 층인지, dream_mode 가 정함. 0 = 없음)
+        self.t = 0.0
 
     def load(self, index, arena=False, layout_seed=None, mirror=False):
         """index 번 방을 새로 만든다. arena: 보스 싸움터 (같은 테마, 넓고 평평한 한 층).
@@ -233,6 +237,7 @@ class Room:
 
     def update(self):
         import game_framework
+        self.t += game_framework.frame_time
         self.terrain.update(game_framework.frame_time)
 
     def draw(self):
@@ -240,6 +245,7 @@ class Room:
         with camera.screen_space():
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
+            self.draw_rift()
         # 거대 배경 구조물: 거의 배경 급으로 뒤. 먼 하늘(0.25, 세로 0.06) 앞, 떠 있는 섬(0.45, 세로 0.15) 뒤.
         # 움직임도 그 사이로 맞춰 가로·세로가 어긋나 하늘 위를 미끄러지지 않게
         for g in getattr(self, 'giants', []):
@@ -262,6 +268,18 @@ class Room:
             amb.draw_tile(img, x, w, h, -lift)
             amb.draw_sprites(x, -lift)              # 반짝이는 별, 반딧불 (먼 배경에 붙어서 함께 흘러감)
             x += w
+
+    def draw_rift(self):
+        """최종 보스(꼭대기의 거대한 눈)의 흔적: 먼 하늘의 금·틈·별 룬·촉수 그림자 (pixelfx arcane/sky-rift, 층마다 1~8 단계).
+        층이 오를수록 커진다. 먼 하늘에 붙어 아주 느리게 움직인다"""
+        stage = min(RIFT_STAGES, self.rift_stage)
+        if stage <= 0:
+            return
+        from objects.fx_sprite import draw_frame, load
+        s = load(f'effects/sky/rift_{stage}')
+        x = ambient.even(W / 2 - 40 - camera.x * RIFT_PARALLAX)          # 미니맵(오른쪽 위)에 안 가리게 가운데 쪽
+        y = ambient.even(H - 150 - camera.y * FAR_PARALLAX_Y)
+        draw_frame(s, int(self.t * s.fps) % len(s.frames), x, y, 1, 0, 2)
 
     def draw_mid(self):
         shift = camera.x * MID_PARALLAX

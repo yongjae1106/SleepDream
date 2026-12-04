@@ -1,0 +1,5 @@
+{
+ "tool": "pixelfx (https://github.com/patch-gg/pixelfx)",
+ "command": "node tools/render.mjs arcane/sky-rift --sheet --no-actor --opts {\"stage\":N}",
+ "sheets": {"rift_1 ~ rift_8": {"effect": "arcane/sky-rift (새로, src/sky-rift.js)", "use": "먼 하늘의 최종 보스 흔적, 층 번호 = 단계"}}
+}
