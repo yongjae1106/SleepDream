@@ -316,6 +316,11 @@ def load_map(name, mirror=False):
     path = os.path.join(config.RESOURCE_DIR, 'levels', name + '.txt')
     with open(path, encoding='utf-8') as f:
         lines = [ln.rstrip('\n') for ln in f if ln.strip('\n')]
+    return build_fixed(lines, name, mirror)
+
+
+def build_fixed(lines, name, mirror=False):
+    """칸 지도 글자 줄(위 줄부터) -> Level. 텍스트 지도와 LDtk 맵이 함께 쓴다"""
     rows, cols = len(lines), max(len(ln) for ln in lines)
     if mirror:                                    # 글자를 거꾸로, 비탈 방향도 바꿔서
         swap = {'/': chr(92), chr(92): '/'}
@@ -375,4 +380,74 @@ def load_map(name, mirror=False):
     lv.spawns = spawns
     lv.fixed = name
     lv.mirror = mirror
+    return lv
+
+
+# ---------------- LDtk 맵 (2026-12-04, docs/맵_개편_기획.md v4: 층 하나 = 이어진 큰 맵, 사용자가 LDtk로 설계) ----------------
+# resource/ldtk/SleepDream.ldtk. 칸 크기 40px = TILE.
+#   Terrain (IntGrid) 값 -> 칸 지도 글자: 1 땅 e, 2 떠 있는 땅 E, 3 비탈 ↗ /, 4 비탈 ↘, 5 튕김 P, 6 꺼짐 ~, 7 움직이는 발판 H, 8 그 길 h
+#   Entities: Start(@), EnemySpot(땅 위 적 후보 w), FlyerSpot(공중 적 후보 g), ChestSpot, Stairs, BossZone
+LDTK_FILE = 'SleepDream.ldtk'
+LDTK_CHARS = {1: 'e', 2: 'E', 3: '/', 4: chr(92), 5: 'P', 6: '~', 7: 'H', 8: 'h'}
+
+
+def _ldtk():
+    import json
+    import os
+    import config
+    with open(os.path.join(config.RESOURCE_DIR, 'ldtk', LDTK_FILE), encoding='utf-8') as f:
+        return json.load(f)
+
+
+def ldtk_levels():
+    """LDtk 파일의 맵 이름 목록"""
+    return [lv['identifier'] for lv in _ldtk()['levels']]
+
+
+def load_ldtk(level_id, mirror=False):
+    """LDtk 맵 하나 -> Level. 칸은 칸 지도 글자로 바꿔 build_fixed 로 (텍스트 지도와 같은 지형 코드).
+    lv.chests (상자 후보 자리), lv.stairs (다음 층 계단 자리), lv.boss_zone (x1, y1, x2, y2) 도 붙인다. 좌표는 아래가 0"""
+    data = _ldtk()
+    lv_json = next(lv for lv in data['levels'] if lv['identifier'] == level_id)
+    layers = {li['__identifier']: li for li in (lv_json.get('layerInstances') or [])}
+    g = TILE
+    cw, ch = lv_json['pxWid'] // g, lv_json['pxHei'] // g
+    rows = [['.'] * cw for _ in range(ch)]                 # 위 줄부터 (LDtk 와 같은 순서)
+    terrain = layers.get('Terrain')
+    if terrain:
+        for k, v in enumerate(terrain['intGridCsv']):
+            if v in LDTK_CHARS:
+                rows[k // cw][k % cw] = LDTK_CHARS[v]
+    chests, stairs, boss = [], None, None
+    H = ch * g
+    for e in (layers.get('Entities') or {}).get('entityInstances', []):
+        kind = e['__identifier']
+        left = e['px'][0] - e['width'] * e['__pivot'][0]
+        top = e['px'][1] - e['height'] * e['__pivot'][1]
+        cx, cy = int((left + e['width'] / 2) // g), int((top + e['height'] - 1) // g)   # 발(아래 가운데) 칸
+        if kind == 'BossZone':
+            boss = (left, H - (top + e['height']), left + e['width'], H - top)
+            continue
+        if not (0 <= cx < cw and 0 <= cy < ch):
+            continue
+        x, y = cx * g + g / 2, (ch - 1 - cy) * g          # 아래가 0 (그 칸 바닥 = 서는 높이)
+        if kind == 'Start':
+            rows[cy][cx] = '@'
+        elif kind == 'EnemySpot':
+            rows[cy][cx] = 'w'
+        elif kind == 'FlyerSpot':
+            rows[cy][cx] = 'g'
+        elif kind == 'ChestSpot':
+            chests.append((x, y))
+        elif kind == 'Stairs':
+            stairs = (x, y)
+    lv = build_fixed([''.join(r) for r in rows], 'ldtk:' + level_id, mirror)
+    if mirror:
+        W = cw * g
+        chests = [(W - x, y) for x, y in chests]
+        stairs = (W - stairs[0], stairs[1]) if stairs else None
+        boss = (W - boss[2], boss[1], W - boss[0], boss[3]) if boss else None
+    lv.chests, lv.stairs, lv.boss_zone = chests, stairs, boss
+    if stairs:
+        lv.door = stairs
     return lv
