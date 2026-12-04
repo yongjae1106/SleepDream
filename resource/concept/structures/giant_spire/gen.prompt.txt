@@ -1,0 +1,19 @@
+Image 1 is a pixel grid: 200x300 pixels, every pixel one 5x5 square, green checkerboard. The light gray
+shape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.
+Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
+
+Paint over the placeholder: a COLOSSAL ancient dream spire rising out of a sea of clouds, seen from far away, so tall its top
+leaves the picture: pale cream and lilac stone, tier upon tier, weathered and overgrown with soft moss and tiny hanging
+gardens. To show its enormous scale it has MANY TINY details: rows of tiny arched windows (1-2 pixels), tiny stairways
+winding round it, tiny trees on its ledges, tiny waterfalls spilling from terraces. Carved into the middle of the tower
+is one HUGE closed eye (cosmic, unsettling, calm), and faint glowing star runes around it. The base is wrapped in big
+soft clouds. Soft hazy daylight, muted lo-fi palette (cream, lilac, periwinkle, pale moss green, a little pale gold),
+slightly faded by distance.
+
+- Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:
+  ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.
+- Colored (not black) outline, soft 3-4 step shading.
+
+Rules: keep the green checkerboard everywhere outside the structure (the sky is NOT painted).
+Pixel art on EXACTLY this grid, every pixel one solid 5x5 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Moss is pale yellow-green, never the checker green.

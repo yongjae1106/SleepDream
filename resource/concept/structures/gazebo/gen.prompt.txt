@@ -1,0 +1,19 @@
+Image 1 is a pixel grid: 220x220 pixels, every pixel one 6x6 square. On a green checkerboard sits a flat gray
+placeholder silhouette of a large side-view game structure, 160x215 pixels, standing on the bottom. The darker gray
+lines mark the WALKABLE floors (the player stands on top of them): keep each walkable top surface exactly on that row
+and as wide as marked.
+Image 2 shows the game's ground art: match its pixel style, outline and colors. Image 3 shows the character art style.
+
+Repaint the placeholder as a two-storey "cloud garden" gazebo pavilion for a dreamy sky garden: cream white marble stone with soft
+lavender-blue roof tiles, pale moss and a few hanging vines, little cloud puffs around the stone base, round arches between
+the ground-floor pillars, a balcony on the first floor with a carved lattice railing, a tiered roof with a flat lookout
+terrace on top and a small golden star finial. Muted, soft lo-fi colors matching image 2 (cream stone, pale green moss).
+
+- Side view, flat front, the walkable floors clearly readable as flat ledges.
+- Keep the overall silhouette, size and position of the placeholder; details may round off corners and add small
+  ornaments, vines and cloud puffs, but stay within about 4 pixels of the gray shape.
+- Colored (not black) outline, 3-4 step shading, few colors.
+
+Rules: keep the green checkerboard everywhere outside the structure (including between pillars and under arches).
+Pixel art on EXACTLY this grid, every pixel one solid 6x6 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. No green in the structure except pale moss (pale yellow-green, not checker green).

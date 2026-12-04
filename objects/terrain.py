@@ -81,6 +81,7 @@ class Terrain:
         self.bouncers = []                   # (x1, x2, y) 튕김 발판 (윗면)
         self.crumbles = []                   # Crumble
         self.movers = []                     # Mover
+        self.structure_tops = set()          # 큰 구조물(objects/structures.py)의 밟는 면: 구조물 그림에 있으므로 발판 그림을 안 그림
         self.tile_tops = set()               # 떠 있는 땅 덩어리의 윗면 발판: 칸 그림으로 그리므로 발판 그림은 따로 안 그림
         self.islands = []                    # (x1, x2, 윗면 y, 두께) 따로 떠 있는 땅 -> 한 방향 발판 (그리기용)
         self.slopes = []                     # (x1, x2, 아래 y, 방향) 45도 비탈 한 칸: 방향 1 = 오른쪽으로 오름 '/', -1 = '\'

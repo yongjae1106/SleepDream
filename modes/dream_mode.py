@@ -93,6 +93,8 @@ def init():
     hud = HUD(player, nightmare)
 
     game_world.add_object(room, game_world.BACKGROUND)
+    from objects.structures import Front
+    game_world.add_object(Front(room), game_world.EFFECT)     # 큰 구조물 난간을 주인공 앞에
     game_world.add_object(player, game_world.OBJECT)
     game_world.add_object(attack_box, game_world.EFFECT)
     game_world.add_object(NightmareFilter(nightmare), game_world.EFFECT)

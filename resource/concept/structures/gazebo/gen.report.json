@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel grid: 220x220 pixels, every pixel one 6x6 square. On a green checkerboard sits a flat gray\nplaceholder silhouette of a large side-view game structure, 160x215 pixels, standing on the bottom. The darker gray\nlines mark the WALKABLE floors (the player stands on top of them): keep each walkable top surface exactly on that row\nand as wide as marked.\nImage 2 shows the game's ground art: match its pixel style, outline and colors. Image 3 shows the character art style.\n\nRepaint the placeholder as a two-storey \"cloud garden\" gazebo pavilion for a dreamy sky garden: cream white marble stone with soft\nlavender-blue roof tiles, pale moss and a few hanging vines, little cloud puffs around the stone base, round arches between\nthe ground-floor pillars, a balcony on the first floor with a carved lattice railing, a tiered roof with a flat lookout\nterrace on top and a small golden star finial. Muted, soft lo-fi colors matching image 2 (cream stone, pale green moss).\n\n- Side view, flat front, the walkable floors clearly readable as flat ledges.\n- Keep the overall silhouette, size and position of the placeholder; details may round off corners and add small\n  ornaments, vines and cloud puffs, but stay within about 4 pixels of the gray shape.\n- Colored (not black) outline, 3-4 step shading, few colors.\n\nRules: keep the green checkerboard everywhere outside the structure (including between pillars and under arches).\nPixel art on EXACTLY this grid, every pixel one solid 6x6 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. No green in the structure except pale moss (pale yellow-green, not checker green).",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\gazebo\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\gazebo\\gen.png.raw.png",
+  "raw_bytes": 2455004,
+  "elapsed_seconds": 50.353,
+  "model": null,
+  "session_id": "01a23edd-d04e-76d2-855d-572a2864612c",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\gazebo\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\gazebo\\style_ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\player\\player_c.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

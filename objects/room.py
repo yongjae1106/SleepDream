@@ -122,6 +122,10 @@ class Room:
         else:
             self.level = level.generate(random.random())
         self.terrain = self.level.terrain
+        from objects import structures                   # 큰 구조물 (고정 지도에만)
+        fixed = None if arena or layout_seed is not None else self.data.get('map')
+        self.structures = structures.place(fixed, self.terrain, mirror) if fixed else []
+        self.giants = structures.giants(fixed, mirror, self.width) if fixed else []
         far = bg_image(self.data['bg'] + '_far')
         self.ambient = ambient.Ambient(self.data['bg'], int(far.w * FAR_SCALE), int(far.h * FAR_SCALE))
         # 중간 장식: 이 레이어가 실제로 스크롤되는 길이만큼 소품을 섞어서 늘어놓는다
@@ -237,6 +241,10 @@ class Room:
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
             self.draw_mid()
+        for g in getattr(self, 'giants', []):               # 거대 배경 구조물: 중간 장식 앞, 땅 뒤 (카메라 좌표가 필요해 화면 고정 밖에서)
+            g.draw()
+        for s in getattr(self, 'structures', []):        # 큰 구조물: 땅 뒤에 서 있게 땅보다 먼저
+            s.draw()
         self.draw_terrain()
         self.draw_door()
 
@@ -572,7 +580,7 @@ class Room:
                 if camera.visible(x1, x2, bottom=y1, top=y2):
                     self.draw_solid(x1, y1, x2, y2)
         for x1, x2, y in t.platforms:
-            if (x1, x2, y) in t.tile_tops:              # 떠 있는 땅 덩어리 윗면: 칸 그림으로 이미 그렸다
+            if (x1, x2, y) in t.tile_tops or (x1, x2, y) in t.structure_tops:   # 땅 덩어리 윗면·구조물 밟는 면: 그림에 이미 있다
                 continue
             if camera.visible(x1, x2, bottom=y - 40, top=y):
                 self.draw_platform(x1, x2, y)
