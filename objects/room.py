@@ -120,6 +120,8 @@ class Room:
         self.arena = arena
         if arena:
             self.level = level.arena(random.random())
+        elif config.LDTK_TEST:                         # 시험용: LDtk 로 칠한 맵
+            self.level = level.load_ldtk(config.LDTK_TEST, mirror)
         elif layout_seed is not None:
             self.level = level.generate(layout_seed)
         elif self.data.get('map'):                      # 고정 방 (Codex 참고 그림을 따라 만든 칸 지도)

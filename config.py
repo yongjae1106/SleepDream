@@ -120,6 +120,7 @@ FLOOR_BOSS_EXTRA = 1.0             # 보스는 여기에 더 곱한다
 ROOM_ENEMY_COUNT = (6, 9)           # 방 폭은 objects/room.py 의 ROOMS[width]
 ONLY_ROOM = None                    # 시험용: 이 번호의 방(ROOMS, 0 = 구름 정원)으로만 들어간다. None 이면 무작위
 START_FLOOR = 8                     # 시험용: 꿈을 이 층부터 시작 (원래 1)
+LDTK_TEST = None                    # 시험용: LDtk 맵 이름 (예: 'Test'). 정하면 꿈의 모든 방이 그 LDtk 맵 (resource/ldtk/SleepDream.ldtk)
 DEATH_KEEP_RATIO = 0.5
 
 # ---------- 적: 졸린 양 ----------
