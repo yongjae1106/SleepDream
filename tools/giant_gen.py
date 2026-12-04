@@ -17,7 +17,9 @@ import trinket_icons as ti      # noqa: E402
 ROOT = ti.ROOT
 GW, GH, PX = 200, 300, 5            # 기본 격자 (구조물마다 'grid' 로 바꿀 수 있음)
 GRAY = (172, 170, 182)
-HAZE = {'spire': ((150, 170, 245), 0.32), 'spire2': ((150, 170, 245), 0.32)}   # 멀리 있는 느낌: 하늘색으로 바래기 (색, 비율)
+HAZE = {'spire': ((150, 170, 245), 0.32), 'spire2': ((150, 170, 245), 0.32), 'spire_tall': ((160, 178, 245), 0.48)}
+FOG_BOTTOM = 0.22                           # 이어 붙인 탑: 밑동 쪽 안개를 이만큼 더
+FOG_TOP_LESS = 0.22                         # 꼭대기 쪽은 이만큼 덜   # 멀리 있는 느낌: 하늘색으로 바래기 (색, 비율)
 FADE_TOP = 0.3                              # 위쪽 이만큼은 하늘에 녹아 사라짐 (그림이 끝나는 자리가 안 보이게)
 
 DEFS = {
@@ -167,8 +169,13 @@ def stitch(name, parts):
         out = np.concatenate([im[:-ov], out], axis=0)
     rgba = out.astype(float)
     col, k = HAZE.get(name, ((150, 170, 245), 0.32))
-    rgba[..., :3] = rgba[..., :3] * (1 - k) + np.array(col) * k
     h = rgba.shape[0]
+    # 공기 원근: 하늘색으로 바래고, 밑동 쪽일수록 안개가 짙다 (아래 1/3 에서 +FOG_BOTTOM)
+    kk = k + FOG_BOTTOM * np.clip((np.arange(h) - h * 2 / 3) / (h / 3), 0, 1)
+    kk = kk - FOG_TOP_LESS * np.clip(1 - np.arange(h) / (h * 0.25), 0, 1)   # 꼭대기(하늘의 틈)는 덜 바래 어둠이 남게
+    mean = rgba[..., :3].mean(-1, keepdims=True)                 # 대비도 조금 눌러 멀리 있는 느낌
+    rgba[..., :3] = rgba[..., :3] * 0.8 + mean * 0.2
+    rgba[..., :3] = rgba[..., :3] * (1 - kk[:, None, None]) + np.array(col) * kk[:, None, None]
     n = int(h * 0.12)
     ramp = np.clip(np.arange(h) / n, 0, 1) ** 1.5
     rgba[..., 3] *= ramp[:, None]

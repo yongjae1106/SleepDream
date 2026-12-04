@@ -240,9 +240,10 @@ class Room:
         with camera.screen_space():
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
-            self.draw_mid()
-        for g in getattr(self, 'giants', []):               # 거대 배경 구조물: 중간 장식 앞, 땅 뒤 (카메라 좌표가 필요해 화면 고정 밖에서)
+        for g in getattr(self, 'giants', []):               # 거대 배경 구조물: 먼 하늘 앞, 떠 있는 섬(중간 장식) 뒤 -> 섬들 너머 먼 발치에
             g.draw()
+        with camera.screen_space():
+            self.draw_mid()
         for s in getattr(self, 'structures', []):        # 큰 구조물: 땅 뒤에 서 있게 땅보다 먼저
             s.draw()
         self.draw_terrain()
