@@ -1,4 +1,4 @@
-"""층 연출(탑 오르기) 배경의 큰 구름 덩어리 3개 (2026-12-04, 작은 구름 8개 판은 small_v1): 정한 격자 위에 Codex, 칸대로 읽기. 1 도트 = 1px (연출용 탑과 같음).
+"""층 연출(탑 오르기) 배경의 큰 구름 덩어리 3개 (2026-12-04, 밝은 뭉게구름. 작은 구름 판 small_v1, 연보라 판 lilac_v2): 정한 격자 위에 Codex, 칸대로 읽기. 1 도트 = 1px (연출용 탑과 같음).
 
     python tools/climb_clouds.py ref|gen|read
 격자 1열 x 3줄 (칸 512x113 도트, 도트 3px, 가로 그림). 결과: resource/ui/climb/cloud_<n>.png. 작업: resource/concept/climb_clouds/
@@ -35,14 +35,17 @@ def ref():
 
 PROMPT = f"""Image 1 is an empty pixel grid: {D[0]}x{D[1]} pixels, every pixel one {PX}x{PX} green checker square, divided
 by thin dark green lines into {COLS} columns x {ROWS} rows of cells, each cell {CW}x{CH} pixels.
-Image 2 shows the art style to match: fine, delicate pixel art of a colossal dream tower, soft muted palette.
+Image 2 shows the dream tower these clouds float beside: match its fine pixel size.
 
-Draw ONE BIG soft dreamy cloud MASS in each row, each filling almost the whole width and height of its cell but never
-touching the cell lines, all three different: row 1 a huge billowing cumulus bank with many big round bumps on top,
-row 2 a long heavy cloud mass with a flat underside and towering bumps, row 3 a sprawling cloud mass with soft layered
-shelves and a few big puffs. Big readable shapes with smaller bumps and fine detail along the edges.
-Soft lo-fi palette: white-cream highlights on top, pale lavender and periwinkle in the middle, dusty lilac shadows
-underneath, a thin slightly darker lilac outline (not black). 3-4 step shading, smooth round bumps, no hard noise.
+Draw ONE BIG bright cumulus cloud MASS in each row, each filling almost the whole width and height of its cell but never
+touching the cell lines, all three different: row 1 a huge towering billowing cumulus with big round heads stacked high,
+row 2 a long cloud bank with a flat underside and several tall billowing heads, row 3 a sprawling cloud mass with big
+puffs and a few smaller puffs drifting off its side.
+Style: classic bright sunny anime/cartoon-game sky clouds rendered as pixel art: the sunlit tops PURE WHITE and very
+bright, crisp clean edges, the undersides and the folds between puffs in cool blue-grey and soft slate shadow, a clear
+strong contrast between light and shadow so every round puff reads as a 3D volume, a touch of pale warm light on the
+brightest edges. No outline on the sunlit side, a soft darker grey-blue edge only on the shadow side. 4-5 shading steps,
+big clean shapes, no noise.
 
 Rules: pixel art on EXACTLY this grid, every pixel one solid {PX}x{PX} block aligned with the checkerboard, hard edges,
 no anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.

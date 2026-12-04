@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 512x339 pixels, every pixel one 3x3 green checker square, divided\nby thin dark green lines into 1 columns x 3 rows of cells, each cell 512x113 pixels.\nImage 2 shows the art style to match: fine, delicate pixel art of a colossal dream tower, soft muted palette.\n\nDraw ONE BIG soft dreamy cloud MASS in each row, each filling almost the whole width and height of its cell but never\ntouching the cell lines, all three different: row 1 a huge billowing cumulus bank with many big round bumps on top,\nrow 2 a long heavy cloud mass with a flat underside and towering bumps, row 3 a sprawling cloud mass with soft layered\nshelves and a few big puffs. Big readable shapes with smaller bumps and fine detail along the edges.\nSoft lo-fi palette: white-cream highlights on top, pale lavender and periwinkle in the middle, dusty lilac shadows\nunderneath, a thin slightly darker lilac outline (not black). 3-4 step shading, smooth round bumps, no hard noise.\n\nRules: pixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.\nNo green in the clouds.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\gen.png.raw.png",
+  "raw_bytes": 2695697,
+  "elapsed_seconds": 56.297,
+  "model": null,
+  "session_id": "01a23f1a-6e5a-7860-a889-3d694f68806f",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct1\\gen.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}
