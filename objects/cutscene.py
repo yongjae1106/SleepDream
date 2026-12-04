@@ -26,6 +26,28 @@ TOWER_TOP = 3900                  # 꼭대기 (거대한 눈)
 PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
 SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
 _tower = []
+
+
+def rand01(i, k):
+    """0~1 고정 난수 (컷신 배경의 별·구름 자리)"""
+    v = math.sin(i * 12.9898 + k * 78.233) * 43758.5453
+    return v - math.floor(v)
+
+
+CLOUD_HEIGHTS = [120, 700, 1350, 2000, 2650, 3300]   # 큰 구름 덩어리가 걸린 높이 (탑 밑에서 px)
+_clouds = []
+
+
+def climb_clouds():
+    """층 연출 배경의 큰 구름 덩어리 (resource/ui/climb/cloud_<n>.png)"""
+    if not _clouds:
+        import os
+        from pico2d import load_image
+        d = os.path.join(config.RESOURCE_DIR, 'ui', 'climb')
+        for n in sorted(f for f in os.listdir(d) if f.startswith('cloud_')):
+            _clouds.append(load_image(os.path.join(d, n)))
+    return _clouds
+
 BLACK = (6, 5, 14)
 LASH = (40, 30, 70)
 
@@ -167,16 +189,45 @@ class Cutscene:
             col = tuple(int(a + (b - a) * k) for a, b in zip(SKY_LOW, SKY_HIGH))
             fill_rect(0, sy, W, sy + 8, col)
         tx = W / 2 + 120
-        # 최종 보스(꼭대기의 거대한 눈)의 흔적: 탑 위 하늘에 금·틈·별 룬·촉수 그림자 (pixelfx arcane/sky-rift).
-        # 층이 오를수록 단계가 올라 커진다 (눈 자체는 안 보임). 탑 뒤에 그려 탑 꼭대기 너머 하늘에 걸린 느낌
+        # 배경도 탑을 따라 올라간다: 높이 Y (탑 밑에서 px) 에 있는 것은 화면 y = H/2 + (Y - view) * 패럴랙스
+        def at(Y, par):
+            return H / 2 + (Y - view) * par
+        # 먼 별 (0.35): 높이 오를수록 많고 밝게
+        for i in range(260):
+            Y = 300 + rand01(i, 1) * 4600
+            sy = at(Y, 0.35)
+            if not (0 <= sy < H):
+                continue
+            k = min(1.0, max(0.0, (Y - 900) / 2600))
+            tw = 0.5 + 0.5 * math.sin(self.t * 3 + i * 1.7)
+            if rand01(i, 3) < 0.25 + 0.75 * k:
+                a = int(255 * (0.25 + 0.75 * k) * (0.4 + 0.6 * tw))
+                x = int(rand01(i, 2) * W) // 2 * 2
+                fill_rect(x, int(sy) // 2 * 2, x + 2, int(sy) // 2 * 2 + 2, (255, 246, 220), a)
+        # 최종 보스(꼭대기의 거대한 눈)의 흔적: 탑 꼭대기 너머 하늘의 틈과 촉수 (pixelfx arcane/sky-rift 8단계).
+        # 탑과 같이 움직여, 높이 오를수록 위에서 내려와 보인다 (눈 자체는 안 보임)
         from objects.fx_sprite import draw_frame, load
-        stage = min(8, c['floor'])
-        rift = load(f'effects/sky/rift_{stage}')
-        rift_k = min(1.0, self.t / 0.6) * fade
-        if rift_k > 0:
-            rift.image.opacify(rift_k)
-            draw_frame(rift, int(self.t * rift.fps) % len(rift.frames), tx, H - 150, 1, 0, 2)
+        rift = load('effects/sky/rift_8')
+        ry = at(TOWER_TOP - 100, 1.0)                      # 탑 꼭대기 쪽 (탑 그림의 하늘 틈과 겹치게)
+        if ry - 400 < H:
+            rift.image.opacify(fade)
+            draw_frame(rift, int(self.t * rift.fps) % len(rift.frames), tx, ry, 1, 0, 2)
             rift.image.opacify(1.0)
+        # 큰 구름 덩어리 (0.6, tools/climb_clouds.py, 1 도트 = 1px): 높이마다 하나씩 탑 뒤로 좌우를 번갈아 걸쳐 지나간다.
+        # 위로 갈수록 하늘에 녹아 흐려진다
+        clouds = climb_clouds()
+        for i, Y in enumerate(CLOUD_HEIGHTS):
+            cl = clouds[i % len(clouds)]
+            sy = at(Y, 0.6)
+            if not (-cl.h < sy < H + cl.h):
+                continue
+            x = tx + (-1 if i % 2 else 1) * (150 + 60 * (i % 3)) + math.sin(self.t * 0.3 + i) * 8
+            cl.opacify(fade * max(0.25, 1.0 - 0.75 * Y / TOWER_TOP))
+            if i % 2:
+                cl.composite_draw(0, 'h', int(x), int(sy), cl.w, cl.h)
+            else:
+                cl.draw(int(x), int(sy))
+            cl.opacify(1.0)
         # 탑, 탑 밑이 화면 가운데에서 view 만큼 아래
         bottom = int(H / 2 - view)
         img.draw_to_origin(int(tx - img.w / 2), bottom)              # 그림 1 도트 = 1px (촘촘하게)

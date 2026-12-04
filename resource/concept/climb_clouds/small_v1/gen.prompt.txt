@@ -1,0 +1,13 @@
+Image 1 is an empty pixel grid: 300x300 pixels, every pixel one 4x4 green checker square, divided
+by thin dark green lines into 2 columns x 4 rows of cells, each cell 150x75 pixels.
+Image 2 shows the art style to match: fine, delicate pixel art of a colossal dream tower, soft muted palette.
+
+Draw ONE soft dreamy pixel-art cloud in each cell, all different, each filling most of its cell but never touching the
+cell lines: big puffy cumulus, a long flat drifting stratus band, a small round puff, a wispy stretched cloud, a cloud
+bank with several bumps, a thin layered cloud, a tall billowing cloud, a soft cloud with a trailing tail.
+Soft lo-fi palette: white-cream highlights on top, pale lavender and periwinkle in the middle, dusty lilac shadows
+underneath, a thin slightly darker lilac outline (not black). 3-4 step shading, smooth round bumps, no hard noise.
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 4x4 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.
+No green in the clouds.
