@@ -1,0 +1,15 @@
+Image 1 is a pixel grid: 340x512 pixels, every pixel one 3x3 square, green checkerboard. The light gray
+shape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.
+Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
+
+Paint over the placeholder: the SAME colossal dream spire as image 3 (same design: tiers, the huge closed eye with star runes,
+tiny windows, stairways, trees and waterfalls, clouds at the base), redrawn at double resolution with finer pixel detail:
+more and smaller windows, finer stone courses, more tiny balconies and plants. Muted lo-fi palette like image 3.
+
+- Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:
+  ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.
+- Colored (not black) outline, soft 3-4 step shading.
+
+Rules: keep the green checkerboard everywhere outside the structure (the sky is NOT painted).
+Pixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Moss is pale yellow-green, never the checker green.
