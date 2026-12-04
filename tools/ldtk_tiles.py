@@ -61,9 +61,39 @@ def slopes(folder, mat, tiles):
     Image.fromarray(out).save(d / f'{mat}_slope.png')
 
 
+INNER = {'earth': ((40, 28, 64), (70, 50, 108)), 'stone': ((56, 50, 82), (92, 84, 124))}   # 속 색, 속 테두리 선 색
+
+
+def inner(folder, mat):
+    """땅 속(어두운 색) wang 타일: 재질 wang 타일의 모양(알파)을 본떠 속 색으로 채우고, 가장자리 1 도트는 테두리 선.
+    땅 속도 바깥처럼 둥글게 이어지게 (objects/room.py draw_ldtk)"""
+    d = ROOT / 'resource/tiles' / folder
+    src = np.asarray(Image.open(d / f'{mat}_wang.png').convert('RGBA'))
+    fill, rim = INNER.get(mat, INNER['earth'])
+    out = np.zeros_like(src)
+    for idx in range(16):
+        tx, ty = (idx % 4) * T, (idx // 4) * T
+        a = src[ty:ty + T, tx:tx + T, 3] > 0
+        if idx == 0:
+            a[:] = True
+        # 바깥 가장자리 장식(풀·이끼 털)이 들어간 모양은 조금 깎아 매끈하게: 위아래·좌우 이웃 2개 이상이 비면 지움
+        edge = np.zeros_like(a)
+        pad = np.pad(a, 1, constant_values=True)
+        nb = pad[:-2, 1:-1].astype(int) + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]
+        a = a & (nb >= 3)
+        pad = np.pad(a, 1, constant_values=True)
+        edge = a & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+        tile = np.zeros((T, T, 4), np.uint8)
+        tile[a] = fill + (255,)
+        tile[edge] = rim + (255,)
+        out[ty:ty + T, tx:tx + T] = tile
+    Image.fromarray(out).save(d / f'{mat}_inner_wang.png')
+
+
 if __name__ == '__main__':
     folder = sys.argv[1]
     for mat in sys.argv[2:]:
         tiles = by_index(folder, mat)
         slopes(folder, mat, tiles)
+        inner(folder, mat)
         print(mat, sorted(tiles))

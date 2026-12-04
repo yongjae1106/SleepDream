@@ -615,14 +615,20 @@ class Room:
                     return rows[r][i] == ch
                 return cell(min(max(i, 0), nc - 1), min(max(r, 0), nr - 1)) == ch
             inner = self.LDTK_INNER[ch]
+            inner_sheet = ldtk_sheet(folder, mat + '_inner_wang')   # 속 경계도 둥글게 (tools/ldtk_tiles.py inner)
+            E = self.LDTK_EDGE
+
+            def din(i, r):                               # 속(어두운 곳) 칸인가
+                return deep(i, r) > E
             for r in range(r0, r1 + 1):                 # 꼭짓점 (i, r): 왼쪽 위 칸 (i-1, r-1)
                 run = None                               # 속(어두운 색) 가로 묶음 시작 x
                 for i in range(c0, c1 + 2):
                     if i <= c1:
                         idx = (not mat_at(i, r)) * 1 + (not mat_at(i - 1, r)) * 2 + (not mat_at(i, r - 1)) * 4                             + (not mat_at(i - 1, r - 1)) * 8
-                        is_inner = idx == 0 and min(deep(i, r), deep(i - 1, r), deep(i, r - 1), deep(i - 1, r - 1)) > self.LDTK_EDGE
+                        didx = (not din(i, r)) * 1 + (not din(i - 1, r)) * 2 + (not din(i, r - 1)) * 4                             + (not din(i - 1, r - 1)) * 8
+                        is_inner = didx == 0
                     else:
-                        idx, is_inner = 15, False
+                        idx, didx, is_inner = 15, 15, False
                     sx = ambient.even(i * T - ox)                       # 타일 가운데 = 꼭짓점
                     sy = ambient.even((nr - r) * T - oy)
                     wx, wy = i * T, (nr - r) * T                    # 꼭짓점 월드 좌표 (fill_rect 는 월드 좌표)
@@ -636,6 +642,8 @@ class Room:
                     if idx == 15:
                         continue
                     sheet.clip_draw((idx % 4) * 16, (3 - idx // 4) * 16, 16, 16, sx, sy, T, T)
+                    if didx != 15 and inner_sheet is not None:   # 속 경계: 둥근 어두운 타일을 위에
+                        inner_sheet.clip_draw((didx % 4) * 16, (3 - didx // 4) * 16, 16, 16, sx, sy, T, T)
             if oy < 0:                                   # 맵 맨 아래 줄이 이 재질이면 그 밑도 화면 끝까지 속 색
                 bottom = rows[nr - 1]
                 i = c0
