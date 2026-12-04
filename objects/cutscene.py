@@ -39,6 +39,9 @@ def rand01(i, k):
     return v - math.floor(v)
 
 
+SEA_BACK = [70]                              # 구름 바다 뒷줄 높이 (탑 밑에서 px, 탑 뒤)
+SEA_FRONT = [-10, -110, -210, -310, -410, -510, -610]   # 앞줄들 (탑 밑동 앞 -> 아래로)
+SEA_FILL = (196, 206, 238)                   # 맨 아랫줄 아래 구름 속 색 (구름 그늘색)
 _clouds = {}
 _layout = []
 
@@ -249,6 +252,7 @@ class Cutscene:
             else:
                 cl.draw(int(x), int(sy))
             cl.opacify(1.0)
+        self.draw_cloud_sea(at, tx, fade, back=True)       # 탑 밑의 구름 바다 (뒷줄: 탑 뒤)
         # 탑, 탑 밑이 화면 가운데에서 view 만큼 아래
         bottom = int(H / 2 - view)
         shake = 0
@@ -256,6 +260,7 @@ class Cutscene:
         if final and 0 <= since < 0.9:                     # 마지막 층: 눈과 마주친 순간 낮게 떨림
             shake = int(math.sin(since * 55) * 4 * (1 - since / 0.9))
         img.draw_to_origin(int(tx - img.w / 2) + shake, bottom)      # 그림 1 도트 = 1px (촘촘하게)
+        self.draw_cloud_sea(at, tx, fade, back=False)      # 구름 바다 앞줄: 탑 밑동을 덮어 구름을 뚫고 솟은 것처럼
         # 층 표시: 탑 왼쪽에 점과 이름. 지나온 층 연보라, 이번 층 반짝이는 금색, 아직 안 간 층은 어둡게
         for i, (fy, name) in enumerate(TOWER_FLOORS):
             y = bottom + fy
@@ -287,6 +292,33 @@ class Cutscene:
         # 처음·끝에 검은 화면에서 밝아지고 어두워짐
         if fade < 1.0:
             fill_rect(0, 0, W, H, BLACK, int(255 * (1 - fade)))
+
+    def draw_cloud_sea(self, at, tx, fade, back):
+        """탑이 솟아오른 두꺼운 구름 바다 (큰 구름 덩어리를 화면 폭 가득 여러 줄). 탑과 같이 움직여 올라가면 아래로 사라진다.
+        back: 탑 뒤 한 줄 / 아니면 탑 밑동 앞에서 화면 아래 끝까지 여러 줄"""
+        imgs = climb_clouds()
+        big = sorted(n for n in imgs if n[0] in 'ab')
+        rows = SEA_BACK if back else SEA_FRONT
+        for r, Y in enumerate(rows):
+            sy = at(Y, 1.0)
+            if sy > H + 300 or sy < -300:
+                continue
+            step = 330
+            x0 = tx - 4 * step + (r % 2) * step / 2
+            for c in range(9):
+                cl = imgs[big[(r * 3 + c) % len(big)]]
+                x = x0 + c * step + math.sin(self.t * 0.25 + r + c) * 5
+                y = sy + (c % 3) * 10
+                cl.opacify(fade)
+                if (r + c) % 2:
+                    cl.composite_draw(0, 'h', int(x), int(y), cl.w, cl.h)
+                else:
+                    cl.draw(int(x), int(y))
+                cl.opacify(1.0)
+        if not back:                                       # 맨 아랫줄 아래는 구름 속 (빈 하늘이 안 보이게)
+            bottom = at(rows[-1], 1.0)
+            if bottom > 0:
+                fill_rect(0, 0, W, int(bottom), SEA_FILL, int(255 * fade))
 
     def draw_dread(self, pan_end, fade):
         """마지막 층: 화면 가장자리가 어둡게 조여 오고, 눈과 마주친 뒤 심장 박동처럼 어둠이 두 번 깜빡인다"""
