@@ -81,7 +81,7 @@ Do NOT draw the big eye here. The rift is NOT closed at the top: its void and si
 picture (it continues in the next section). """ + _CT_COMMON,
     },
     'csb': {
-        'grid': (768, 512, 2), 'below': 'csa', 'overlap': 160,
+        'grid': (768, 512, 2), 'below': 'csa', 'overlap': 160, 'blend': 12,
         'ovals': [(384, 150, 378, 190), (384, 260, 330, 170), (384, 340, 220, 110)],
         'refs': ['giant_spire2'],
         'prompt': """the UPPER part of the same HUGE cosmic rift. The bottom 160 rows are the finished lower part: continue
@@ -296,6 +296,39 @@ def read(name):
 CUT = {'spire_up1': (200, 360)}    # 이어 붙일 때 이 조각에서 빼는 줄 (위에서부터 a..b): 탑이 지도보다 너무 길어 가운데를 줄임
 
 
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+
+
+def blend_seam(upper, lower, margin):
+    """같은 자리를 그린 두 조각의 겹친 줄 (upper: 위 조각 아래쪽, lower: 아래 조각 위쪽).
+    두 조각 픽셀이 가장 비슷한 곳을 따라 구불구불 이어지는 경계선을 찾아(심 카빙, 한 열에 한 줄씩 위아래 1줄까지)
+    그 위는 위 조각, 아래는 아래 조각을 그대로 쓴다. 섞은 색이나 무늬가 없어 도트가 깨끗하다"""
+    ov, w = upper.shape[:2]
+    a, b = upper.astype(int), lower.astype(int)
+    cost = np.abs(a[..., :3] - b[..., :3]).sum(-1) + np.abs(a[..., 3] - b[..., 3])   # (ov, w)
+    lo, hi = margin, ov - margin
+    INF = 10 ** 9
+    acc = np.full((ov, w), INF, dtype=np.int64)
+    acc[lo:hi, 0] = cost[lo:hi, 0]
+    back = np.zeros((ov, w), dtype=np.int64)
+    for x in range(1, w):
+        prev = acc[:, x - 1]
+        for j in range(lo, hi):
+            best = min((prev[jj], jj) for jj in (j - 1, j, j + 1) if lo <= jj < hi)
+            acc[j, x] = best[0] + cost[j, x]
+            back[j, x] = best[1]
+    j = int(np.argmin(acc[:, w - 1]))
+    path = [0] * w
+    for x in range(w - 1, -1, -1):
+        path[x] = j
+        j = back[j, x]
+    out = lower.copy()
+    for x in range(w):
+        out[:path[x], x] = upper[:path[x], x]
+    print('seam path rows', min(path), '~', max(path), 'mean cost', round(float(np.mean([cost[path[x], x] for x in range(w)])), 1))
+    return out
+
+
 def stitch(name, parts):
     """아래 조각부터 위로 이어 붙인다 (위 조각의 overlap 줄은 아래 조각 그림을 씀). 게임용 바래기·위쪽 녹기 적용"""
     imgs = [np.asarray(Image.open(work(p) / 'read.png').convert('RGBA')) for p in parts]
@@ -309,7 +342,10 @@ def stitch(name, parts):
     out = imgs[0]
     for p, im in zip(parts[1:], imgs[1:]):
         ov = DEFS[p]['overlap']
-        out = np.concatenate([im[:-ov], out], axis=0)
+        if DEFS[p].get('blend'):                      # 겹친 줄 안에서 이음매를 자연스럽게
+            out = np.concatenate([im[:-ov], blend_seam(im[-ov:], out[:ov], DEFS[p]['blend']), out[ov:]], axis=0)
+        else:
+            out = np.concatenate([im[:-ov], out], axis=0)
     rgba = out.astype(float)
     col, k = HAZE.get(name, ((150, 170, 245), 0.32))
     h = rgba.shape[0]
