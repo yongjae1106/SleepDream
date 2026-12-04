@@ -240,11 +240,12 @@ class Room:
         with camera.screen_space():
             fill_rect(0, 0, W, H, d['sky'])        # 먼 배경보다 화면이 높을 때 위쪽
             self.draw_far()
-            self.draw_mid()
-        # 거대 배경 구조물 전용 레이어: 떠 있는 섬(중간 장식, 0.45) 앞, 땅(1.0) 뒤. 움직임도 그 사이 (0.7) 라
-        # 걸어가면 확실히 지나가서 그 자리에 서 있는 느낌 (화면을 따라오지 않게). 멀리 있는 느낌은 안개·바랜 색으로
+        # 거대 배경 구조물: 거의 배경 급으로 뒤. 먼 하늘(0.25, 세로 0.06) 앞, 떠 있는 섬(0.45, 세로 0.15) 뒤.
+        # 움직임도 그 사이로 맞춰 가로·세로가 어긋나 하늘 위를 미끄러지지 않게
         for g in getattr(self, 'giants', []):
             g.draw()
+        with camera.screen_space():
+            self.draw_mid()
         for s in getattr(self, 'structures', []):        # 큰 구조물: 땅 뒤에 서 있게 땅보다 먼저
             s.draw()
         self.draw_terrain()
