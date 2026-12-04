@@ -1,0 +1,25 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 512x340 pixels, every pixel one 3x3 green checker square.\nImage 2 shows the top of the dream tower and its small rift with eyes: match its pixel style, palette and mood.\n\nPaint, filling almost the whole grid, an INCOMPREHENSIBLY VAST cosmic rift torn across the night sky, seen from below:\nits ragged edges made of broken sky shards and drifting stone fragments, inside a deep indigo-violet void with faint\nnebulae and countless tiny stars. In its centre ONE COLOSSAL EYE, half-open and calm, looking down: a huge pale lid with\nlong lashes, a pale gold iris made of concentric rings of tiny star runes, a dark pupil. Along the rim of the rift MANY\nsmaller eyes, some closed, some watching. From the lower lip of the rift long pale root-like tentacles hang down and fade.\nCosmic horror, silent and enormous, but in the soft muted lo-fi palette of image 2 (lilac, cream, cold grey-violet, deep\nindigo, pale gold). Fine detail.\n\nRules: keep the green checkerboard outside the rift (the night sky around it is NOT painted). Pixel art on EXACTLY this\ngrid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text.\nNo green in the painting.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\final_eye\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\final_eye\\gen.png.raw.png",
+  "raw_bytes": 3416909,
+  "elapsed_seconds": 56.7,
+  "model": null,
+  "session_id": "01a23f2a-dcb2-7be0-b3ef-c2a9cdd4e625",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\final_eye\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct10\\gen.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

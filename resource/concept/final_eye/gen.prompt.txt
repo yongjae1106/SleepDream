@@ -1,0 +1,14 @@
+Image 1 is an empty pixel grid: 512x340 pixels, every pixel one 3x3 green checker square.
+Image 2 shows the top of the dream tower and its small rift with eyes: match its pixel style, palette and mood.
+
+Paint, filling almost the whole grid, an INCOMPREHENSIBLY VAST cosmic rift torn across the night sky, seen from below:
+its ragged edges made of broken sky shards and drifting stone fragments, inside a deep indigo-violet void with faint
+nebulae and countless tiny stars. In its centre ONE COLOSSAL EYE, half-open and calm, looking down: a huge pale lid with
+long lashes, a pale gold iris made of concentric rings of tiny star runes, a dark pupil. Along the rim of the rift MANY
+smaller eyes, some closed, some watching. From the lower lip of the rift long pale root-like tentacles hang down and fade.
+Cosmic horror, silent and enormous, but in the soft muted lo-fi palette of image 2 (lilac, cream, cold grey-violet, deep
+indigo, pale gold). Fine detail.
+
+Rules: keep the green checkerboard outside the rift (the night sky around it is NOT painted). Pixel art on EXACTLY this
+grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges, no anti-aliasing, no blur, no text.
+No green in the painting.

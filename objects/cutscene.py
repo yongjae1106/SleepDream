@@ -21,9 +21,13 @@ CARD_TIME = 3.0
 #   8층 + 꼭대기를 한 조각씩 이어 그림 (첫 조각 512줄, 다음 조각마다 448줄). 층 높이 = 그 층 조각 가운데 (탑 밑에서 px)
 TOWER_IMAGE = 'giant_climb_card.png'
 TOWER_NAMES = ['구름 정원', '물 위의 침실', '별빛 도서관', '시계탑 복도', '???', '???', '???', '???']   # 5~8층은 아직 없음
-TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES)]
 TOWER_TOP = 4200                  # 꼭대기 거대한 눈의 높이 (ct10 으로 하늘 틈을 닫음, 탑 그림 4544px)
-FINAL_EXTRA = 0.8                 # 마지막 층(8층): 눈까지 더 올라가는 만큼 장면을 늘림
+# 마지막 층(8층)은 꼭대기 (그 층 조각 가운데가 아니라 눈 높이에 표시: 7층과 꼭대기 사이에 8층이 하나 더 보이지 않게)
+TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES[:-1])] + [(TOWER_TOP, TOWER_NAMES[-1])]
+FINAL_PAN = 1.6                   # 마지막 층(8층): 탑 꼭대기를 지나 하늘의 거대한 눈까지 더 올라가는 시간
+FINAL_EXTRA = 2.4                 #   그만큼 + 여운으로 장면을 늘림
+FINAL_VIEW = TOWER_TOP + 20       #   카메라가 멈추는 높이: 탑 꼭대기의 눈이 화면 가운데
+FINAL_LINE = '그것이 보고 있다'
 PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
 SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
 _tower = []
@@ -202,9 +206,9 @@ class Cutscene:
         to_y = TOWER_FLOORS[cur][0]
         from_y = TOWER_FLOORS[cur - 1][0] if cur > 0 else -260   # 첫 층: 탑 밑 구름에서
         final = cur == n - 1
-        if final:                                      # 마지막 층: 꼭대기의 거대한 눈까지 올라간다
-            to_y = TOWER_TOP - 40
-        pan_end = PAN[1] + (FINAL_EXTRA if final else 0)
+        if final:                                      # 마지막 층: 탑 꼭대기를 지나 하늘의 거대한 눈까지
+            to_y = FINAL_VIEW
+        pan_end = PAN[1] + (FINAL_PAN if final else 0)
         u = min(1.0, max(0.0, (self.t - PAN[0]) / (pan_end - PAN[0])))
         u = u * u * (3 - 2 * u)
         view = from_y + (to_y - from_y) * u            # 화면 가운데에 오는 탑 높이
@@ -239,7 +243,7 @@ class Cutscene:
             if not (-cl.h < sy < H + cl.h):
                 continue
             x = xr * (W + 400) - 200 + math.sin(self.t * 0.3 + Y) * 6
-            cl.opacify(fade * alpha * max(0.3, 1.0 - 0.7 * Y / TOWER_TOP))
+            cl.opacify(fade * alpha * max(0.3, 1.0 - 0.7 * Y / TOWER_TOP) * (1 - 0.75 * u if final else 1))
             if flip:
                 cl.composite_draw(0, 'h', int(x), int(sy), cl.w, cl.h)
             else:
@@ -247,7 +251,11 @@ class Cutscene:
             cl.opacify(1.0)
         # 탑, 탑 밑이 화면 가운데에서 view 만큼 아래
         bottom = int(H / 2 - view)
-        img.draw_to_origin(int(tx - img.w / 2), bottom)              # 그림 1 도트 = 1px (촘촘하게)
+        shake = 0
+        since = self.t - pan_end
+        if final and 0 <= since < 0.9:                     # 마지막 층: 눈과 마주친 순간 낮게 떨림
+            shake = int(math.sin(since * 55) * 4 * (1 - since / 0.9))
+        img.draw_to_origin(int(tx - img.w / 2) + shake, bottom)      # 그림 1 도트 = 1px (촘촘하게)
         # 층 표시: 탑 왼쪽에 점과 이름. 지나온 층 연보라, 이번 층 반짝이는 금색, 아직 안 간 층은 어둡게
         for i, (fy, name) in enumerate(TOWER_FLOORS):
             y = bottom + fy
@@ -261,14 +269,38 @@ class Cutscene:
             if on and int(get_time() * 4) % 2:
                 fill_rect(x - 10, y - 10, x + 10, y + 10, (255, 230, 150), 90)
             draw_text(f'{i + 1}층  {name}', x - 18, y, 18, col if i <= cur else (110, 100, 150), 'right')
-        # 이번 층 이름 (다 올라간 뒤 떠오름)
+        if final:
+            self.draw_dread(pan_end, fade)
+        # 이번 층 이름 (다 올라간 뒤 떠오름). 마지막 층은 글자가 떨리고 한 줄이 더 떠오른다
         k = min(1.0, max(0.0, (self.t - pan_end) / 0.35)) * fade
         if k > 0:
-            draw_text(c['title'], 150, H / 2 + 120, 44, tuple(int(v * k + 20 * (1 - k)) for v in (255, 240, 200)))
+            jx = int(math.sin(self.t * 37) * 2) if final else 0
+            jy = int(math.cos(self.t * 29) * 1) if final else 0
+            draw_text(c['title'], 150 + jx, H / 2 + 120 + jy, 44, tuple(int(v * k + 20 * (1 - k)) for v in (255, 240, 200)))
             draw_text(c['sub'], 152, H / 2 + 76, 22, tuple(int(v * k + 20 * (1 - k)) for v in (215, 205, 240)))
+            if final:
+                k2 = min(1.0, max(0.0, (self.t - pan_end - 0.6) / 0.8)) * fade
+                if k2 > 0:
+                    draw_text(FINAL_LINE, 152, H / 2 + 36, 20, tuple(int(v * k2 + 20 * (1 - k2)) for v in (200, 90, 110)))
         # 처음·끝에 검은 화면에서 밝아지고 어두워짐
         if fade < 1.0:
             fill_rect(0, 0, W, H, BLACK, int(255 * (1 - fade)))
+
+    def draw_dread(self, pan_end, fade):
+        """마지막 층: 화면 가장자리가 어둡게 조여 오고, 눈과 마주친 뒤 심장 박동처럼 어둠이 두 번 깜빡인다"""
+        since = self.t - pan_end
+        close = min(1.0, max(0.0, (self.t - PAN[0]) / (pan_end - PAN[0])))
+        for i in range(10):                                # 가장자리 어둠 (안쪽으로 갈수록 옅게)
+            a = int(fade * close * 150 * (1 - i / 10) ** 2)
+            d = 14 * i
+            fill_rect(0, H - d - 14, W, H - d, BLACK, a)
+            fill_rect(0, d, W, d + 14, BLACK, a)
+            fill_rect(d, 0, d + 14, H, BLACK, a)
+            fill_rect(W - d - 14, 0, W - d, H, BLACK, a)
+        for beat in (0.15, 0.55):                          # 심장 박동 두 번
+            x = since - beat
+            if 0 <= x < 0.25:
+                fill_rect(0, 0, W, H, BLACK, int(fade * 120 * (1 - x / 0.25)))
 
     @staticmethod
     def draw_frame(x, y, w, h):
