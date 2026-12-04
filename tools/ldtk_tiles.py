@@ -37,6 +37,10 @@ def by_index(folder, mat):
     return tiles
 
 
+INNER = {'earth': ((14, 11, 22), (34, 24, 50)), 'stone': ((14, 11, 22), (40, 34, 58))}   # 속 색(거의 검정), 속 테두리 선 색
+BAND = 4                                     # 지표면을 따라 남기는 테두리 띠 두께 (도트)
+
+
 def slopes(folder, mat, tiles):
     """다 땅 타일(0)을 대각선으로 잘라 비탈 몸, 위가 하늘인 타일(12)의 윗면 줄(풀)을 대각선을 따라 얹는다"""
     d = ROOT / 'resource/tiles' / folder
@@ -57,16 +61,18 @@ def slopes(folder, mat, tiles):
                     yy = y0 - 2 + j
                     if 0 <= yy < T and px[3] > 0:
                         tile[yy, x] = px
+        for x in range(T):                             # 지표면 아래 BAND 도트 띠만 남기고 속은 거의 검은색 (평지와 같게)
+            h = (x + 1) if rising else (T - x)
+            y0 = T - h
+            for yy in range(y0 + BAND, T):
+                tile[yy, x] = INNER.get(mat, INNER['earth'])[0] + (255,)
         out[:, k * T:(k + 1) * T] = tile
     Image.fromarray(out).save(d / f'{mat}_slope.png')
 
 
-INNER = {'earth': ((40, 28, 64), (70, 50, 108)), 'stone': ((56, 50, 82), (92, 84, 124))}   # 속 색, 속 테두리 선 색
-
-
 def inner(folder, mat):
-    """땅 속(어두운 색) wang 타일: 재질 wang 타일의 모양(알파)을 본떠 속 색으로 채우고, 가장자리 1 도트는 테두리 선.
-    땅 속도 바깥처럼 둥글게 이어지게 (objects/room.py draw_ldtk)"""
+    """땅 속(거의 검은색) wang 타일: 재질 wang 타일의 모양(알파)을 BAND 도트 안으로 깎아 속 색으로 채움 (가장자리 1 도트는 테두리 선).
+    재질 타일 위에 겹치면 지표면을 따라 BAND 도트 띠만 남고 나머지는 속 색 (던그리드·참고 그림처럼, objects/room.py draw_ldtk)"""
     d = ROOT / 'resource/tiles' / folder
     src = np.asarray(Image.open(d / f'{mat}_wang.png').convert('RGBA'))
     fill, rim = INNER.get(mat, INNER['earth'])
@@ -76,11 +82,9 @@ def inner(folder, mat):
         a = src[ty:ty + T, tx:tx + T, 3] > 0
         if idx == 0:
             a[:] = True
-        # 바깥 가장자리 장식(풀·이끼 털)이 들어간 모양은 조금 깎아 매끈하게: 위아래·좌우 이웃 2개 이상이 비면 지움
-        edge = np.zeros_like(a)
-        pad = np.pad(a, 1, constant_values=True)
-        nb = pad[:-2, 1:-1].astype(int) + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]
-        a = a & (nb >= 3)
+        for _ in range(BAND):                    # 하늘 쪽에서 한 도트씩 깎는다 (타일 바깥은 땅으로 본다)
+            pad = np.pad(a, 1, constant_values=True)
+            a = a & pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
         pad = np.pad(a, 1, constant_values=True)
         edge = a & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
         tile = np.zeros((T, T, 4), np.uint8)

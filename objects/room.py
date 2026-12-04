@@ -563,9 +563,9 @@ class Room:
 
     # LDtk 맵 그리기 (2026-12-04): 칸이 만나는 꼭짓점마다 둘레 4칸이 땅인지 보고 wang 타일 (모서리 맞춤, tools/ldtk_tiles.py).
     # 타일 16px 를 2배로. 땅 e 는 흙(earth), 떠 있는 땅 E 는 돌(stone), 비탈 / \ 은 비탈 타일
-    LDTK_MATS = (('e', 'earth'), ('E', 'stone'))
-    LDTK_INNER = {'e': (40, 28, 64), 'E': (56, 50, 82)}   # 하늘에서 LDTK_EDGE 칸 넘게 들어간 속은 어두운 색 한 가지 (던그리드처럼)
-    LDTK_EDGE = 2                                         #   테두리 타일을 그리는 두께 (칸)
+    LDTK_MATS = (('e', 'earth'), ('E', 'earth'))          # 떠 있는 땅도 흙·풀 띠 (구름처럼 보이던 크림 돌은 안 씀)
+    LDTK_INNER = {'e': (14, 11, 22), 'E': (14, 11, 22)}   # 땅 속은 거의 검은색 한 가지 (참고 그림·던그리드처럼).
+    LDTK_EDGE = 0                                         #   테두리는 지표면을 따라 얇은 띠만 (tools/ldtk_tiles.py BAND 도트)
 
     @staticmethod
     def ldtk_depth(rows, ch):
