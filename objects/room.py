@@ -69,6 +69,18 @@ _kits = {}
 _land_meta = {}
 
 
+_ldtk_sheets = {}
+
+
+def ldtk_sheet(folder, name):
+    """LDtk 맵 타일 시트 (resource/tiles/<folder>/<name>.png), 없으면 None"""
+    key = (folder, name)
+    if key not in _ldtk_sheets:
+        path = os.path.join(TILE_DIR, folder, name + '.png')
+        _ldtk_sheets[key] = load_image(path) if os.path.exists(path) else None
+    return _ldtk_sheets[key]
+
+
 def bg_image(name, folder=BG_DIR):
     key = (folder, name)
     if key not in _images:
@@ -549,6 +561,44 @@ class Room:
             for first, end in level._runs(row, 'C'):
                 self.draw_garden_piece('cloud', x1 + first * tile, x1 + end * tile, y)
 
+    # LDtk 맵 그리기 (2026-12-04): 칸이 만나는 꼭짓점마다 둘레 4칸이 땅인지 보고 wang 타일 (모서리 맞춤, tools/ldtk_tiles.py).
+    # 타일 16px 를 2배로. 땅 e 는 흙(earth), 떠 있는 땅 E 는 돌(stone), 비탈 / \ 은 비탈 타일
+    LDTK_MATS = (('e', 'earth'), ('E', 'stone'))
+
+    def draw_ldtk(self):
+        L = self.level.ldtk
+        rows, T, folder = L['cells'], L['tile'], L['folder']
+        nr, nc = len(rows), len(rows[0]) if rows else 0
+        ox, oy = camera.offset, camera.offset_y
+        c0, c1 = max(0, int(ox // T) - 1), min(nc, int((ox + W) // T) + 2)
+        # 화면 줄 범위 (위 줄부터 번호): 월드 y = (nr - r) * T 가 줄 r 의 위
+        r0, r1 = max(0, nr - int((oy + H) // T) - 2), min(nr, nr - int(oy // T) + 2)
+
+        def cell(i, r):
+            return rows[r][i] if 0 <= r < nr and 0 <= i < nc else '.'
+        for ch, mat in self.LDTK_MATS:
+            sheet = ldtk_sheet(folder, mat + '_wang')
+            if sheet is None:
+                sheet = ldtk_sheet(folder, 'earth_wang')
+            for r in range(r0, r1 + 1):                 # 꼭짓점 (i, r): 왼쪽 위 칸 (i-1, r-1)
+                for i in range(c0, c1 + 1):
+                    air = lambda a, b: cell(a, b) != ch
+                    idx = air(i, r) * 1 + air(i - 1, r) * 2 + air(i, r - 1) * 4 + air(i - 1, r - 1) * 8
+                    if idx == 15:
+                        continue
+                    sx = ambient.even(i * T - ox)                       # 타일 가운데 = 꼭짓점
+                    sy = ambient.even((nr - r) * T - oy)
+                    sheet.clip_draw((idx % 4) * 16, (3 - idx // 4) * 16, 16, 16, sx, sy, T, T)
+        slope = ldtk_sheet(folder, 'earth_slope')
+        if slope is not None:
+            for r in range(r0, r1):
+                for i in range(c0, c1):
+                    ch = cell(i, r)
+                    if ch in '/' + chr(92):
+                        sx = ambient.even(i * T + T / 2 - ox)
+                        sy = ambient.even((nr - r) * T - T / 2 - oy)
+                        slope.clip_draw(0 if ch == '/' else 16, 0, 16, 16, sx, sy, T, T)
+
     def draw_garden_piece(self, name, x1, x2, y, alpha=1.0, dx=0):
         folder = self.art_folder
         width = int(x2 - x1)
@@ -595,7 +645,9 @@ class Room:
         if af:
             self.draw_arena(af)
             return
-        if self.cloud_garden:
+        if getattr(self.level, 'ldtk', None):
+            self.draw_ldtk()
+        elif self.cloud_garden:
             self.draw_fixed_land()
         elif self.level is not None and self.level.tiles and self.kit() is not None and 'ground' in self.kit():
             self.draw_tiles()

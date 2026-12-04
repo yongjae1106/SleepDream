@@ -390,6 +390,7 @@ def build_fixed(lines, name, mirror=False, tile=None):
 #   Entities: Start(@), EnemySpot(땅 위 적 후보 w), FlyerSpot(공중 적 후보 g), ChestSpot, Stairs, BossZone
 LDTK_FILE = 'SleepDream.ldtk'
 LDTK_SCALE = 2                      # LDtk 1px = 게임 2px
+LDTK_TILES = 'ldtk_cloud'           # 타일 그림 폴더 (resource/tiles/, tools/ldtk_tiles.py). 테마마다 바꿀 예정
 LDTK_TILE = 16 * LDTK_SCALE         # 새 맵의 칸 (32px). 텍스트 지도는 그대로 TILE(40px)
 LDTK_CHARS = {1: 'e', 2: 'E', 3: '/', 4: chr(92), 5: 'P', 6: '~', 7: 'H', 8: 'h'}
 
@@ -446,7 +447,12 @@ def load_ldtk(level_id, mirror=False):
             chests.append((x, y))
         elif kind == 'Stairs':
             stairs = (x, y)
-    lv = build_fixed([''.join(r) for r in rows], 'ldtk:' + level_id, mirror, tile=g)
+    lines = [''.join(r) for r in rows]
+    lv = build_fixed(lines, 'ldtk:' + level_id, mirror, tile=g)
+    if mirror:                                             # 그리기용 칸도 좌우를 뒤집어 (비탈 방향도)
+        swap = {'/': chr(92), chr(92): '/'}
+        lines = [''.join(swap.get(c, c) for c in ln[::-1]) for ln in lines]
+    lv.ldtk = {'cells': lines, 'tile': g, 'folder': LDTK_TILES}   # 그리기: 칸 지도 (위 줄부터), objects/room.py draw_ldtk
     if mirror:
         W = cw * g
         chests = [(W - x, y) for x, y in chests]
