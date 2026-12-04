@@ -1,4 +1,5 @@
-# 입장 컷신 (2026-12-03): 눈이 감기고 -> 아이작처럼 층 입장 카드 -> 눈을 뜨며 시작
+# 입장 컷신 (2026-12-03): 눈이 감기고 -> 층 입장 카드 -> 눈을 뜨며 시작
+#   층 카드 (2026-12-04, docs/맵_개편_기획.md 0.3): 꿈의 탑을 따라 지난 층에서 이번 층 높이로 카메라가 올라간다
 #   잠들기(현실 -> 꿈)와 다음 층으로 넘어갈 때. 모드가 직접 update()·draw() 한다 (도는 동안 게임은 멈춤).
 #   단계: 'close'(눈꺼풀이 위아래에서 감김) -> on_closed() -> 'card'(검은 화면에 층 카드) -> 'open'(눈꺼풀이 열림) -> 끝
 import math
@@ -15,7 +16,14 @@ CLOSE_TIME = 0.8           # 감기는 시간 (끝에 HOLD 만큼 다 감긴 채
 HOLD = 0.2
 OPEN_TIME = 0.8
 BLUR_LEVELS = (2, 4, 7, 11) # 감길수록 흐려진다 (PIL 가우스 반지름, 화면을 한 장 찍어서)
-CARD_TIME = 2.2
+CARD_TIME = 3.0
+# 탑 층 카드: 탑 그림(resource/structures/giant_spire_tall_card.png, 1 도트를 2px 로)에서 층마다의 높이 (탑 밑에서 px)
+TOWER_IMAGE = 'giant_spire_tall_card.png'      # 바래지 않은 원래 색 (게임 배경용은 하늘색으로 바램)
+TOWER_FLOORS = [(300, '구름 정원'), (860, '물 위의 침실'), (1330, '별빛 도서관'), (1780, '시계탑 복도')]
+TOWER_TOP = 2200                  # 꼭대기 (거대한 눈)
+PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
+SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
+_tower = []
 BLACK = (6, 5, 14)
 LASH = (40, 30, 70)
 
@@ -136,40 +144,51 @@ class Cutscene:
                 eyelids(min(1.0, k + 0.25 * max(0.0, math.sin(u * math.pi * 2)) * (1 - u)))
 
     def draw_card(self):
+        """꿈의 탑 층 카드: 지난 층 높이에서 이번 층 높이로 탑을 따라 올라가고, 층 표시가 반짝인 뒤 층 이름"""
+        import os
+        from pico2d import load_image
         c = self.card
-        fill_rect(0, 0, W, H, BLACK)
+        if not _tower:
+            _tower.append(load_image(os.path.join(config.RESOURCE_DIR, 'structures', TOWER_IMAGE)))
+        img = _tower[0]
+        n = len(TOWER_FLOORS)
+        cur = (c['floor'] - 1) % n                     # 5층부터는 다시 1층 자리 (테마 순서와 같음)
+        to_y = TOWER_FLOORS[cur][0]
+        from_y = TOWER_FLOORS[cur - 1][0] if cur > 0 else -260   # 첫 층: 탑 밑 구름에서
+        u = min(1.0, max(0.0, (self.t - PAN[0]) / (PAN[1] - PAN[0])))
+        u = u * u * (3 - 2 * u)
+        view = from_y + (to_y - from_y) * u            # 화면 가운데에 오는 탑 높이
         fade = min(1.0, self.t / 0.35) * min(1.0, (CARD_TIME - self.t) / 0.3)
-        if fade <= 0:
-            return
-        # 가운데 그림 창: 그 층 테마 먼 배경 + 잠든 주인공 + Zz
-        from objects.room import ROOMS, bg_image
-        pw, ph = 520, 240
-        px, py = (W - pw) // 2, (H - ph) // 2 - 10
-        bg = bg_image(ROOMS[c['theme']]['bg'] + '_far')
-        k = ph / bg.h
-        drift = (self.t * 20) % (bg.w * k)
-        bg.opacify(fade)
-        bg.clip_draw(int(bg.w / 2 - pw / k / 2 + drift / k) % max(1, int(bg.w - pw / k)), 0, int(pw / k), bg.h,
-                     px + pw / 2, py + ph / 2, pw, ph)
-        bg.opacify(1.0)
-        self.draw_frame(px, py, pw, ph)
-        self.draw_sleeper(px + pw / 2, py + 40, fade)
-        # 층 이름
-        draw_text(c['title'], W / 2, py + ph + 70, 40, (255, 240, 200), 'center')
-        draw_text(c['sub'], W / 2, py + ph + 30, 20, (205, 195, 235), 'center')
-        # 지나온 층 줄 (아이작처럼): 점과 선, 지금 층에 반짝이
-        n = max(4, c['floor'] + 1)
-        gap = 46
-        x0 = W / 2 - (n - 1) * gap / 2
-        y = py - 46
-        for i in range(n):
-            x = x0 + i * gap
-            if i < n - 1:
-                fill_rect(x + 6, y - 1, x + gap - 6, y + 1, (90, 80, 130) if i + 1 >= c['floor'] else (186, 148, 202))
-            col = (186, 148, 202) if i + 1 < c['floor'] else (255, 230, 150) if i + 1 == c['floor'] else (60, 55, 95)
-            fill_rect(x - 5, y - 5, x + 5, y + 5, col)
-            if i + 1 == c['floor'] and int(get_time() * 4) % 2:
-                fill_rect(x - 8, y - 8, x + 8, y + 8, (255, 230, 150), 90)
+        # 하늘: 탑의 높이에 따라 위로 갈수록 검보라
+        for sy in range(0, H, 8):
+            k = min(1.0, max(0.0, (view + sy + 4 - H / 2) / TOWER_TOP)) ** 1.3
+            col = tuple(int(a + (b - a) * k) for a, b in zip(SKY_LOW, SKY_HIGH))
+            fill_rect(0, sy, W, sy + 8, col)
+        # 탑 (2px 도트 그대로), 탑 밑이 화면 가운데에서 view 만큼 아래
+        tx = W / 2 + 120
+        bottom = int(H / 2 - view) // 2 * 2
+        img.draw_to_origin(int(tx - img.w) // 2 * 2, bottom, img.w * 2, img.h * 2)   # 그림 1 도트 = 2px
+        # 층 표시: 탑 왼쪽에 점과 이름. 지나온 층 연보라, 이번 층 반짝이는 금색, 아직 안 간 층은 어둡게
+        for i, (fy, name) in enumerate(TOWER_FLOORS):
+            y = bottom + fy
+            if not (-20 < y < H + 20):
+                continue
+            x = tx - 400                                                     # 탑 밑동(폭 약 680px)에 안 겹치게
+            on = i == cur and u >= 1.0
+            col = (186, 148, 202) if i < cur else (255, 230, 150) if i == cur else (70, 64, 104)
+            fill_rect(x, y - 1, x + 50, y + 1, col, 160)                     # 탑 쪽으로 짧은 선
+            fill_rect(x - 6, y - 6, x + 6, y + 6, col)
+            if on and int(get_time() * 4) % 2:
+                fill_rect(x - 10, y - 10, x + 10, y + 10, (255, 230, 150), 90)
+            draw_text(f'{i + 1}층  {name}', x - 18, y, 18, col if i <= cur else (110, 100, 150), 'right')
+        # 이번 층 이름 (다 올라간 뒤 떠오름)
+        k = min(1.0, max(0.0, (self.t - PAN[1]) / 0.35)) * fade
+        if k > 0:
+            draw_text(c['title'], 150, H / 2 + 120, 44, tuple(int(v * k + 20 * (1 - k)) for v in (255, 240, 200)))
+            draw_text(c['sub'], 152, H / 2 + 76, 22, tuple(int(v * k + 20 * (1 - k)) for v in (215, 205, 240)))
+        # 처음·끝에 검은 화면에서 밝아지고 어두워짐
+        if fade < 1.0:
+            fill_rect(0, 0, W, H, BLACK, int(255 * (1 - fade)))
 
     @staticmethod
     def draw_frame(x, y, w, h):

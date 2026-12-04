@@ -180,6 +180,7 @@ def stitch(name, parts):
     ramp = np.clip(np.arange(h) / n, 0, 1) ** 1.5
     rgba[..., 3] *= ramp[:, None]
     Image.fromarray(out).save(work(parts[0]).parent / f'giant_{name}_stitched.png')
+    Image.fromarray(out).save(ROOT / 'resource/structures' / f'giant_{name}_card.png')   # 층 카드용: 바래지 않은 원래 색
     Image.fromarray(rgba.round().astype(np.uint8)).save(ROOT / 'resource/structures' / f'giant_{name}.png')
     print('stitched', name, out.shape)
 
