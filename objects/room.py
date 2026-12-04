@@ -564,6 +564,26 @@ class Room:
     # LDtk 맵 그리기 (2026-12-04): 칸이 만나는 꼭짓점마다 둘레 4칸이 땅인지 보고 wang 타일 (모서리 맞춤, tools/ldtk_tiles.py).
     # 타일 16px 를 2배로. 땅 e 는 흙(earth), 떠 있는 땅 E 는 돌(stone), 비탈 / \ 은 비탈 타일
     LDTK_MATS = (('e', 'earth'), ('E', 'stone'))
+    LDTK_INNER = {'e': (40, 28, 64), 'E': (56, 50, 82)}   # 하늘에서 LDTK_EDGE 칸 넘게 들어간 속은 어두운 색 한 가지 (던그리드처럼)
+    LDTK_EDGE = 2                                         #   테두리 타일을 그리는 두께 (칸)
+
+    @staticmethod
+    def ldtk_depth(rows, ch):
+        """재질 ch 칸마다 가장 가까운 다른 칸(하늘 등)까지의 거리 (8방향, 칸). 맵 바깥은 같은 재질로 본다"""
+        from collections import deque
+        nr, nc = len(rows), len(rows[0])
+        INF = 99
+        d = [[INF if rows[r][i] == ch else 0 for i in range(nc)] for r in range(nr)]
+        q = deque((r, i) for r in range(nr) for i in range(nc) if d[r][i] == 0)
+        while q:
+            r, i = q.popleft()
+            for dr in (-1, 0, 1):
+                for di in (-1, 0, 1):
+                    rr, ii = r + dr, i + di
+                    if 0 <= rr < nr and 0 <= ii < nc and d[rr][ii] > d[r][i] + 1:
+                        d[rr][ii] = d[r][i] + 1
+                        q.append((rr, ii))
+        return d
 
     def draw_ldtk(self):
         L = self.level.ldtk
@@ -576,19 +596,59 @@ class Room:
 
         def cell(i, r):
             return rows[r][i] if 0 <= r < nr and 0 <= i < nc else '.'
+        depths = L.setdefault('depth', {})
         for ch, mat in self.LDTK_MATS:
             sheet = ldtk_sheet(folder, mat + '_wang')
             if sheet is None:
                 sheet = ldtk_sheet(folder, 'earth_wang')
+            if ch not in depths:
+                depths[ch] = self.ldtk_depth(rows, ch)
+            dep = depths[ch]
+
+            def deep(i, r):                              # 맵 바깥(아래·옆)은 같은 재질 속으로 본다
+                if 0 <= r < nr and 0 <= i < nc:
+                    return dep[r][i]
+                return 99 if cell(min(max(i, 0), nc - 1), min(max(r, 0), nr - 1)) == ch else 0
+
+            def mat_at(i, r):
+                if 0 <= r < nr and 0 <= i < nc:
+                    return rows[r][i] == ch
+                return cell(min(max(i, 0), nc - 1), min(max(r, 0), nr - 1)) == ch
+            inner = self.LDTK_INNER[ch]
             for r in range(r0, r1 + 1):                 # 꼭짓점 (i, r): 왼쪽 위 칸 (i-1, r-1)
-                for i in range(c0, c1 + 1):
-                    air = lambda a, b: cell(a, b) != ch
-                    idx = air(i, r) * 1 + air(i - 1, r) * 2 + air(i, r - 1) * 4 + air(i - 1, r - 1) * 8
-                    if idx == 15:
-                        continue
+                run = None                               # 속(어두운 색) 가로 묶음 시작 x
+                for i in range(c0, c1 + 2):
+                    if i <= c1:
+                        idx = (not mat_at(i, r)) * 1 + (not mat_at(i - 1, r)) * 2 + (not mat_at(i, r - 1)) * 4                             + (not mat_at(i - 1, r - 1)) * 8
+                        is_inner = idx == 0 and min(deep(i, r), deep(i - 1, r), deep(i, r - 1), deep(i - 1, r - 1)) > self.LDTK_EDGE
+                    else:
+                        idx, is_inner = 15, False
                     sx = ambient.even(i * T - ox)                       # 타일 가운데 = 꼭짓점
                     sy = ambient.even((nr - r) * T - oy)
+                    wx, wy = i * T, (nr - r) * T                    # 꼭짓점 월드 좌표 (fill_rect 는 월드 좌표)
+                    if is_inner:
+                        if run is None:
+                            run = wx - T // 2
+                        continue
+                    if run is not None:                  # 모아 둔 속을 한 번에
+                        fill_rect(run, wy - T // 2, wx - T // 2, wy + T // 2, inner)
+                        run = None
+                    if idx == 15:
+                        continue
                     sheet.clip_draw((idx % 4) * 16, (3 - idx // 4) * 16, 16, 16, sx, sy, T, T)
+            if oy < 0:                                   # 맵 맨 아래 줄이 이 재질이면 그 밑도 화면 끝까지 속 색
+                bottom = rows[nr - 1]
+                i = c0
+                while i < c1:
+                    if bottom[i] != ch:
+                        i += 1
+                        continue
+                    j = i
+                    while j < c1 and bottom[j] == ch:
+                        j += 1
+                    fill_rect(i * T if i == 0 or bottom[i - 1] == ch else i * T + T // 2, oy - 10,
+                              j * T if j >= nc or bottom[j] == ch else j * T - T // 2, -T // 2 + 1, inner)
+                    i = j
         slope = ldtk_sheet(folder, 'earth_slope')
         if slope is not None:
             for r in range(r0, r1):
