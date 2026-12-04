@@ -1,0 +1,27 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is a pixel grid: 340x512 pixels, every pixel one 3x3 square, green checkerboard. The light gray\nshape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.\nImage 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.\nThe bottom 64 rows are ALREADY PAINTED (the finished part below): keep them exactly as they are and continue the structure upward from them without a seam.\n\nPaint over the placeholder: the top edge of the cosmic RIFT above the colossal dream tower, continuing SEAMLESSLY from the finished\npart at the bottom: complete the ENORMOUS half-open eye (its upper lid and lashes) and the ring of smaller eyes around it,\nthen close the dark indigo-violet starry void with a torn, ragged upper edge of the sky (broken sky shards, drifting stone\nfragments, a few roots), so the rift is a closed shape with open sky above it. Above the rift only the green checkerboard.\nMuted lo-fi palette like image 3 (cream and lilac stone, periwinkle shadows, pale moss, a little pale gold).\nVERY fine detail for a large view: many tiny arched windows (1-2 pixels), tiny stairways and balconies, tiny plants.\n\n- Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:\n  ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.\n- Colored (not black) outline, soft 3-4 step shading.\n\nRules: keep the green checkerboard everywhere outside the structure (the sky is NOT painted).\nPixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. Moss is pale yellow-green, never the checker green.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct10\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct10\\gen.png.raw.png",
+  "raw_bytes": 3475022,
+  "elapsed_seconds": 86.325,
+  "model": null,
+  "session_id": "01a23f27-688f-7d73-8da3-4f1655d1212a",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct10\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\gazebo\\style_ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct9\\gen.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_spire2\\gen.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

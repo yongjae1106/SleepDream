@@ -22,7 +22,8 @@ CARD_TIME = 3.0
 TOWER_IMAGE = 'giant_climb_card.png'
 TOWER_NAMES = ['구름 정원', '물 위의 침실', '별빛 도서관', '시계탑 복도', '???', '???', '???', '???']   # 5~8층은 아직 없음
 TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES)]
-TOWER_TOP = 3900                  # 꼭대기 (거대한 눈)
+TOWER_TOP = 4200                  # 꼭대기 거대한 눈의 높이 (ct10 으로 하늘 틈을 닫음, 탑 그림 4544px)
+FINAL_EXTRA = 0.8                 # 마지막 층(8층): 눈까지 더 올라가는 만큼 장면을 늘림
 PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
 SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
 _tower = []
@@ -141,6 +142,8 @@ class Cutscene:
         self.phase = 'close' if close else ('card' if card else 'open')
         self.t = 0.0
         self.blurs = None                  # 단계가 바뀌면 다시 찍는다
+        final = bool(card) and card.get('floor', 0) >= len(TOWER_FLOORS)
+        self.card_time = CARD_TIME + (FINAL_EXTRA if final else 0)
         if not close and on_closed:
             on_closed()
 
@@ -156,7 +159,7 @@ class Cutscene:
             if self.on_closed:
                 self.on_closed()
             self.phase = 'card' if self.card else ('open' if self.open_ else 'done')
-        elif self.phase == 'card' and self.t >= CARD_TIME:
+        elif self.phase == 'card' and self.t >= self.card_time:
             self.t = 0.0
             self.blurs = None
             self.phase = 'open' if self.open_ else 'done'
@@ -198,10 +201,14 @@ class Cutscene:
         cur = min(c['floor'], n) - 1                   # 탑에 그린 층까지 (8층)
         to_y = TOWER_FLOORS[cur][0]
         from_y = TOWER_FLOORS[cur - 1][0] if cur > 0 else -260   # 첫 층: 탑 밑 구름에서
-        u = min(1.0, max(0.0, (self.t - PAN[0]) / (PAN[1] - PAN[0])))
+        final = cur == n - 1
+        if final:                                      # 마지막 층: 꼭대기의 거대한 눈까지 올라간다
+            to_y = TOWER_TOP - 40
+        pan_end = PAN[1] + (FINAL_EXTRA if final else 0)
+        u = min(1.0, max(0.0, (self.t - PAN[0]) / (pan_end - PAN[0])))
         u = u * u * (3 - 2 * u)
         view = from_y + (to_y - from_y) * u            # 화면 가운데에 오는 탑 높이
-        fade = min(1.0, self.t / 0.35) * min(1.0, (CARD_TIME - self.t) / 0.3)
+        fade = min(1.0, self.t / 0.35) * min(1.0, (self.card_time - self.t) / 0.3)
         # 하늘: 탑의 높이에 따라 위로 갈수록 검보라
         for sy in range(0, H, 8):
             k = min(1.0, max(0.0, (view + sy + 4 - H / 2) / TOWER_TOP)) ** 1.3
@@ -223,15 +230,6 @@ class Cutscene:
                 a = int(255 * (0.25 + 0.75 * k) * (0.4 + 0.6 * tw))
                 x = int(rand01(i, 2) * W) // 2 * 2
                 fill_rect(x, int(sy) // 2 * 2, x + 2, int(sy) // 2 * 2 + 2, (255, 246, 220), a)
-        # 최종 보스(꼭대기의 거대한 눈)의 흔적: 탑 꼭대기 너머 하늘의 틈과 촉수 (pixelfx arcane/sky-rift 8단계).
-        # 탑과 같이 움직여, 높이 오를수록 위에서 내려와 보인다 (눈 자체는 안 보임)
-        from objects.fx_sprite import draw_frame, load
-        rift = load('effects/sky/rift_8')
-        ry = at(TOWER_TOP - 100, 1.0)                      # 탑 꼭대기 쪽 (탑 그림의 하늘 틈과 겹치게)
-        if ry - 400 < H:
-            rift.image.opacify(fade)
-            draw_frame(rift, int(self.t * rift.fps) % len(rift.frames), tx, ry, 1, 0, 2)
-            rift.image.opacify(1.0)
         # 구름 (tools/climb_clouds.py, 1 도트 = 1px): 하늘을 채우게 높이 150px 마다 2~3 개씩 화면 폭 전체에.
         # 먼 겹(0.45, 중간 구름, 조금 흐리게)과 가까운 겹(0.7, 큰 덩어리) 두 겹. 위로 갈수록 하늘에 녹아 흐려진다
         imgs = climb_clouds()
@@ -264,7 +262,7 @@ class Cutscene:
                 fill_rect(x - 10, y - 10, x + 10, y + 10, (255, 230, 150), 90)
             draw_text(f'{i + 1}층  {name}', x - 18, y, 18, col if i <= cur else (110, 100, 150), 'right')
         # 이번 층 이름 (다 올라간 뒤 떠오름)
-        k = min(1.0, max(0.0, (self.t - PAN[1]) / 0.35)) * fade
+        k = min(1.0, max(0.0, (self.t - pan_end) / 0.35)) * fade
         if k > 0:
             draw_text(c['title'], 150, H / 2 + 120, 44, tuple(int(v * k + 20 * (1 - k)) for v in (255, 240, 200)))
             draw_text(c['sub'], 152, H / 2 + 76, 22, tuple(int(v * k + 20 * (1 - k)) for v in (215, 205, 240)))

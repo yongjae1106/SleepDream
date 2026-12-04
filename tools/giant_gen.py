@@ -67,6 +67,17 @@ bottom. The tower narrows into a twisted needle that pierces a torn RIFT in the 
 of tiny stars, and in it an ENORMOUS half-open eye ringed by many smaller eyes, pale and calm, looking down. Stone
 fragments, stairs and roots drift loose around the rift. Only the void is dark. """ + _CT_COMMON,
     },
+    # ct10: 꼭대기 마무리 (ct9 맨 위에서 잘린 거대한 눈의 윗부분과 하늘 틈의 윗가장자리를 닫음)
+    'ct10': {
+        'grid': (340, 512, 3), 'below': 'ct9', 'overlap': 64,
+        'tiers': [(64, 300, 10, 330)],
+        'refs': ['giant_spire2'],
+        'prompt': """the top edge of the cosmic RIFT above the colossal dream tower, continuing SEAMLESSLY from the finished
+part at the bottom: complete the ENORMOUS half-open eye (its upper lid and lashes) and the ring of smaller eyes around it,
+then close the dark indigo-violet starry void with a torn, ragged upper edge of the sky (broken sky shards, drifting stone
+fragments, a few roots), so the rift is a closed shape with open sky above it. Above the rift only the green checkerboard.
+""" + _CT_COMMON,
+    },
     # 위로 이어 그리는 조각: below 의 꼭대기 overlap 줄을 그림 그대로 깔고, 그 위로 Codex 가 이어 그림
     'spire_up1': {
         'grid': (340, 512, 3), 'below': 'spire2', 'overlap': 96,
