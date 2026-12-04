@@ -34,19 +34,38 @@ def rand01(i, k):
     return v - math.floor(v)
 
 
-CLOUD_HEIGHTS = [120, 700, 1350, 2000, 2650, 3300]   # 큰 구름 덩어리가 걸린 높이 (탑 밑에서 px)
-_clouds = []
+_clouds = {}
+_layout = []
 
 
 def climb_clouds():
-    """층 연출 배경의 큰 구름 덩어리 (resource/ui/climb/cloud_<n>.png)"""
+    """층 연출 배경 구름 (resource/ui/climb/cloud_<묶음><n>.png): a·b 큰 덩어리, c 중간 구름"""
     if not _clouds:
         import os
         from pico2d import load_image
         d = os.path.join(config.RESOURCE_DIR, 'ui', 'climb')
         for n in sorted(f for f in os.listdir(d) if f.startswith('cloud_')):
-            _clouds.append(load_image(os.path.join(d, n)))
+            _clouds[n[len('cloud_'):-4]] = load_image(os.path.join(d, n))
     return _clouds
+
+
+def cloud_layout():
+    """(높이, 화면 가로 비율, 그림, 패럴랙스, 진하기, 뒤집기) 목록: 높이 150px 마다 먼 겹 1~2 개 + 가까운 겹 1 개"""
+    if not _layout:
+        names = sorted(climb_clouds())
+        big = [n for n in names if n[0] in 'ab']
+        mid = [n for n in names if n[0] == 'c'] or names
+        for row in range(-1, 30):
+            Y = row * 150
+            for j in range(1 + (row % 2)):                     # 먼 겹: 중간 구름, 조금 흐리게
+                k = row * 7 + j
+                _layout.append((Y + rand01(k, 11) * 90, rand01(k, 12), mid[int(rand01(k, 13) * len(mid)) % len(mid)],
+                                0.45, 0.75, rand01(k, 14) < 0.5))
+            k = row * 7 + 5                                    # 가까운 겹: 큰 덩어리
+            _layout.append((Y + 40 + rand01(k, 11) * 80, rand01(k, 12), big[int(rand01(k, 13) * len(big)) % len(big)],
+                            0.7, 1.0, rand01(k, 14) < 0.5))
+        _layout.sort(key=lambda c: c[3])                       # 먼 겹부터 그린다
+    return _layout
 
 BLACK = (6, 5, 14)
 LASH = (40, 30, 70)
@@ -213,17 +232,17 @@ class Cutscene:
             rift.image.opacify(fade)
             draw_frame(rift, int(self.t * rift.fps) % len(rift.frames), tx, ry, 1, 0, 2)
             rift.image.opacify(1.0)
-        # 큰 구름 덩어리 (0.6, tools/climb_clouds.py, 1 도트 = 1px): 높이마다 하나씩 탑 뒤로 좌우를 번갈아 걸쳐 지나간다.
-        # 위로 갈수록 하늘에 녹아 흐려진다
-        clouds = climb_clouds()
-        for i, Y in enumerate(CLOUD_HEIGHTS):
-            cl = clouds[i % len(clouds)]
-            sy = at(Y, 0.6)
+        # 구름 (tools/climb_clouds.py, 1 도트 = 1px): 하늘을 채우게 높이 150px 마다 2~3 개씩 화면 폭 전체에.
+        # 먼 겹(0.45, 중간 구름, 조금 흐리게)과 가까운 겹(0.7, 큰 덩어리) 두 겹. 위로 갈수록 하늘에 녹아 흐려진다
+        imgs = climb_clouds()
+        for Y, xr, name, par, alpha, flip in cloud_layout():
+            cl = imgs[name]
+            sy = at(Y, par)
             if not (-cl.h < sy < H + cl.h):
                 continue
-            x = tx + (-1 if i % 2 else 1) * (150 + 60 * (i % 3)) + math.sin(self.t * 0.3 + i) * 8
-            cl.opacify(fade * max(0.25, 1.0 - 0.75 * Y / TOWER_TOP))
-            if i % 2:
+            x = xr * (W + 400) - 200 + math.sin(self.t * 0.3 + Y) * 6
+            cl.opacify(fade * alpha * max(0.3, 1.0 - 0.7 * Y / TOWER_TOP))
+            if flip:
                 cl.composite_draw(0, 'h', int(x), int(sy), cl.w, cl.h)
             else:
                 cl.draw(int(x), int(sy))

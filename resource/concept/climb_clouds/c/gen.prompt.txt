@@ -1,0 +1,17 @@
+Image 1 is an empty pixel grid: 512x339 pixels, every pixel one 3x3 green checker square, divided
+by thin dark green lines into 2 columns x 3 rows of cells, each cell 256x113 pixels.
+Image 2 shows the dream tower these clouds float beside: match its fine pixel size.
+
+Draw ONE medium bright cumulus cloud in each cell, each filling most of its cell but never touching the cell lines,
+all six different: a round puffy cloud, a cloud with three heads, a flat drifting cloud, a small tall billow, a cloud
+leaning to one side, a cloud with a little puff breaking off.
+Style: classic bright sunny anime/cartoon-game sky clouds rendered as pixel art: the sunlit tops PURE WHITE and very
+bright, crisp clean edges, the undersides and the folds between puffs in cool blue-grey and soft slate shadow, a clear
+strong contrast between light and shadow so every round puff reads as a 3D volume, a touch of pale warm light on the
+brightest edges. No outline on the sunlit side, a soft darker grey-blue edge only on the shadow side. 4-5 shading steps,
+big clean shapes, no noise.
+
+Rules: pixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.
+No green in the clouds.
+Image 3 shows clouds of the same set: match their style, colors and pixel size exactly.

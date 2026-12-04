@@ -1,0 +1,26 @@
+{
+  "kind": "sprite-gen-image-report",
+  "provider": "codex",
+  "prompt": "Image 1 is an empty pixel grid: 512x339 pixels, every pixel one 3x3 green checker square, divided\nby thin dark green lines into 2 columns x 3 rows of cells, each cell 256x113 pixels.\nImage 2 shows the dream tower these clouds float beside: match its fine pixel size.\n\nDraw ONE medium bright cumulus cloud in each cell, each filling most of its cell but never touching the cell lines,\nall six different: a round puffy cloud, a cloud with three heads, a flat drifting cloud, a small tall billow, a cloud\nleaning to one side, a cloud with a little puff breaking off.\nStyle: classic bright sunny anime/cartoon-game sky clouds rendered as pixel art: the sunlit tops PURE WHITE and very\nbright, crisp clean edges, the undersides and the folds between puffs in cool blue-grey and soft slate shadow, a clear\nstrong contrast between light and shadow so every round puff reads as a 3D volume, a touch of pale warm light on the\nbrightest edges. No outline on the sunlit side, a soft darker grey-blue edge only on the shadow side. 4-5 shading steps,\nbig clean shapes, no noise.\n\nRules: pixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,\nno anti-aliasing, no blur, no text. Keep the green checkerboard and the dark green cell lines in every empty pixel.\nNo green in the clouds.\nImage 3 shows clouds of the same set: match their style, colors and pixel size exactly.",
+  "out": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\c\\gen.png",
+  "raw": "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\c\\gen.png.raw.png",
+  "raw_bytes": 2926339,
+  "elapsed_seconds": 48.556,
+  "model": null,
+  "session_id": "01a23f24-b31b-7a72-b3a0-754194c19a49",
+  "refs": [
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\c\\ref.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\structures\\giant_ct1\\gen.png",
+    "C:\\Users\\82108\\Desktop\\repo\\2D_Report\\SleepDream\\resource\\concept\\climb_clouds\\gen.png"
+  ],
+  "transparent": false,
+  "alpha": null,
+  "chroma": null,
+  "extra": {
+    "auth_source": "codex-login",
+    "inline_results": 1,
+    "rollout_cleaned": true,
+    "transparent_background_reported": false
+  },
+  "provider_resolved_from": "explicit"
+}

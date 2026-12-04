@@ -37,6 +37,7 @@ ROOMS = [
 
 FAR_PARALLAX = 0.25     # 먼 배경 스크롤 비율
 RIFT_STAGES = 8         # 먼 하늘의 최종 보스 흔적 단계 수 (resource/effects/sky/rift_<n>)
+RIFT_IN_GAME = False    # 게임 배경에 그 흔적을 그릴지 (2026-12-04 일단 끔, 나중에 쓸 수도 있어 코드·그림은 남김)
 RIFT_PARALLAX = 0.05    # 그 흔적은 먼 배경보다도 느리게 (아주 먼 하늘)
 MID_PARALLAX = 0.45     # 중간 장식 스크롤 비율
 FAR_PARALLAX_Y = 0.06   # 위아래로는 먼 배경이 아주 조금만 움직인다 (배경 그림이 화면 한 장 높이라)
@@ -273,7 +274,7 @@ class Room:
         """최종 보스(꼭대기의 거대한 눈)의 흔적: 먼 하늘의 금·틈·별 룬·촉수 그림자 (pixelfx arcane/sky-rift, 층마다 1~8 단계).
         층이 오를수록 커진다. 먼 하늘에 붙어 아주 느리게 움직인다"""
         stage = min(RIFT_STAGES, self.rift_stage)
-        if stage <= 0:
+        if stage <= 0 or not RIFT_IN_GAME:
             return
         from objects.fx_sprite import draw_frame, load
         s = load(f'effects/sky/rift_{stage}')
