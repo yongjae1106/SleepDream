@@ -67,6 +67,13 @@ bottom. The tower narrows into a twisted needle that pierces a torn RIFT in the 
 of tiny stars, and in it an ENORMOUS half-open eye ringed by many smaller eyes, pale and calm, looking down. Stone
 fragments, stairs and roots drift loose around the rift. Only the void is dark. """ + _CT_COMMON,
     },
+    # csl: 더 큰 꼭대기 (2026-12-04). 768x512 격자(도트 2px)에 하늘 틈 전체 + 거대한 눈 하나 (폭 약 750px)
+    'csl': {
+        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 130,
+        'tiers': [(130, 506, 10, 758)],
+        'refs': ['giant_spire2'],
+        'prompt': None,                      # cs 와 같은 글 (아래에서 채움)
+    },
     # cs: 더 큰 꼭대기 한 조각 (2026-12-04). 512 폭 격자 하나에 하늘 틈 전체 + 가운데 거대한 눈 하나 (cs1·cs2 두 조각은 이음매가 생겨 안 씀)
     'cs': {
         'grid': (512, 340, 3), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 110,
@@ -155,6 +162,10 @@ soft clouds. Soft hazy daylight, muted lo-fi palette (cream, lilac, periwinkle, 
 slightly faded by distance.""",
     },
 }
+
+
+DEFS['csl']['prompt'] = DEFS['cs']['prompt']
+CARD_SAT = 0.6                              # 층 연출용 탑(카드) 채도: 차분하게
 
 
 def work(name):
@@ -283,7 +294,10 @@ def stitch(name, parts):
     ramp = np.clip(np.arange(h) / n, 0, 1) ** 1.5
     rgba[..., 3] *= ramp[:, None]
     Image.fromarray(out).save(work(parts[0]).parent / f'giant_{name}_stitched.png')
-    Image.fromarray(out).save(ROOT / 'resource/structures' / f'giant_{name}_card.png')   # 층 카드용: 바래지 않은 원래 색
+    card = out.astype(float)                                    # 층 카드용: 바래지 않되 채도를 낮춰 차분하게
+    grey = card[..., :3].mean(-1, keepdims=True)
+    card[..., :3] = grey + (card[..., :3] - grey) * CARD_SAT
+    Image.fromarray(card.round().clip(0, 255).astype(np.uint8)).save(ROOT / 'resource/structures' / f'giant_{name}_card.png')
     Image.fromarray(rgba.round().astype(np.uint8)).save(ROOT / 'resource/structures' / f'giant_{name}.png')
     print('stitched', name, out.shape)
 
