@@ -1,0 +1,19 @@
+Image 1 is a pixel grid: 340x512 pixels, every pixel one 3x3 square, green checkerboard. The light gray
+shape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.
+Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
+The bottom 96 rows are ALREADY PAINTED (the finished part below): keep them exactly as they are and continue the structure upward from them without a seam.
+
+Paint over the placeholder: the upper body of the same colossal dream spire, continuing SEAMLESSLY from the finished part at the
+bottom (same stone, same palette, same pixel size). Going up, the tower grows STRANGER and cosmic-horror: its tiers start
+to twist and lean in impossible ways, MANY eyes of different sizes are carved and half-open in the walls (some closed,
+some looking sideways), pale root-like tentacles climb and wrap around the tower, staircases lead nowhere and hang upside
+down, a few tiny windows still glow. Calm but deeply unsettling. Keep the muted lilac/cream palette, the eyes and tentacles
+in slightly colder lilac-grey with pale gold star runes.
+
+- Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:
+  ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.
+- Colored (not black) outline, soft 3-4 step shading.
+
+Rules: keep the green checkerboard everywhere outside the structure (the sky is NOT painted).
+Pixel art on EXACTLY this grid, every pixel one solid 3x3 block aligned with the checkerboard, hard edges,
+no anti-aliasing, no blur, no text. Moss is pale yellow-green, never the checker green.

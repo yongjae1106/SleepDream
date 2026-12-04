@@ -16,10 +16,10 @@ PLACEMENTS = {
 }
 
 # 거대 배경 구조물 (tools/giant_gen.py): 땅 뒤에 우뚝 선 화면 여러 개 높이의 구조물
-#   (이름, 가운데 x, 밑동 y, 배율, 패럴랙스). 가로·세로 모두 카메라보다 느리게 움직여 멀리 있는 느낌,
-#   높이 올라가도 배경에 계속 남는다. 밑동은 화면 아래에 있어 보이지 않는다
+#   (이름, 가운데 x, 밑동 y, 배율, 가로 패럴랙스, 세로 패럴랙스). 카메라보다 느리게 움직여 멀리 있는 느낌.
+#   너무 커서 한 화면에 다 안 들어온다: 땅에서는 감긴 눈이 있는 몸통, 맨 위에 오르면 하늘의 틈과 거대한 눈이 보이게 맞춤
 GIANTS = {
-    'cloud_b': [('spire2', 1600, -60, 2, 0.5)],    # 2px 도트 그대로 (다른 그림과 같은 도트 크기), 약 680x1024px
+    'cloud_b': [('spire_tall', 1600, -260, 2, 0.5, 1.0)],    # 2px 도트, 약 680x2370px (화면 3.3배): 탑 3조각 이어 붙임, 세로는 땅에 박힌 듯
 }
 
 _meta, _img = {}, {}
@@ -107,10 +107,10 @@ class Front:
 class Giant:
     """거대 배경 구조물: 가로·세로 모두 카메라보다 느리게 (멀리 있는 느낌)"""
 
-    def __init__(self, name, cx, base, scale, par, mirror, width):
+    def __init__(self, name, cx, base, scale, par, par_y, mirror, width):
         self.img_name = f'giant_{name}.png'
         self.cx = width - cx if mirror else cx
-        self.base, self.scale, self.par, self.mirror = base, scale, par, mirror
+        self.base, self.scale, self.par, self.par_y, self.mirror = base, scale, par, par_y, mirror
 
     def draw(self):
         from pico2d import load_image
@@ -121,7 +121,7 @@ class Giant:
         W = config.SCREEN_W
         # 카메라 가운데가 cx 에 오면 화면 가운데. 멀어질수록 par 만큼만 밀려난다
         sx = W / 2 + (self.cx - (camera.offset + W / 2)) * self.par - w / 2
-        sy = self.base - camera.offset_y * self.par
+        sy = self.base - camera.offset_y * self.par_y
         if sx + w < 0 or sx > W or sy > config.SCREEN_H or sy + h < 0:
             return
         sx, sy = ambient.even(sx), ambient.even(sy)
@@ -132,5 +132,5 @@ class Giant:
 
 
 def giants(map_name, mirror, width):
-    return [Giant(n, cx, base, sc, par, mirror, width) for n, cx, base, sc, par in GIANTS.get(map_name, [])
+    return [Giant(n, cx, base, sc, par, py, mirror, width) for n, cx, base, sc, par, py in GIANTS.get(map_name, [])
             if os.path.exists(os.path.join(DIR, f'giant_{n}.png'))]

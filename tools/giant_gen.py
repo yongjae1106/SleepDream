@@ -21,6 +21,26 @@ HAZE = {'spire': ((150, 170, 245), 0.32), 'spire2': ((150, 170, 245), 0.32)}   #
 FADE_TOP = 0.3                              # 위쪽 이만큼은 하늘에 녹아 사라짐 (그림이 끝나는 자리가 안 보이게)
 
 DEFS = {
+    # 위로 이어 그리는 조각: below 의 꼭대기 overlap 줄을 그림 그대로 깔고, 그 위로 Codex 가 이어 그림
+    'spire_up1': {
+        'grid': (340, 512, 3), 'below': 'spire2', 'overlap': 96,
+        'tiers': [(96, 300, 136, 200), (300, 512, 140, 196)],
+        'prompt': """the upper body of the same colossal dream spire, continuing SEAMLESSLY from the finished part at the
+bottom (same stone, same palette, same pixel size). Going up, the tower grows STRANGER and cosmic-horror: its tiers start
+to twist and lean in impossible ways, MANY eyes of different sizes are carved and half-open in the walls (some closed,
+some looking sideways), pale root-like tentacles climb and wrap around the tower, staircases lead nowhere and hang upside
+down, a few tiny windows still glow. Calm but deeply unsettling. Keep the muted lilac/cream palette, the eyes and tentacles
+in slightly colder lilac-grey with pale gold star runes.""",
+    },
+    'spire_up2': {
+        'grid': (340, 512, 3), 'below': 'spire_up1', 'overlap': 96,
+        'tiers': [(96, 250, 148, 192), (250, 512, 30, 310)],
+        'prompt': """the very top of the same colossal dream spire, continuing SEAMLESSLY from the finished part at the
+bottom. The tower narrows into a twisted needle that dissolves into a torn RIFT in the sky: a dark indigo-violet cosmic void
+full of tiny stars, and floating in it an ENORMOUS ring of eyes around one great half-open eye, pale and calm, looking down.
+Stone fragments, stairs and roots drift loose around the rift. The void is the only dark part; outside it everything stays
+soft and pale. Muted palette: lilac, cream, cold grey-violet, deep indigo for the void, pale gold star runes.""",
+    },
     # spire2: spire 와 같은 탑을 촘촘한 격자(340x512, 도트 3px)에 다시. 게임에서 2px 도트 그대로 (다른 그림과 같은 도트 크기)
     'spire2': {
         'grid': (340, 512, 3),
@@ -58,6 +78,12 @@ def ref(name):
     y, x = np.mgrid[0:gh, 0:gw]
     g = np.where(((x + y) % 2 == 0)[..., None], np.array(ti.G1, np.uint8), np.array(ti.G2, np.uint8))
     d = DEFS[name]
+    if 'below' in d:                           # 아래 조각의 꼭대기 줄을 그림 그대로 (투명한 곳은 격자)
+        below = np.asarray(Image.open(work(d['below']) / 'read.png').convert('RGBA'))
+        ov = d['overlap']
+        strip = below[:ov]
+        on = strip[..., 3] > 0
+        g[gh - ov:][on] = strip[..., :3][on]
     if 'from' in d:                            # 앞서 그린 구조물의 실루엣을 키워서
         a = np.asarray(Image.open(work(d['from']) / 'read.png').convert('RGBA').resize((gw, gh), Image.NEAREST))[..., 3] > 0
         g[a] = GRAY
@@ -71,6 +97,7 @@ def prompt(name):
     return f"""Image 1 is a pixel grid: {GW}x{GH} pixels, every pixel one {PX}x{PX} square, green checkerboard. The light gray
 shape is a rough placeholder silhouette, standing on the bottom edge and running off the top edge.
 Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
+{('The bottom ' + str(DEFS[name]['overlap']) + ' rows are ALREADY PAINTED (the finished part below): keep them exactly as they are and continue the structure upward from them without a seam.') if 'below' in DEFS[name] else ''}
 
 Paint over the placeholder: {DEFS[name]['prompt']}
 
@@ -90,6 +117,8 @@ def gen(name):
         refs = [work(name) / 'ref.png', ROOT / 'resource/concept/structures/gazebo/style_ref.png']
         if 'from' in DEFS[name]:
             refs.append(work(DEFS[name]['from']) / 'gen.png')
+        if 'below' in DEFS[name]:
+            refs.append(work(DEFS[name]['below']) / 'gen.png')
         fs.sg(prompt(name), refs, out)
 
 
@@ -122,6 +151,35 @@ def read(name):
     print('read', name, img.size)
 
 
+CUT = {'spire_up1': (200, 360)}    # 이어 붙일 때 이 조각에서 빼는 줄 (위에서부터 a..b): 탑이 지도보다 너무 길어 가운데를 줄임
+
+
+def stitch(name, parts):
+    """아래 조각부터 위로 이어 붙인다 (위 조각의 overlap 줄은 아래 조각 그림을 씀). 게임용 바래기·위쪽 녹기 적용"""
+    imgs = [np.asarray(Image.open(work(p) / 'read.png').convert('RGBA')) for p in parts]
+    for i, p in enumerate(parts):
+        if p in CUT:
+            a, b = CUT[p]
+            imgs[i] = np.concatenate([imgs[i][:a], imgs[i][b:]], axis=0)
+    out = imgs[0]
+    for p, im in zip(parts[1:], imgs[1:]):
+        ov = DEFS[p]['overlap']
+        out = np.concatenate([im[:-ov], out], axis=0)
+    rgba = out.astype(float)
+    col, k = HAZE.get(name, ((150, 170, 245), 0.32))
+    rgba[..., :3] = rgba[..., :3] * (1 - k) + np.array(col) * k
+    h = rgba.shape[0]
+    n = int(h * 0.12)
+    ramp = np.clip(np.arange(h) / n, 0, 1) ** 1.5
+    rgba[..., 3] *= ramp[:, None]
+    Image.fromarray(out).save(work(parts[0]).parent / f'giant_{name}_stitched.png')
+    Image.fromarray(rgba.round().astype(np.uint8)).save(ROOT / 'resource/structures' / f'giant_{name}.png')
+    print('stitched', name, out.shape)
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'stitch':
+        stitch(sys.argv[2], sys.argv[3:])
+        sys.exit()
     cmd, name = sys.argv[1], sys.argv[2]
     {'ref': ref, 'gen': gen, 'read': read}[cmd](name)
