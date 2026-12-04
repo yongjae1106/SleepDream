@@ -69,8 +69,9 @@ fragments, stairs and roots drift loose around the rift. Only the void is dark. 
     },
     # csl: 더 큰 꼭대기 (2026-12-04). 768x512 격자(도트 2px)에 하늘 틈 전체 + 거대한 눈 하나 (폭 약 750px)
     'csl': {
-        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 130,
-        'tiers': [(130, 506, 10, 758)],
+        'grid': (768, 512, 2), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 150,
+        'oval': (384, 318, 370, 178),          # 둥근 하늘 틈 (가운데 x, 가운데 y(아래가 0), 가로·세로 반지름): 위가 평평하게 잘리지 않게
+        'prompt_extra': ' The rift is a ROUND, closed OVAL shape with a rounded dome-shaped top edge, never cut off: leave open sky (green checkerboard) above and around it.',
         'refs': ['giant_spire2'],
         'prompt': None,                      # cs 와 같은 글 (아래에서 채움)
     },
@@ -200,6 +201,10 @@ def ref(name):
         g[gh - d.get('auto_top', gh):gh - d['overlap'], x0:x1] = GRAY
     for y0, y1, x0, x1 in d.get('tiers', []):
         g[gh - y1:gh - y0, x0:x1] = GRAY
+    if 'oval' in d:
+        ocx, ocy, orx, ory = d['oval']
+        yy, xx = np.mgrid[0:gh, 0:gw]
+        g[((xx - ocx) / orx) ** 2 + ((gh - 1 - yy - ocy) / ory) ** 2 <= 1] = GRAY
     Image.fromarray(g).resize((gw * px, gh * px), Image.NEAREST).save(w / 'ref.png')
 
 
@@ -210,7 +215,7 @@ shape is a rough placeholder silhouette, standing on the bottom edge and running
 Image 2 shows the game's art style (pixel ground and floating islands): match its pixel style and palette.
 {('The bottom ' + str(DEFS[name]['overlap']) + ' rows are ALREADY PAINTED (the finished part below): keep them exactly as they are and continue the structure upward from them without a seam.') if 'below' in DEFS[name] else ''}
 
-Paint over the placeholder: {DEFS[name]['prompt']}
+Paint over the placeholder: {DEFS[name]['prompt']}{DEFS[name].get('prompt_extra', '')}
 
 - Side view, straight on. Keep roughly the placeholder's silhouette and width (you may make the outline irregular:
   ledges, buttresses, balconies, crumbling edges, cloud puffs), it still runs off the TOP edge of the picture.
