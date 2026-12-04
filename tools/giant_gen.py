@@ -22,7 +22,51 @@ FOG_BOTTOM = 0.22                           # 이어 붙인 탑: 밑동 쪽 안�
 FOG_TOP_LESS = 0.22                         # 꼭대기 쪽은 이만큼 덜   # 멀리 있는 느낌: 하늘색으로 바래기 (색, 비율)
 FADE_TOP = 0.3                              # 위쪽 이만큼은 하늘에 녹아 사라짐 (그림이 끝나는 자리가 안 보이게)
 
+_CT_COMMON = """Muted lo-fi palette like image 3 (cream and lilac stone, periwinkle shadows, pale moss, a little pale gold).
+VERY fine detail for a large view: many tiny arched windows (1-2 pixels), tiny stairways and balconies, tiny plants."""
+_CT_FLOORS = {
+    2: 'the floor of the WATER BEDROOM dream: wide balconies holding tiny floating beds and night-blue water pools, '
+       'waterfalls pouring down the walls, little glowing bedside lamps, curtains in the arches',
+    3: 'the floor of the STARLIGHT LIBRARY dream: walls of tall bookshelves showing through arches, tiny star globes and '
+       'telescopes on the ledges, books floating out of the windows, a few small closed eyes carved between the shelves',
+    4: 'the floor of the CLOCK TOWER CORRIDOR dream: big round clock faces showing different times, brass gears and '
+       'cogs half-sunk in the stone, swinging pendulums, a few eyes now looking out from the clock faces',
+    5: 'a stranger, unknown dream floor: the stone starts to warp, MANY half-open eyes of different sizes in the walls, '
+       'stairways that hang upside down',
+    6: 'an unknown dream floor deeper in the horror: pale root-like tentacles wrapping and climbing the tower, more eyes, '
+       'balconies breaking off and floating beside the tower',
+    7: 'an unknown dream floor: the tower twists into a spiral, impossible staircases loop into themselves, tentacles and '
+       'eyes everywhere, tiny windows still glowing',
+    8: 'the last floor below the summit: the tower thins and frays, stone fragments drifting loose, eyes and tentacles, '
+       'a few star runes glowing pale gold',
+}
 DEFS = {
+    # 층 카드 연출용 탑 (2026-12-04): 1 도트 = 1px 로 보여 줄 촘촘한 탑. 8층 + 꼭대기를 아래부터 한 조각씩 이어 그림
+    'ct1': {
+        'grid': (340, 512, 3),
+        'tiers': [(0, 60, 20, 320), (60, 200, 50, 290), (200, 380, 80, 260), (380, 512, 100, 240)],
+        'refs': ['giant_spire2'],
+        'prompt': """the BASE (first floor) of a colossal dream tower rising out of a sea of soft clouds: the cloud garden
+floor, terraced gardens with tiny trees and flowers, little waterfalls, arched stone galleries, the tower's wide foot
+wrapped in big soft clouds at the bottom. Calm and beautiful, only one big CLOSED eye faintly carved in the stone.
+""" + _CT_COMMON,
+    },
+    **{f'ct{k}': {
+        'grid': (340, 512, 3), 'below': f'ct{k - 1}', 'overlap': 64, 'auto': 6,
+        'refs': ['giant_spire2'],
+        'prompt': f"""the next section of the same colossal dream tower, continuing SEAMLESSLY from the finished part at
+the bottom (same stone, same width, same pixel size). This section is {_CT_FLOORS[k]}. Each section looks clearly different
+from the one below, but it is still the same tower. """ + _CT_COMMON,
+    } for k in range(2, 9)},
+    'ct9': {
+        'grid': (340, 512, 3), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 220,
+        'tiers': [(220, 512, 20, 320)],
+        'refs': ['giant_spire2'],
+        'prompt': """the very top of the same colossal dream tower, continuing SEAMLESSLY from the finished part at the
+bottom. The tower narrows into a twisted needle that pierces a torn RIFT in the sky: a dark indigo-violet cosmic void full
+of tiny stars, and in it an ENORMOUS half-open eye ringed by many smaller eyes, pale and calm, looking down. Stone
+fragments, stairs and roots drift loose around the rift. Only the void is dark. """ + _CT_COMMON,
+    },
     # 위로 이어 그리는 조각: below 의 꼭대기 overlap 줄을 그림 그대로 깔고, 그 위로 Codex 가 이어 그림
     'spire_up1': {
         'grid': (340, 512, 3), 'below': 'spire2', 'overlap': 96,
@@ -89,6 +133,11 @@ def ref(name):
     if 'from' in d:                            # 앞서 그린 구조물의 실루엣을 키워서
         a = np.asarray(Image.open(work(d['from']) / 'read.png').convert('RGBA').resize((gw, gh), Image.NEAREST))[..., 3] > 0
         g[a] = GRAY
+    if 'auto' in d:                            # 아래 조각 꼭대기 폭을 그대로 이어 올림 (auto 만큼 안쪽으로)
+        below = np.asarray(Image.open(work(d['below']) / 'read.png').convert('RGBA'))[..., 3] > 0
+        xs = np.nonzero(below[:12].any(0))[0]
+        x0, x1 = xs.min() + d['auto'], xs.max() - d['auto']
+        g[gh - d.get('auto_top', gh):gh - d['overlap'], x0:x1] = GRAY
     for y0, y1, x0, x1 in d.get('tiers', []):
         g[gh - y1:gh - y0, x0:x1] = GRAY
     Image.fromarray(g).resize((gw * px, gh * px), Image.NEAREST).save(w / 'ref.png')
@@ -121,6 +170,8 @@ def gen(name):
             refs.append(work(DEFS[name]['from']) / 'gen.png')
         if 'below' in DEFS[name]:
             refs.append(work(DEFS[name]['below']) / 'gen.png')
+        for r in DEFS[name].get('refs', []):
+            refs.append(ROOT / 'resource/concept/structures' / r / 'gen.png')
         fs.sg(prompt(name), refs, out)
 
 

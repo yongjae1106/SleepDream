@@ -17,10 +17,12 @@ HOLD = 0.2
 OPEN_TIME = 0.8
 BLUR_LEVELS = (2, 4, 7, 11) # 감길수록 흐려진다 (PIL 가우스 반지름, 화면을 한 장 찍어서)
 CARD_TIME = 3.0
-# 탑 층 카드: 탑 그림(resource/structures/giant_spire_tall_card.png, 1 도트를 2px 로)에서 층마다의 높이 (탑 밑에서 px)
-TOWER_IMAGE = 'giant_spire_tall_card.png'      # 바래지 않은 원래 색 (게임 배경용은 하늘색으로 바램)
-TOWER_FLOORS = [(300, '구름 정원'), (860, '물 위의 침실'), (1330, '별빛 도서관'), (1780, '시계탑 복도')]
-TOWER_TOP = 2200                  # 꼭대기 (거대한 눈)
+# 탑 층 카드: 연출용 탑 그림(resource/structures/giant_climb_card.png, tools/giant_gen.py ct1~ct9, 1 도트 = 1px)
+#   8층 + 꼭대기를 한 조각씩 이어 그림 (첫 조각 512줄, 다음 조각마다 448줄). 층 높이 = 그 층 조각 가운데 (탑 밑에서 px)
+TOWER_IMAGE = 'giant_climb_card.png'
+TOWER_NAMES = ['구름 정원', '물 위의 침실', '별빛 도서관', '시계탑 복도', '???', '???', '???', '???']   # 5~8층은 아직 없음
+TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES)]
+TOWER_TOP = 3900                  # 꼭대기 (거대한 눈)
 PAN = (0.25, 1.75)                # 카메라가 올라가는 시간 (카드 시작부터 초)
 SKY_LOW, SKY_HIGH = (126, 146, 226), (18, 14, 40)   # 탑 아래쪽 하늘 -> 꼭대기 쪽 하늘 (검보라)
 _tower = []
@@ -152,7 +154,7 @@ class Cutscene:
             _tower.append(load_image(os.path.join(config.RESOURCE_DIR, 'structures', TOWER_IMAGE)))
         img = _tower[0]
         n = len(TOWER_FLOORS)
-        cur = (c['floor'] - 1) % n                     # 5층부터는 다시 1층 자리 (테마 순서와 같음)
+        cur = min(c['floor'], n) - 1                   # 탑에 그린 층까지 (8층)
         to_y = TOWER_FLOORS[cur][0]
         from_y = TOWER_FLOORS[cur - 1][0] if cur > 0 else -260   # 첫 층: 탑 밑 구름에서
         u = min(1.0, max(0.0, (self.t - PAN[0]) / (PAN[1] - PAN[0])))
@@ -166,14 +168,14 @@ class Cutscene:
             fill_rect(0, sy, W, sy + 8, col)
         # 탑 (2px 도트 그대로), 탑 밑이 화면 가운데에서 view 만큼 아래
         tx = W / 2 + 120
-        bottom = int(H / 2 - view) // 2 * 2
-        img.draw_to_origin(int(tx - img.w) // 2 * 2, bottom, img.w * 2, img.h * 2)   # 그림 1 도트 = 2px
+        bottom = int(H / 2 - view)
+        img.draw_to_origin(int(tx - img.w / 2), bottom)              # 그림 1 도트 = 1px (촘촘하게)
         # 층 표시: 탑 왼쪽에 점과 이름. 지나온 층 연보라, 이번 층 반짝이는 금색, 아직 안 간 층은 어둡게
         for i, (fy, name) in enumerate(TOWER_FLOORS):
             y = bottom + fy
             if not (-20 < y < H + 20):
                 continue
-            x = tx - 400                                                     # 탑 밑동(폭 약 680px)에 안 겹치게
+            x = tx - 260                                                     # 탑(폭 약 340px)에 안 겹치게
             on = i == cur and u >= 1.0
             col = (186, 148, 202) if i < cur else (255, 230, 150) if i == cur else (70, 64, 104)
             fill_rect(x, y - 1, x + 50, y + 1, col, 160)                     # 탑 쪽으로 짧은 선
