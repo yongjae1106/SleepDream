@@ -166,8 +166,18 @@ class Cutscene:
             k = min(1.0, max(0.0, (view + sy + 4 - H / 2) / TOWER_TOP)) ** 1.3
             col = tuple(int(a + (b - a) * k) for a, b in zip(SKY_LOW, SKY_HIGH))
             fill_rect(0, sy, W, sy + 8, col)
-        # 탑 (2px 도트 그대로), 탑 밑이 화면 가운데에서 view 만큼 아래
         tx = W / 2 + 120
+        # 최종 보스(꼭대기의 거대한 눈)의 흔적: 탑 위 하늘에 금·틈·별 룬·촉수 그림자 (pixelfx arcane/sky-rift).
+        # 층이 오를수록 단계가 올라 커진다 (눈 자체는 안 보임). 탑 뒤에 그려 탑 꼭대기 너머 하늘에 걸린 느낌
+        from objects.fx_sprite import draw_frame, load
+        stage = min(8, c['floor'])
+        rift = load(f'effects/sky/rift_{stage}')
+        rift_k = min(1.0, self.t / 0.6) * fade
+        if rift_k > 0:
+            rift.image.opacify(rift_k)
+            draw_frame(rift, int(self.t * rift.fps) % len(rift.frames), tx, H - 150, 1, 0, 2)
+            rift.image.opacify(1.0)
+        # 탑, 탑 밑이 화면 가운데에서 view 만큼 아래
         bottom = int(H / 2 - view)
         img.draw_to_origin(int(tx - img.w / 2), bottom)              # 그림 1 도트 = 1px (촘촘하게)
         # 층 표시: 탑 왼쪽에 점과 이름. 지나온 층 연보라, 이번 층 반짝이는 금색, 아직 안 간 층은 어둡게
