@@ -67,6 +67,43 @@ bottom. The tower narrows into a twisted needle that pierces a torn RIFT in the 
 of tiny stars, and in it an ENORMOUS half-open eye ringed by many smaller eyes, pale and calm, looking down. Stone
 fragments, stairs and roots drift loose around the rift. Only the void is dark. """ + _CT_COMMON,
     },
+    # cs: 더 큰 꼭대기 한 조각 (2026-12-04). 512 폭 격자 하나에 하늘 틈 전체 + 가운데 거대한 눈 하나 (cs1·cs2 두 조각은 이음매가 생겨 안 씀)
+    'cs': {
+        'grid': (512, 340, 3), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 110,
+        'tiers': [(110, 336, 8, 504)],
+        'refs': ['giant_spire2'],
+        'prompt': """the summit of the same colossal dream tower, continuing SEAMLESSLY from the finished part at the bottom:
+the tower narrows into a twisted needle that pierces the sky, and above it the sky is TORN OPEN into ONE HUGE cosmic RIFT
+that fills almost the whole width and the rest of the height: a closed ragged shape whose edges are broken sky shards,
+crumbling stone galleries, stairs and drifting fragments, inside a deep indigo-violet void with faint nebulae and countless
+tiny stars. In the middle of the rift ONE COLOSSAL EYE (the only big eye): half-open and calm, looking down, a huge pale
+lid with long lashes, a pale gold iris made of concentric rings of tiny star runes, a dark pupil. Many small eyes along the
+rim, pale root-like tentacles hanging from the lower lip around the needle. The whole rift fits inside the picture with a
+little open sky (green checkerboard) above it. """ + _CT_COMMON,
+    },
+    # cs1·cs2: 더 큰 꼭대기 (2026-12-04). 탑(340)보다 넓은 512 폭 격자에 하늘 틈을 크게. 거대한 눈은 cs2 에만
+    'cs1': {
+        'grid': (512, 340, 3), 'below': 'ct8', 'overlap': 64, 'auto': 10, 'auto_top': 150,
+        'tiers': [(150, 340, 16, 496)],
+        'refs': ['giant_spire2'],
+        'prompt': """the summit of the same colossal dream tower, continuing SEAMLESSLY from the finished part at the bottom:
+the tower narrows into a twisted needle that pierces the sky, and the sky TEARS OPEN above it into a HUGE cosmic RIFT that
+widens upward to fill almost the whole width: its ragged lips made of broken sky shards and drifting stone fragments,
+inside a deep indigo-violet void with faint nebulae and countless tiny stars. This is only the LOWER part of the rift:
+pale root-like tentacles hang from its lower lip, many SMALL eyes are set along its rim. Do NOT draw any big eye here
+(the one great eye is above, in the next section). The rift keeps going off the TOP edge. """ + _CT_COMMON,
+    },
+    'cs2': {
+        'grid': (512, 340, 3), 'below': 'cs1', 'overlap': 64, 'auto': 0, 'auto_top': 250,
+        'tiers': [(250, 340, 60, 452)],
+        'refs': ['giant_spire2'],
+        'prompt': """the upper part of the same HUGE cosmic rift above the colossal dream tower, continuing SEAMLESSLY from
+the finished part at the bottom (same void, same rim, same width). In the middle of this section ONE COLOSSAL EYE, the
+only big eye: half-open and calm, looking down, a huge pale lid with long lashes, a pale gold iris made of concentric rings
+of tiny star runes, a dark pupil. Smaller eyes continue along the rim. Then CLOSE the rift with a torn, ragged upper edge
+of broken sky shards and drifting stone fragments, so the rift is a closed shape with open sky above it (only the green
+checkerboard above). """ + _CT_COMMON,
+    },
     # ct10: 꼭대기 마무리 (ct9 맨 위에서 잘린 거대한 눈의 윗부분과 하늘 틈의 윗가장자리를 닫음)
     'ct10': {
         'grid': (340, 512, 3), 'below': 'ct9', 'overlap': 64,
@@ -139,14 +176,15 @@ def ref(name):
         below = np.asarray(Image.open(work(d['below']) / 'read.png').convert('RGBA'))
         ov = d['overlap']
         strip = below[:ov]
+        pad = (gw - strip.shape[1]) // 2               # 아래 조각이 더 좁으면 가운데에 맞춤
         on = strip[..., 3] > 0
-        g[gh - ov:][on] = strip[..., :3][on]
+        g[gh - ov:, pad:pad + strip.shape[1]][on] = strip[..., :3][on]
     if 'from' in d:                            # 앞서 그린 구조물의 실루엣을 키워서
         a = np.asarray(Image.open(work(d['from']) / 'read.png').convert('RGBA').resize((gw, gh), Image.NEAREST))[..., 3] > 0
         g[a] = GRAY
     if 'auto' in d:                            # 아래 조각 꼭대기 폭을 그대로 이어 올림 (auto 만큼 안쪽으로)
         below = np.asarray(Image.open(work(d['below']) / 'read.png').convert('RGBA'))[..., 3] > 0
-        xs = np.nonzero(below[:12].any(0))[0]
+        xs = np.nonzero(below[:12].any(0))[0] + (gw - below.shape[1]) // 2
         x0, x1 = xs.min() + d['auto'], xs.max() - d['auto']
         g[gh - d.get('auto_top', gh):gh - d['overlap'], x0:x1] = GRAY
     for y0, y1, x0, x1 in d.get('tiers', []):
@@ -225,6 +263,9 @@ def stitch(name, parts):
         if p in CUT:
             a, b = CUT[p]
             imgs[i] = np.concatenate([imgs[i][:a], imgs[i][b:]], axis=0)
+    wmax = max(im.shape[1] for im in imgs)               # 폭이 다른 조각은 가운데에 맞춰 넓힘
+    imgs = [np.pad(im, ((0, 0), ((wmax - im.shape[1]) // 2, wmax - im.shape[1] - (wmax - im.shape[1]) // 2), (0, 0)))
+            for im in imgs]
     out = imgs[0]
     for p, im in zip(parts[1:], imgs[1:]):
         ov = DEFS[p]['overlap']

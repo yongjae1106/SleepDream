@@ -21,7 +21,7 @@ CARD_TIME = 3.0
 #   8층 + 꼭대기를 한 조각씩 이어 그림 (첫 조각 512줄, 다음 조각마다 448줄). 층 높이 = 그 층 조각 가운데 (탑 밑에서 px)
 TOWER_IMAGE = 'giant_climb_card.png'
 TOWER_NAMES = ['구름 정원', '물 위의 침실', '별빛 도서관', '시계탑 복도', '???', '???', '???', '???']   # 5~8층은 아직 없음
-TOWER_TOP = 4200                  # 꼭대기 거대한 눈의 높이 (ct10 으로 하늘 틈을 닫음, 탑 그림 4544px)
+TOWER_TOP = 3850                  # 꼭대기 거대한 눈의 높이 (꼭대기 cs: 512 폭 하늘 틈 한 조각, 탑 그림 512x3924px)
 # 마지막 층(8층)은 꼭대기 (그 층 조각 가운데가 아니라 눈 높이에 표시: 7층과 꼭대기 사이에 8층이 하나 더 보이지 않게)
 TOWER_FLOORS = [(256 + i * 448, n) for i, n in enumerate(TOWER_NAMES[:-1])] + [(TOWER_TOP, TOWER_NAMES[-1])]
 FINAL_PAN = 1.6                   # 마지막 층(8층): 탑 꼭대기를 지나 하늘의 거대한 눈까지 더 올라가는 시간
@@ -261,7 +261,7 @@ class Cutscene:
             y = bottom + fy
             if not (-20 < y < H + 20):
                 continue
-            x = tx - 260                                                     # 탑(폭 약 340px)에 안 겹치게
+            x = tx - (310 if fy >= TOWER_TOP else 260)                       # 탑(폭 약 340px)·꼭대기 하늘 틈(약 500px)에 안 겹치게
             on = i == cur and u >= 1.0
             col = (186, 148, 202) if i < cur else (255, 230, 150) if i == cur else (70, 64, 104)
             fill_rect(x, y - 1, x + 50, y + 1, col, 160)                     # 탑 쪽으로 짧은 선
