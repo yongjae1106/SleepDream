@@ -14,3 +14,7 @@ resource/sprites/player/outfits/*/base-source.png
 
 # 장비 부위 run: 생성 원본(raw_gen)만 보관
 resource/sprites/player/parts/*/raw_gen_full/
+
+# 배포용 exe 빌드 (tools/build_exe.py)
+build/
+dist/

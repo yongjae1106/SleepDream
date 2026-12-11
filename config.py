@@ -2,7 +2,11 @@
 
 import os
 
-RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resource')
+import sys
+
+# exe(PyInstaller 한 파일)로 실행하면 그림·소리는 압축이 풀린 임시 폴더(sys._MEIPASS)에 있다
+_BASE = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+RESOURCE_DIR = os.path.join(_BASE, 'resource')
 
 # ---------- 화면 ----------
 SCREEN_W, SCREEN_H = 1280, 720
